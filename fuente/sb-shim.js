@@ -30,7 +30,7 @@
   var recuperando = false;
   sb.auth.onAuthStateChange(function(ev, s){
     if (ev === "PASSWORD_RECOVERY") { recuperando = true; try { sessionStorage.setItem("icgs-recuperar", "1"); } catch(e){} mostrarNuevaClave(); return; }
-    if (ev === "SIGNED_IN") { var antes = sesion; sesion = s; if (iniciado && !antes && !recuperando) setTimeout(function(){ location.reload(); }, 50); }
+    if (ev === "SIGNED_IN") { var antes = sesion; sesion = s; if (iniciado && !antes && !recuperando && !window.__sinRecarga) setTimeout(function(){ location.reload(); }, 50); }
     if (ev === "SIGNED_OUT") { var habia = sesion; sesion = null; if (iniciado && habia) setTimeout(function(){ location.reload(); }, 50); }
     if (ev === "TOKEN_REFRESHED" && s) sesion = s;
   });
@@ -203,8 +203,28 @@
       if (r.error) return { error: traducir(r.error) };
       return { ok: true };
     },
+    /* Crear una cuenta (persona no asociada): acceso con correo y contraseña y alta de sus datos en la sede */
+    crearCuenta: async function(email, pass, datos){
+      var errReg = { dni: "El DNI o NIE no es válido. Revise el número y la letra.", dni_existe: "Ya hay una persona usuaria de la sede con ese DNI o NIE. Si es usted, use el enlace de activación que le envió el Instituto o póngase en contacto con él.", ya_registrada: "Esta cuenta ya tiene sus datos registrados en la sede.", datos: "Revise el nombre, los apellidos y el resto de los datos.", sin_sesion: "Su sesión ha caducado. Vuelva a entrar." };
+      if (email) {
+        window.__sinRecarga = true;
+        var r = await window.sedeAuth.registrar(email, pass);
+        if (r.error) { window.__sinRecarga = false; return { error: r.error }; }
+        if (r.confirmar) { window.__sinRecarga = false; return { error: "Le hemos enviado un correo a " + email + ". Ábralo, pulse el enlace para confirmar su dirección y vuelva a esta página para terminar." }; }
+      }
+      var x = await sb.rpc("registrar_persona", { datos: datos });
+      var fallo = x.error ? traducir(x.error) : (!x.data || !x.data.ok) ? (errReg[(x.data || {}).error] || "No se ha podido crear la cuenta.") : null;
+      if (fallo) {
+        if (!email) return { error: fallo };
+        try { sessionStorage.setItem("icgs-reg", JSON.stringify({ datos: datos, error: fallo })); } catch(e){}
+        location.hash = "registro"; location.reload(); return { error: fallo };
+      }
+      try { sessionStorage.setItem("icgs-aviso", "Su cuenta se ha creado. Ya puede presentar solicitudes."); } catch(e){}
+      location.hash = "carpeta"; location.reload(); return { ok: true };
+    },
     salir: async function(motivo){
       try { if (motivo) sessionStorage.setItem("icgs-aviso", motivo); } catch(e){}
+      try { if (window.SEDE_ADMIN && window.SEDE_ADMIN.abierta) await sb.rpc("cerrar_admin"); } catch(e){}
       try { await sb.auth.signOut(); } catch(e){}
       location.hash = "inicio"; location.reload();
     }

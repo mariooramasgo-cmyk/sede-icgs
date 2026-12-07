@@ -18,7 +18,7 @@ R('const SEDE_ENLACE="https://claude.ai/artifact/GpENup2AsoV5hyHPK4DqaZ";',
 R('function tieneClave(){return !!(S.cuenta&&S.cuenta.pass)}',
   'function tieneClave(){return !window.SEDE_SB&&!!(S.cuenta&&S.cuenta.pass)}')
 R('  const v=(PROTEGIDAS.includes(S.view)&&necesitaLogin())?vLogin:',
-  '  const v=(PROTEGIDAS.includes(S.view)&&(necesitaLogin()||(window.SEDE_SB&&!S.uid&&S.dbState==="ok")))?vLogin:')
+  '  const v=(PROTEGIDAS.includes(S.view)&&(necesitaLogin()||(window.SEDE_SB&&!S.uid&&S.dbState==="ok"&&S.view!=="tramite")))?vLogin:')
 R('function formLogin(){\n  const id=identidad();',
   'function formLogin(){\n  if(window.SEDE_SB&&!S.uid)return formAccesoSb();\n  const id=identidad();')
 R('"Iniciar sesión","Para continuar, identifíquese con su DNI y su contraseña.");',
@@ -28,7 +28,7 @@ R(':`<p class="desc" style="margin:0">No se ha podido identificar su acceso. Abr
 R('function cerrarSesion(){escribirSesion(null);',
   'function cerrarSesion(){if(window.SEDE_SB){sedeAuth.salir("Ha cerrado la sesión.");return}escribirSesion(null);')
 R('if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub"))return renderShell();',
-  'if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta, #f-clave-admin"))return renderShell();')
+  'if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta, #f-clave-admin, #f-registro"))return renderShell();')
 # Cabecera: botón para cerrar la sesión
 R('`<span class="quien"><b>Sin usuario en la sede</b><small><a href="#acceso">Cómo acceder</a></small></span>`',
   '`<span class="quien"><b>Sin usuario en la sede</b><small><a href="#acceso">Cómo acceder</a></small></span>${window.SEDE_SB?`<button type="button" class="lnk" data-act="logout">Cerrar sesión</button>`:""}`')
@@ -87,6 +87,11 @@ R('  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=!puedeAdmi
   '  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=window.SEDE_SB?false:!puedeAdministrar();')
 R('<div class="snav-h">Gestión</div>', '<div class="snav-h">Gestión</div>${window.SEDE_SB?`<button type="button" class="lnk" data-act="adm-cerrar" style="margin:0 0 .6rem;font-size:.85rem">Cerrar la administración</button>`:""}')
 
+# 5 ter. Crear una cuenta (personas no asociadas) y acceso a los procedimientos
+R('  else if(h==="acceso"||h==="datos"){S.view=h;S.errDatos={}}',
+  '  else if(h==="acceso"||h==="datos"){S.view=h;S.errDatos={}}\n  else if(h==="registro"){S.view="registro"}')
+R('acceso:vAcceso,datos:vDatos,activar:vActivar}[S.view]||vInicio;', 'acceso:vAcceso,datos:vDatos,activar:vActivar,registro:vRegistro}[S.view]||vInicio;')
+
 # 6. Formularios y acciones propios del acceso con Supabase
 R('''/* ===== Activación y restablecimiento (lado del interesado) ===== */''', r'''/* ===== Acceso con correo y contraseña (Supabase) ===== */
 function formAccesoSb(){
@@ -96,7 +101,7 @@ function formAccesoSb(){
     <div class="fld"><label for="sb-email">Correo electrónico</label><input type="email" id="sb-email" autocomplete="username" value="${esc(S.sbEmail||"")}"></div>
     <div class="fld"><label for="sb-pass">Contraseña</label><input type="password" id="sb-pass" autocomplete="current-password"></div>
     <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center"><button class="btn primary" type="submit">Entrar</button><button type="button" class="lnk" data-act="sb-olvido">He olvidado mi contraseña</button></div>
-    <p class="help" style="margin:0">¿Todavía no tiene acceso? Los usuarios los da de alta el Instituto, que le enviará por correo un enlace para activar su cuenta.</p></form>`;
+    <p class="help" style="margin:0">¿No tiene cuenta? <a href="#registro">Cree una cuenta</a>. Si es persona asociada, use el enlace de activación que le envió el Instituto.</p></form>`;
 }
 function formAltaSb(){
   if(S.sbModo==="entrar")return `<div style="max-width:560px">${formAccesoSb()}<p class="help" style="margin-top:1rem"><button type="button" class="lnk" data-act="sb-modo" data-m="alta">Todavía no tengo acceso: crearlo</button></p></div>`;
@@ -143,12 +148,13 @@ async function sbCambiarClave(){
   document.activeElement&&document.activeElement.blur();toast("Contraseña actualizada");render(true);
 }
 
-''' + (BASE / "sb-admin.js").read_text() + r'''
+''' + (BASE / "sb-admin.js").read_text() + (BASE / "sb-registro.js").read_text() + r'''
 /* ===== Activación y restablecimiento (lado del interesado) ===== */''')
 R('''  else if(e.target.id==="f-login")iniciarSesion();''', '''  else if(e.target.id==="f-login")iniciarSesion();
   else if(e.target.id==="f-sb-login")sbEntrar();
   else if(e.target.id==="f-sb-alta")sbAlta();
   else if(e.target.id==="f-clave-admin")enviarClaveAdmin();
+  else if(e.target.id==="f-registro")enviarRegistro();
   else if(e.target.id==="f-clave-admin-cambio")cambiarClaveAdmin();''')
 R('''  else if(a==="logout")cerrarSesion();''', '''  else if(a==="logout")cerrarSesion();
   else if(a==="sb-olvido")sbOlvido();
@@ -158,7 +164,7 @@ R('''  else if(a==="logout")cerrarSesion();''', '''  else if(a==="logout")cerrar
 R('''/* ===== Arranque ===== */
 fromHash(true);''', '''/* ===== Arranque ===== */
 fromHash(true);
-try{const av=sessionStorage.getItem("icgs-aviso");if(av){sessionStorage.removeItem("icgs-aviso");setTimeout(()=>toast(av),400)}}catch(e){}''')
+try{const av=sessionStorage.getItem("icgs-aviso");if(av){sessionStorage.removeItem("icgs-aviso");setTimeout(()=>toast(av),400)}}catch(e){}\ntry{const rg=JSON.parse(sessionStorage.getItem("icgs-reg")||"null");if(rg){sessionStorage.removeItem("icgs-reg");S.regDatos=rg.datos;S.regErr=rg.error}}catch(e){}''')
 R('Abre la sede con tu sesión de Claude iniciada para consultar y presentar trámites.', 'Compruebe su conexión a internet y vuelva a cargar la página.')
 
 # 7. Librería de Supabase y capa de datos, antes del programa de la sede

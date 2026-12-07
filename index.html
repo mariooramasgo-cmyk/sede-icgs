@@ -589,7 +589,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var recuperando = false;
   sb.auth.onAuthStateChange(function(ev, s){
     if (ev === "PASSWORD_RECOVERY") { recuperando = true; try { sessionStorage.setItem("icgs-recuperar", "1"); } catch(e){} mostrarNuevaClave(); return; }
-    if (ev === "SIGNED_IN") { var antes = sesion; sesion = s; if (iniciado && !antes && !recuperando) setTimeout(function(){ location.reload(); }, 50); }
+    if (ev === "SIGNED_IN") { var antes = sesion; sesion = s; if (iniciado && !antes && !recuperando && !window.__sinRecarga) setTimeout(function(){ location.reload(); }, 50); }
     if (ev === "SIGNED_OUT") { var habia = sesion; sesion = null; if (iniciado && habia) setTimeout(function(){ location.reload(); }, 50); }
     if (ev === "TOKEN_REFRESHED" && s) sesion = s;
   });
@@ -762,6 +762,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (r.error) return { error: traducir(r.error) };
       return { ok: true };
     },
+    /* Crear una cuenta (persona no asociada): acceso con correo y contraseña y alta de sus datos en la sede */
+    crearCuenta: async function(email, pass, datos){
+      var errReg = { dni: "El DNI o NIE no es válido. Revise el número y la letra.", dni_existe: "Ya hay una persona usuaria de la sede con ese DNI o NIE. Si es usted, use el enlace de activación que le envió el Instituto o póngase en contacto con él.", ya_registrada: "Esta cuenta ya tiene sus datos registrados en la sede.", datos: "Revise el nombre, los apellidos y el resto de los datos.", sin_sesion: "Su sesión ha caducado. Vuelva a entrar." };
+      if (email) {
+        window.__sinRecarga = true;
+        var r = await window.sedeAuth.registrar(email, pass);
+        if (r.error) { window.__sinRecarga = false; return { error: r.error }; }
+        if (r.confirmar) { window.__sinRecarga = false; return { error: "Le hemos enviado un correo a " + email + ". Ábralo, pulse el enlace para confirmar su dirección y vuelva a esta página para terminar." }; }
+      }
+      var x = await sb.rpc("registrar_persona", { datos: datos });
+      var fallo = x.error ? traducir(x.error) : (!x.data || !x.data.ok) ? (errReg[(x.data || {}).error] || "No se ha podido crear la cuenta.") : null;
+      if (fallo) {
+        if (!email) return { error: fallo };
+        try { sessionStorage.setItem("icgs-reg", JSON.stringify({ datos: datos, error: fallo })); } catch(e){}
+        location.hash = "registro"; location.reload(); return { error: fallo };
+      }
+      try { sessionStorage.setItem("icgs-aviso", "Su cuenta se ha creado. Ya puede presentar solicitudes."); } catch(e){}
+      location.hash = "carpeta"; location.reload(); return { ok: true };
+    },
     salir: async function(motivo){
       try { if (motivo) sessionStorage.setItem("icgs-aviso", motivo); } catch(e){}
       try { await sb.auth.signOut(); } catch(e){}
@@ -932,6 +951,7 @@ function fromHash(reset){const h=location.hash.slice(1);
   if(h.startsWith("t-")){const id=h.slice(2);if(id!==S.procSel||reset){S.paso="form";S.borrador=null;S.errores={};S.presErr="";S.adj={slots:{},otros:[]};S.rep=nuevaRep()}S.view="tramite";S.procSel=id}
   else if(h==="carpeta"){S.view="carpeta";if(reset)S.expSel=null}
   else if(h==="acceso"||h==="datos"){S.view=h;S.errDatos={}}
+  else if(h==="registro"){S.view="registro"}
   else if(h==="tablon"||h==="verificar"){S.view=h}
   else if(h.startsWith("legal-")){S.view="legal";S.legalK=h.slice(6)}
   else if(h.startsWith("verificar-")){S.view="verificar";const q=h.slice(10).toUpperCase();if(S.verif.q!==q||!S.verif.res){S.verif.q=q;S.verif.res=null;setTimeout(()=>{const go=()=>db?verificarCsv(q):setTimeout(go,300);go()},50)}}
@@ -957,13 +977,13 @@ function render(force){
   }
   renderShell();
   if(!force&&S.view==="datos"&&$("#f-datos"))return renderShell();
-  if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta, #f-clave-admin"))return renderShell();
+  if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta, #f-clave-admin, #f-registro"))return renderShell();
   if(!force&&S.view==="pub"&&$("#pdf-visor canvas"))return renderShell();
   if(!force&&$("#adj-visor canvas, #adj-visor img"))return renderShell();
   if(!force&&(($("#not-visor canvas")&&S.view==="notif")||$("#f-notif")))return renderShell();
   if(!force){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#f-retirar, #f-verif"))return renderShell()}
   if(!force&&S.view==="admin"&&S.tab==="usuarios"&&$("#f-usuario"))return renderShell();
-  const v=(PROTEGIDAS.includes(S.view)&&(necesitaLogin()||(window.SEDE_SB&&!S.uid&&S.dbState==="ok")))?vLogin:{organos:vOrganosMiembro,org:vOrgMiembro,documentos:vDocumentos,calendario:vCalendario,notificaciones:vNotificaciones,notif:vNotif,tablon:vTablon,pub:vPub,verificar:vVerificar,legal:vLegal,inicio:vInicio,tramite:vTramite,justificante:vJust,carpeta:vCarpeta,admin:vAdmin,acceso:vAcceso,datos:vDatos,activar:vActivar}[S.view]||vInicio;
+  const v=(PROTEGIDAS.includes(S.view)&&(necesitaLogin()||(window.SEDE_SB&&!S.uid&&S.dbState==="ok"&&S.view!=="tramite")))?vLogin:{organos:vOrganosMiembro,org:vOrgMiembro,documentos:vDocumentos,calendario:vCalendario,notificaciones:vNotificaciones,notif:vNotif,tablon:vTablon,pub:vPub,verificar:vVerificar,legal:vLegal,inicio:vInicio,tramite:vTramite,justificante:vJust,carpeta:vCarpeta,admin:vAdmin,acceso:vAcceso,datos:vDatos,activar:vActivar,registro:vRegistro}[S.view]||vInicio;
   $("#app").innerHTML=v();
   document.querySelectorAll("[data-cform]").forEach(aplicarCondiciones);
   if(S.view==="admin"&&S.tab==="editor")pintaPreview();
@@ -1161,7 +1181,7 @@ function formAccesoSb(){
     <div class="fld"><label for="sb-email">Correo electrónico</label><input type="email" id="sb-email" autocomplete="username" value="${esc(S.sbEmail||"")}"></div>
     <div class="fld"><label for="sb-pass">Contraseña</label><input type="password" id="sb-pass" autocomplete="current-password"></div>
     <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center"><button class="btn primary" type="submit">Entrar</button><button type="button" class="lnk" data-act="sb-olvido">He olvidado mi contraseña</button></div>
-    <p class="help" style="margin:0">¿Todavía no tiene acceso? Los usuarios los da de alta el Instituto, que le enviará por correo un enlace para activar su cuenta.</p></form>`;
+    <p class="help" style="margin:0">¿No tiene cuenta? <a href="#registro">Cree una cuenta</a>. Si es persona asociada, use el enlace de activación que le envió el Instituto.</p></form>`;
 }
 function formAltaSb(){
   if(S.sbModo==="entrar")return `<div style="max-width:560px">${formAccesoSb()}<p class="help" style="margin-top:1rem"><button type="button" class="lnk" data-act="sb-modo" data-m="alta">Todavía no tengo acceso: crearlo</button></p></div>`;
@@ -1248,6 +1268,43 @@ async function cambiarClaveAdmin(){
   const r=await sedeAdmin.fijar($("#ca-actual").value,a);
   if(r.error){msg.innerHTML=`<div class="notice bad" role="alert">${esc(r.error)}</div>`;return}
   document.activeElement&&document.activeElement.blur();toast("Clave de administración cambiada");render(true);
+}
+/* ===== Crear una cuenta en la sede (personas no asociadas) ===== */
+const REG_CAMPOS=[["nombre","Nombre",true,"given-name"],["apellidos","Apellidos",true,"family-name"],["dni","DNI o NIE",true,"off"],["telefono","Teléfono",false,"tel"],["domicilio","Domicilio",false,"street-address"],["municipio","Municipio",false,"address-level2"],["codigo_postal","Código postal",false,"postal-code"]];
+function vRegistro(){
+  const b=band([["#inicio","Inicio"],["","Crear una cuenta"]],"Crear una cuenta en la sede","Para presentar solicitudes en la sede necesita una cuenta. Las personas asociadas reciben su enlace de activación del Instituto; si no es asociado, puede crear aquí la suya.");
+  if(S.dbState==="cargando")return page(b,`<p class="help">Comprobando el acceso…</p>`);
+  if(S.uid&&identidad())return page(b,`<div class="notice ok"><b>Ya tiene una cuenta en la sede</b> a nombre de ${esc(identidad().nombre+" "+identidad().apellidos)}${identidad().socio?", como persona asociada":""}. <a href="#carpeta">Ir a Mi carpeta</a>.</div>`);
+  const d=S.regDatos||{},err=S.regErr?`<div class="notice bad" role="alert" style="margin:0">${esc(S.regErr)}</div>`:"";
+  const campo=([k,l,req,ac])=>`<div class="fld"><label for="rg-${k}">${l}${req?'<span class="req">*</span>':""}</label><input type="text" id="rg-${k}" autocomplete="${ac}" value="${esc(d[k]||"")}" ${k==="dni"?'style="text-transform:uppercase"':""}></div>`;
+  return page(b,`<form id="f-registro" novalidate style="max-width:760px;display:grid;gap:1.2rem">${err}
+    ${S.uid?`<div class="notice" style="margin:0">Ha entrado con <b>${esc(sedeAuth.email())}</b>. Complete sus datos para terminar de crear su cuenta.</div>`
+    :`<fieldset class="fs"><legend><span>1</span>Acceso</legend><div class="fs-grid">
+      <div class="fld full"><label for="rg-email">Correo electrónico<span class="req">*</span></label><input type="email" id="rg-email" autocomplete="username" value="${esc(d.email||"")}"><span class="help">Con él entrará en la sede y recibirá los avisos.</span></div></div>
+      <div style="margin-top:1rem">${camposPass("rgp","","Contraseña")}</div></fieldset>`}
+    <fieldset class="fs"><legend><span>${S.uid?1:2}</span>Sus datos</legend><div class="fs-grid">${REG_CAMPOS.map(campo).join("")}</div>
+      <p class="help" style="margin-top:.8rem">El nombre, los apellidos y el DNI o NIE quedan fijados en su cuenta y aparecerán en sus solicitudes. Para cambiarlos después tendrá que pedirlo al Instituto.</p></fieldset>
+    <fieldset class="fs"><legend><span>${S.uid?2:3}</span>Declaración</legend>
+      <label class="chk"><input type="checkbox" id="rg-ok" ${d.ok?"checked":""}><span>Declaro que los datos son ciertos y que he leído la <a href="#legal-privacidad">información sobre protección de datos</a>.</span></label></fieldset>
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center"><button class="btn primary" type="submit" ${S.regEnviando?"disabled":""}>${S.regEnviando?"Creando la cuenta…":"Crear mi cuenta"}</button>${S.uid?"":`<a href="#acceso" class="lnk">Ya tengo cuenta: entrar</a>`}</div>
+    <p class="help" style="margin:0">Las cuentas creadas aquí son de personas no asociadas. Si es usted persona asociada, use el enlace de activación que le envió el Instituto.</p></form>`);
+}
+async function enviarRegistro(){
+  const v=k=>(($("#rg-"+k)||{}).value||"").trim();
+  const d={};REG_CAMPOS.forEach(([k])=>d[k]=v(k));d.dni=d.dni.toUpperCase().replace(/[\s.-]/g,"");d.ok=$("#rg-ok").checked;
+  if(!S.uid)d.email=v("email");
+  S.regDatos=d;
+  const falta=REG_CAMPOS.filter(([k,,req])=>req&&!d[k]).map(([,l])=>l);
+  if(!S.uid&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){S.regErr="Escriba una dirección de correo válida.";return render(true)}
+  if(falta.length){S.regErr="Complete: "+falta.join(", ")+".";return render(true)}
+  if(!dniValido(d.dni)){S.regErr="El DNI o NIE no es válido. Revise el número y la letra.";return render(true)}
+  if(!d.ok){S.regErr="Debe marcar la declaración para crear la cuenta.";return render(true)}
+  let pass=null;if(!S.uid){const vp=validarNueva("rgp",d.dni);if(vp.err){S.regErr=vp.err;return render(true)}pass=vp.p}
+  S.regErr="";S.regEnviando=true;render(true);
+  const datos={nombre:d.nombre,apellidos:d.apellidos,dni:d.dni,telefono:d.telefono,domicilio:d.domicilio,municipio:d.municipio,codigo_postal:d.codigo_postal};
+  const r=await sedeAuth.crearCuenta(S.uid?null:d.email,pass,datos);
+  S.regEnviando=false;
+  if(r.error){S.regErr=r.error;return render(true)}
 }
 
 /* ===== Activación y restablecimiento (lado del interesado) ===== */
@@ -2079,6 +2136,24 @@ const ICO={
   folder:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h9l3 3h14v16H3z"/><path d="M3 14h26"/></svg>',
   cal:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="22"/><path d="M4 12h24M10 3v6M22 3v6M9 17h3M15 17h3M21 17h2M9 22h3M15 22h3"/></svg>'
 };
+/* Quién puede presentar cada procedimiento */
+const ACCESOS=[["todos","Cualquier persona con cuenta"],["socios","Solo personas asociadas"],["no_socios","Solo personas no asociadas"]];
+const accesoTxt=p=>(ACCESOS.find(a=>a[0]===(p.acceso||"todos"))||ACCESOS[0])[1];
+function soyAsociado(){const i=identidad();return !!(i&&i.socio)}
+function motivoNoPresentar(p){
+  if(S.admin)return "";
+  const i=identidad(),acc=p.acceso||"todos";
+  if(!i)return "cuenta";
+  if(acc==="socios"&&!i.socio)return "socios";
+  if(acc==="no_socios"&&i.socio)return "no_socios";
+  return "";
+}
+function avisoNoPresentar(p,m){
+  if(m==="cuenta")return `<div class="notice warn"><b>Para presentar esta solicitud necesita una cuenta en la sede.</b> ${window.SEDE_SB?`Si ya la tiene y es la primera vez, complete su registro. <div style="margin-top:.8rem;display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn small primary" href="#registro">Completar mi registro</a></div>`:`Acceda con su usuario de la sede.`}</div>`;
+  if(m==="socios")return `<div class="notice warn"><b>Este procedimiento solo pueden presentarlo las personas asociadas al Instituto.</b> Su cuenta figura como persona no asociada. Si quiere asociarse, presente la solicitud de alta como persona asociada.</div>`;
+  if(m==="no_socios")return `<div class="notice">Este procedimiento es para personas que todavía no están asociadas al Instituto. Su cuenta ya figura como persona asociada.</div>`;
+  return "";
+}
 function estadoProc(p){
   if(p.estado==="borrador")return `<span class="st"><i></i>Borrador</span>`;
   if(p.iniciacion==="oficio")return `<span class="st"><i></i>Solo de oficio</span>`;
@@ -2091,7 +2166,7 @@ function vInicio(){
   const general=S.procs["solicitud-general"];
   const lista=!S.procsOk&&S.dbState!=="sin-db"?`<p class="help">Cargando el catálogo de procedimientos…</p>`
     :ps.length?`<div class="plist">${ps.map(p=>`<div class="prow">
-      <div style="min-width:0"><span class="pcode">${esc(p.codigo)}${p.categoria?" · "+esc(p.categoria):""}</span><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.descripcion||"")}</p></div>
+      <div style="min-width:0"><span class="pcode">${esc(p.codigo)}${p.categoria?" · "+esc(p.categoria):""}${(p.acceso||"todos")!=="todos"?` · <b>${esc(accesoTxt(p))}</b>`:""}</span><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.descripcion||"")}</p></div>
       <div>${estadoProc(p)}</div>
       <div>${procAbierto(p)&&p.iniciacion!=="oficio"||S.admin?`<a class="btn" href="#t-${esc(p.id)}">Acceder</a>`:""}</div></div>`).join("")}</div>`
     :`<div class="notice">${q?"No hay procedimientos que coincidan con la búsqueda.":"Todavía no hay procedimientos publicados."}</div>`;
@@ -2129,6 +2204,7 @@ function ficha(p){
     <dt>Código</dt><dd class="num">${esc(p.codigo)}</dd>
     <dt>Órgano competente para resolver</dt><dd>${esc(p.organoResuelve||ORGANO)}</dd>
     <dt>Plazo de presentación</dt><dd>${p.iniciacion==="oficio"?"Se inicia de oficio":esc(textoPresentacion(p))}</dd>
+    ${p.iniciacion==="oficio"?"":`<dt>Quién puede presentarlo</dt><dd>${esc(accesoTxt(p))}</dd>`}
     ${(()=>{const c=cfgDeProc(p,p.iniciacion==="oficio");return `<dt>Plazo máximo para resolver y notificar</dt><dd>${diasTxt(c.n,c.u)} desde ${p.iniciacion==="oficio"?"el acuerdo de iniciación":"la presentación de la solicitud"}</dd>
     <dt>${p.iniciacion==="oficio"?"Falta de resolución en plazo":"Efecto del silencio"}</dt><dd>${p.iniciacion==="oficio"?(c.efecto==="caducidad"?"Caducidad del procedimiento":"Desestimación"):(c.silencio==="estimatorio"?"Estimatorio: si no se resuelve en plazo, puede entenderse estimada la solicitud":"Desestimatorio: si no se resuelve en plazo, puede entenderse desestimada la solicitud")}</dd>`})()}
     ${p.tiempoMedio?`<dt>Tiempo medio de respuesta</dt><dd>${esc(p.tiempoMedio)}</dd>`:""}
@@ -2149,7 +2225,8 @@ function vTramite(){
   if(!procAbierto(p)&&!S.admin)main=`<div class="notice bad">${p.estado==="activo"&&(p.presentacion||{}).desde&&hoyCanarias()<p.presentacion.desde?`El plazo de presentación de este procedimiento se abre el ${fechaCorta(p.presentacion.desde)}.`:p.iniciacion==="oficio"?"Este procedimiento solo se inicia de oficio por el Instituto.":"El plazo de presentación de este procedimiento está cerrado."}</div>`;
   else if(p.iniciacion==="oficio"&&!S.admin)main=`<div class="notice">Este procedimiento solo se inicia de oficio por el Instituto.</div>`;
   else if(S.dbState==="sin-db")main=avisoDb();
-  else if(!S.uid)main=`<div class="notice warn">Para presentar la solicitud es necesario acceder a la sede de forma identificada.</div>`;
+  else if(!S.uid)main=window.SEDE_SB?`<div class="notice warn"><b>Para presentar esta solicitud necesita una cuenta en la sede.</b>${(p.acceso||"todos")==="socios"?" Este procedimiento es solo para personas asociadas.":""}<div style="margin-top:.8rem;display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn small primary" href="#acceso">Entrar</a>${(p.acceso||"todos")==="socios"?"":`<a class="btn small" href="#registro">Crear una cuenta</a>`}</div></div>`:`<div class="notice warn">Para presentar la solicitud es necesario acceder a la sede de forma identificada.</div>`;
+  else if((S.perfilOk||identidad())&&motivoNoPresentar(p))main=avisoNoPresentar(p,motivoNoPresentar(p));
   else if(S.paso==="revision")main=revision(p);
   else{const rep=S.rep.modo!=="propio",{fijos,resto}=rep?{fijos:{},resto:{}}:datosPerfil();main=`${pasos(1)}<form id="f-tramite" novalidate>
     ${!S.perfilOk||identidad()?"":!S.perfil||!S.perfil.dni?`<div class="notice" style="margin-bottom:1.2rem">Puede <a href="#datos">completar sus datos de identificación</a> para que se rellenen automáticamente en esta y en futuras solicitudes.</div>`:""}
@@ -2186,6 +2263,7 @@ function numeroRegistro(){
 }
 async function presentar(){
   const p=S.procs[S.procSel];if(!p||S.enviando||!S.borrador)return;
+  {const m=motivoNoPresentar(p);if(m){S.presErr=m==="socios"?"Este procedimiento solo pueden presentarlo las personas asociadas.":m==="no_socios"?"Este procedimiento es solo para personas no asociadas.":"Para presentar solicitudes necesita una cuenta registrada en la sede.";return render(true)}}
   S.enviando=true;S.presErr="";render(true);
   const visP=visibles(p.campos||[],S.borrador);
   const respuestas=(p.campos||[]).filter(c=>!SIN_RESP.has(c.tipo)&&visP.has(c.id)).map(c=>({id:c.id,etiqueta:c.etiqueta,tipo:c.tipo,valor:S.borrador[c.id]??""}));
@@ -2203,7 +2281,7 @@ async function presentar(){
     borrarBorrador(p.id);S.borrAviso=null;
     S.enviando=false;S.just=reg;S.paso="form";S.borrador=null;S.adj={slots:{},otros:[]};S.rep=nuevaRep();go("justificante");
   }catch(e){S.enviando=false;
-    S.presErr=e&&e.code==="invalid_argument"?"No dispone de permiso para presentar solicitudes en esta sede. Solicite al Instituto acceso como colaborador.":e&&e.code==="quota_exceeded"?"El registro ha alcanzado su capacidad máxima. Contacte con el Instituto.":"No se ha podido registrar la solicitud. Inténtelo de nuevo en unos segundos.";
+    S.presErr=e&&e.code==="permission_denied"&&e.message&&!/row-level|policy/i.test(e.message)?e.message:e&&e.code==="invalid_argument"?"No dispone de permiso para presentar solicitudes en esta sede. Solicite al Instituto acceso como colaborador.":e&&e.code==="quota_exceeded"?"El registro ha alcanzado su capacidad máxima. Contacte con el Instituto.":"No se ha podido registrar la solicitud. Inténtelo de nuevo en unos segundos.";
     render(true)}
 }
 /* ===== Justificante ===== */
@@ -2729,6 +2807,18 @@ async function repararCuentas(){
         await db.doc("usuarios/"+u.id).set(sinId(u));S.usuarios[u.id]=u;traza("usr.crear",`${u.nombre} ${u.apellidos} marcado como administrador de la sede`,{usr:u.id});cambios++}}
     if(cambios){toast("Se han corregido las cuentas de acceso compartidas");render(true)}
   }catch(e){console.error(e)}finally{_reparando=false}
+}
+/* Alta o baja como persona asociada al resolverse favorablemente el procedimiento correspondiente */
+async function aplicarEfectoSocio(r,acto){
+  const p=S.procs[r.proc];if(!p||!p.efectoSocio||!r.uid)return;
+  const quiere=p.efectoSocio==="alta";
+  const u=Object.values(S.usuarios||{}).find(x=>x.uid===r.uid&&x.estado==="activo");
+  if(!u){toast("Recuerde actualizar la condición de persona asociada: no se ha encontrado su usuario en la sede.");return}
+  if(!!u.socio===quiere)return;
+  const ahora=new Date().toISOString();
+  const nu={...u,socio:quiere,historial:[...(u.historial||[]),{fecha:ahora,accion:(quiere?"Alta como persona asociada":"Baja como persona asociada")+` por ${actoNum(acto)} (expediente ${r.num})`}]};
+  await db.doc("usuarios/"+u.id).set(sinId(nu));await db.doc("perfiles/"+u.uid).set(perfilDe(nu));S.usuarios[u.id]=nu;
+  traza("usr.socio",`${u.nombre} ${u.apellidos}: ${quiere?"alta":"baja"} como persona asociada`,{usr:u.id,exp:r.num});
 }
 async function marcarExaminado(num){
   const r=todas().find(x=>x.num===num);if(!r)return;
@@ -3547,6 +3637,7 @@ async function firmarActo(){
       n=await notificarCore(r,acto,id,bytes);acto.notificaciones=[n.id];await db.doc("actos/"+id).update({notificaciones:[n.id]});
       nota+=` Se le ha notificado con registro de salida ${n.rs}: acceda a su contenido en Mi carpeta › Notificaciones antes del ${canaria(expiraNot(n.meta),false)}.`}
     await escribirTram(r.uid,{[r.num]:entrada(r,acto.efecto||r.estado,nota,ahora)});
+    if(acto.efecto==="favorable")await aplicarEfectoSocio(r,acto).catch(e=>console.error(e));
     S.ultCargo=a.cargoId;S.firmando=false;S.acto=null;S.actoPdf=null;S.ofi=null;S.sel=r.num;S.fichaTab="actos";S.f={proc:"",estado:"",q:"",extra:"",orden:S.f.orden};
     S.aviso=n?avisoCorreo(r,n.meta):null;
     traza("acto.firmar",`${actoNum(acto)}: ${acto.asunto}${n?` · notificado con ${n.rs}`:""}`,{exp:r.num,acto:id,csv});if(a.oficio)traza("exp.oficio",`${r.procNombre} · ${r.interesado}`,{exp:r.num});registrarPendientes();toast(`${actoNum(acto)} firmad${["resolucion","comunicacion","diligencia"].includes(acto.tipo)?"a":"o"}${n?" y notificad"+(["resolucion","comunicacion","diligencia"].includes(acto.tipo)?"a":"o")+" con registro de salida "+n.rs:""}`);
@@ -4834,7 +4925,7 @@ const ACCIONES={
   "exp.consulta":"Consulta de expediente","exp.descarga":"Descarga del expediente completo","exp.estado":"Cambio de estado sin acto","exp.admitir":"Admisión a trámite","exp.oficio":"Inicio de expediente de oficio","cfg.guardar":"Configuración de la sede","exp.examinado":"Escrito examinado","exp.suspension":"Suspensión del plazo para resolver","exp.ampliacion":"Ampliación del plazo para resolver",
   "acto.firmar":"Firma de acto","notif.emitir":"Notificación puesta a disposición",
   "pub.publicar":"Publicación en el tablón","pub.retirar":"Retirada de publicación",
-  "usr.crear":"Alta o edición de usuario","usr.enlace":"Nuevo enlace de activación","usr.reset":"Enlace de restablecimiento de contraseña","usr.baja":"Baja de usuario","usr.desvincular":"Desvinculación de cuenta de acceso",
+  "usr.crear":"Alta o edición de usuario","usr.enlace":"Nuevo enlace de activación","usr.reset":"Enlace de restablecimiento de contraseña","usr.baja":"Baja de usuario","usr.socio":"Cambio de la condición de persona asociada","usr.desvincular":"Desvinculación de cuenta de acceso",
   "proc.guardar":"Procedimiento guardado","cal.cambio":"Cambio en el calendario","cargo.guardar":"Cargo con firma guardado",
   "org.guardar":"Órgano guardado","org.miembro":"Alta de miembro","org.baja":"Baja de miembro","org.doc":"Documentación de órgano",
   "ses.guardar":"Sesión guardada","ses.convocar":"Convocatoria firmada y notificada","ses.votacion":"Votación abierta","ses.cierre":"Votación cerrada","ses.celebrada":"Sesión celebrada",
@@ -5385,12 +5476,12 @@ function nuevoCampo(tipo,extra={}){
   return {...base,...extra,id:extra.id||base.id};
 }
 function nuevoProc(){return {id:"",codigo:"ICGS-"+String(Object.keys(S.procs).length+1).padStart(2,"0"),nombre:"",categoria:"",descripcion:"",requisitos:"",plazo:"Plazo abierto",estado:"borrador",orden:Object.keys(S.procs).length+1,
-  iniciacion:"solicitud",organoResuelve:"",normativa:"",tiempoMedio:"",presentacion:{modo:"abierto",desde:"",hasta:""},resolver:{n:3,u:"meses"},silencio:"estimatorio",efectoOficio:"caducidad",suspensionAuto:true,documentos:[],
+  iniciacion:"solicitud",acceso:"todos",efectoSocio:"",organoResuelve:"",normativa:"",tiempoMedio:"",presentacion:{modo:"abierto",desde:"",hasta:""},resolver:{n:3,u:"meses"},silencio:"estimatorio",efectoOficio:"caducidad",suspensionAuto:true,documentos:[],
   campos:PRESETS[0][2]().map(c=>nuevoCampo(c.tipo,c))}}
 function prepararEdicion(p){
   const e=JSON.parse(JSON.stringify(p));
   ["categoria","descripcion","requisitos","plazo","codigo","organoResuelve","normativa","tiempoMedio"].forEach(k=>e[k]=e[k]||"");
-  e.campos=e.campos||[];e.documentos=e.documentos||[];e.iniciacion=e.iniciacion||"solicitud";
+  e.campos=e.campos||[];e.documentos=e.documentos||[];e.iniciacion=e.iniciacion||"solicitud";e.acceso=e.acceso||"todos";e.efectoSocio=e.efectoSocio||"";
   e.presentacion={modo:"abierto",desde:"",hasta:"",...(e.presentacion||{})};e.resolver={...RES_DEF,...(e.resolver||{})};
   e.silencio=e.silencio||"estimatorio";e.efectoOficio=e.efectoOficio||"caducidad";e.suspensionAuto=e.suspensionAuto!==false;
   return e;
@@ -5444,6 +5535,8 @@ function vEditor(){
       ${txa("descripcion","Descripción para la ciudadanía","Qué es y para qué sirve este procedimiento")}
       ${txa("requisitos","Requisitos","Quién puede presentarlo y qué condiciones debe cumplir")}
       <div class="fld"><span class="lbl">Cómo se inicia</span><div class="bx-seg">${[["solicitud","A solicitud de la persona interesada"],["oficio","Solo de oficio"],["ambas","De las dos formas"]].map(([k,tx])=>`<label><input type="radio" name="bf-ini" data-bf="iniciacion" value="${k}" ${p.iniciacion===k?"checked":""}><span>${tx}</span></label>`).join("")}</div><span class="help">Los procedimientos solo de oficio no aparecen en el catálogo de la sede: los abre la administración.</span></div>
+      <div class="fld"><span class="lbl">Quién puede presentarlo</span><div class="bx-seg">${ACCESOS.map(([k,tx])=>`<label><input type="radio" name="bf-acc" data-bf="acceso" value="${k}" ${(p.acceso||"todos")===k?"checked":""}><span>${tx}</span></label>`).join("")}</div><span class="help">Siempre hace falta tener cuenta en la sede. La condición de persona asociada se comprueba también en el servidor al registrar la solicitud.</span></div>
+      <div class="fld"><label for="bf-efectoSocio">Al resolverse favorablemente</label><select id="bf-efectoSocio" data-bf="efectoSocio">${[["","No cambia la condición de la persona"],["alta","La persona pasa a ser asociada"],["baja","La persona deja de ser asociada"]].map(([k,tx])=>`<option value="${k}" ${(p.efectoSocio||"")===k?"selected":""}>${tx}</option>`).join("")}</select><span class="help">Útil para las solicitudes de alta y de baja: al firmar la resolución favorable, la sede actualiza la condición de la persona.</span></div>
       <div class="g2"><div class="fld"><label for="bf-organoResuelve">Órgano competente para resolver</label><select id="bf-organoResuelve" data-bf="organoResuelve">${opcLista(organosLista(),p.organoResuelve||"","Seleccione el órgano")}</select></div>${inp("tiempoMedio","Tiempo medio de respuesta (orientativo)",'placeholder="Por ejemplo: unos 15 días"')}</div>
       ${txa("normativa","Normativa reguladora","Estatutos, artículo…; Reglamento interno…")}
     </div></div>`;
@@ -5584,7 +5677,7 @@ async function guardarProc(){
   if(!id){id=slug(p.nombre)||"proc-"+rid();if(S.procs[id])id+="-"+rid().slice(0,3)}
   const doc={codigo:p.codigo.trim(),nombre:p.nombre.trim(),categoria:p.categoria.trim(),descripcion:p.descripcion.trim(),requisitos:p.requisitos.trim(),
     plazo:(p.plazo||"").trim()||"Plazo abierto",estado:p.estado,orden:Number(p.orden)||99,actualizado:new Date().toISOString(),
-    iniciacion:p.iniciacion,organoResuelve:(p.organoResuelve||"").trim(),normativa:(p.normativa||"").trim(),tiempoMedio:(p.tiempoMedio||"").trim(),
+    iniciacion:p.iniciacion,acceso:p.acceso||"todos",efectoSocio:p.efectoSocio||"",organoResuelve:(p.organoResuelve||"").trim(),normativa:(p.normativa||"").trim(),tiempoMedio:(p.tiempoMedio||"").trim(),
     presentacion:p.presentacion.modo==="fechas"?{modo:"fechas",desde:p.presentacion.desde||"",hasta:p.presentacion.hasta}:{modo:"abierto"},
     resolver:{n:parseInt(p.resolver.n,10),u:p.resolver.u},silencio:p.silencio,efectoOficio:p.efectoOficio,suspensionAuto:!!p.suspensionAuto,
     campos:p.campos.map(c=>{const o={id:c.id,etiqueta:c.etiqueta.trim(),tipo:c.tipo,obligatorio:SIN_RESP.has(c.tipo)?false:!!c.obligatorio};if(c.ayuda)o.ayuda=c.ayuda.trim();if(CON_OPC.has(c.tipo))o.opciones=c.opciones;
@@ -6598,6 +6691,7 @@ document.addEventListener("submit",e=>{e.preventDefault();
   else if(e.target.id==="f-sb-login")sbEntrar();
   else if(e.target.id==="f-sb-alta")sbAlta();
   else if(e.target.id==="f-clave-admin")enviarClaveAdmin();
+  else if(e.target.id==="f-registro")enviarRegistro();
   else if(e.target.id==="f-clave-admin-cambio")cambiarClaveAdmin();
   else if(e.target.id==="f-clave")cambiarClave();
   else if(e.target.id==="f-pub")guardarBorrador();
@@ -6713,6 +6807,7 @@ document.addEventListener("change",e=>{const t=e.target;
 /* ===== Arranque ===== */
 fromHash(true);
 try{const av=sessionStorage.getItem("icgs-aviso");if(av){sessionStorage.removeItem("icgs-aviso");setTimeout(()=>toast(av),400)}}catch(e){}
+try{const rg=JSON.parse(sessionStorage.getItem("icgs-reg")||"null");if(rg){sessionStorage.removeItem("icgs-reg");S.regDatos=rg.datos;S.regErr=rg.error}}catch(e){}
 (async()=>{
   const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   [user,db,dl]=await Promise.all([use("user"),use("db"),use("downloads")]);

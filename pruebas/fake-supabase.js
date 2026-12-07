@@ -4,7 +4,7 @@
   var cfg = window.__SBCFG || {};
   var est = null;
   try { est = JSON.parse(localStorage.getItem(K) || "null"); } catch(e) {}
-  if (!est) { est = { docs: {}, users: {}, admins: cfg.admins || [], session: null }; Object.keys(cfg.store || {}).forEach(function(p){ est.docs[p] = { data: cfg.store[p] }; }); (cfg.users || []).forEach(function(u){ est.users[u.email] = { id: u.id, pass: u.pass }; }); }
+  if (!est) { est = { docs: {}, users: {}, admins: cfg.admins || [], claves: cfg.claves || {}, abierta: {}, session: null }; Object.keys(cfg.store || {}).forEach(function(p){ est.docs[p] = { data: cfg.store[p] }; }); (cfg.users || []).forEach(function(u){ est.users[u.email] = { id: u.id, pass: u.pass }; }); }
   var guardar = function(){ localStorage.setItem(K, JSON.stringify(est)); };
   guardar();
   window.__SB = est;
@@ -26,6 +26,24 @@
   var denegado = { code: "42501", message: "new row violates row-level security policy" };
   var mezclar = function(a, b){ if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) { var o = Object.assign({}, a); Object.keys(b).forEach(function(k){ o[k] = (k in a) ? mezclar(a[k], b[k]) : clone(b[k]); }); return o; } return clone(b); };
 
+  /* Igual que el disparador docs_control_presentacion del servidor */
+  function controlPresentacion(p, nuevo, viejo){
+    if (!/^expedientes\/[^\/]+$/.test(p)) return null;
+    var regs = (nuevo && nuevo.registros) || {}, antes = (viejo && viejo.registros) || {}, u = p.split("/")[1];
+    for (var k in regs) {
+      if (k in antes) continue;
+      regs[k].fechaServidor = new Date().toISOString();
+      if (nivelUsuario() >= 3) continue;
+      var perf = est.docs["perfiles/" + u], socio = perf ? !!perf.data.socio : null;
+      if (socio === null) { var c = est.docs["cuentas/" + u]; var inv = c && c.data.token && est.docs["invitaciones/" + c.data.token + "/d/datos"]; if (inv) socio = !!inv.data.socio; }
+      if (socio === null) return { code: "42501", message: "Para presentar solicitudes necesita una cuenta registrada en la sede." };
+      var pr = est.docs["procedimientos/" + regs[k].proc], acc = pr ? (pr.data.acceso || "todos") : "todos";
+      if (!pr || pr.data.estado !== "activo") return { code: "42501", message: "Este procedimiento no admite solicitudes." };
+      if (acc === "socios" && !socio) return { code: "42501", message: "Este procedimiento solo puede presentarlo una persona asociada." };
+      if (acc === "no_socios" && socio) return { code: "42501", message: "Este procedimiento solo puede presentarlo una persona no asociada." };
+    }
+    return null;
+  }
   function consulta(){
     var f = [], modo = "select", fila = null, rango = null, unico = false;
     var q = {
@@ -48,7 +66,8 @@
       }
       if (modo === "upsert") {
         if (!puede(fila.path, true)) return { data: null, error: denegado };
-        est.docs[fila.path] = { data: clone(fila.data) }; guardar(); emitir(fila.path); return { data: null, error: null };
+        var nd = clone(fila.data), ce = controlPresentacion(fila.path, nd, est.docs[fila.path] && est.docs[fila.path].data); if (ce) return { data: null, error: ce };
+        est.docs[fila.path] = { data: nd }; guardar(); emitir(fila.path); return { data: null, error: null };
       }
       if (modo === "delete") {
         filas().forEach(function(r){ if (puede(r.path, true)) { delete est.docs[r.path]; emitir(r.path); } }); guardar(); return { data: null, error: null };
@@ -79,9 +98,22 @@
         if (n === "estado_admin") return { data: est.admins.indexOf(em) < 0 ? { es_admin: false } : { es_admin: true, tiene_clave: !!est.claves[em], abierta: !!est.abierta[em] }, error: null };
         if (n === "fijar_clave_admin") { if (est.admins.indexOf(em) < 0) return { data: { ok: false, error: "no_admin" } }; if (!a.nueva || a.nueva.length < 10) return { data: { ok: false, error: "debil" } }; if (est.claves[em] && est.claves[em] !== a.actual) return { data: { ok: false, error: "incorrecta" } }; est.claves[em] = a.nueva; est.abierta[em] = true; guardar(); return { data: { ok: true } }; }
         if (n === "abrir_admin") { if (!est.claves[em]) return { data: { ok: false, error: "sin_clave" } }; if (est.claves[em] !== a.clave) return { data: { ok: false, error: "incorrecta" } }; est.abierta[em] = true; guardar(); return { data: { ok: true } }; }
+        if (n === "registrar_persona") {
+          var uid0 = uid(); if (!uid0) return { data: { ok: false, error: "sin_sesion" } };
+          if (est.docs["perfiles/" + uid0] || (est.docs["cuentas/" + uid0] && est.docs["cuentas/" + uid0].data.token)) return { data: { ok: false, error: "ya_registrada" } };
+          var dd = a.datos || {}, dni = String(dd.dni || "").toUpperCase();
+          if (!/^[0-9XYZ][0-9]{7}[A-Z]$/.test(dni)) return { data: { ok: false, error: "dni" } };
+          if (Object.keys(est.docs).some(function(q){ return q.indexOf("usuarios/") === 0 && est.docs[q].data.dni === dni && ["activo","pendiente"].indexOf(est.docs[q].data.estado) >= 0; })) return { data: { ok: false, error: "dni_existe" } };
+          var id = "usr-" + Math.random().toString(36).slice(2, 10), tk = "tk" + Math.random().toString(36).slice(2, 12), ah = new Date().toISOString();
+          var base = { nombre: dd.nombre, apellidos: dd.apellidos, dni: dni, email: em, telefono: dd.telefono || "", domicilio: dd.domicilio || "", municipio: dd.municipio || "", codigo_postal: dd.codigo_postal || "" };
+          est.docs["usuarios/" + id] = { data: Object.assign({}, base, { socio: false, admin: false, estado: "activo", uid: uid0, token: tk, creado: ah, activado: ah, origen: "registro", historial: [{ fecha: ah, accion: "Alta de la cuenta por la propia persona en la sede (persona no asociada)" }] }) };
+          est.docs["perfiles/" + uid0] = { data: Object.assign({}, base, { socio: false, usuario: id, verificado: ah }) };
+          est.docs["cuentas/" + uid0] = { data: { token: tk, fecha: ah, email: em, origen: "registro" } };
+          guardar(); return { data: { ok: true, usuario: id } };
+        }
         if (n === "renovar_admin") return { data: est.abierta[em] ? true : null, error: null };
         if (n === "cerrar_admin") { est.abierta[em] = false; guardar(); return { data: null, error: null }; }
-        if (n === "doc_mezclar") { if (!est.docs[a.p]) return { error: { code: "P0002", message: "not_found" } }; if (!puede(a.p, true)) return { error: denegado }; est.docs[a.p].data = mezclar(est.docs[a.p].data, a.cambios); guardar(); emitir(a.p); return { data: est.docs[a.p].data, error: null }; }
+        if (n === "doc_mezclar") { if (!est.docs[a.p]) return { error: { code: "P0002", message: "not_found" } }; if (!puede(a.p, true)) return { error: denegado }; var md = mezclar(est.docs[a.p].data, a.cambios), ce2 = controlPresentacion(a.p, md, est.docs[a.p].data); if (ce2) return { error: ce2 }; est.docs[a.p].data = md; guardar(); emitir(a.p); return { data: est.docs[a.p].data, error: null }; }
         return { error: { message: "rpc desconocida" } };
       },
       channel: function(){ var c = { on: function(t, o, f){ canales.push(f); return c; }, subscribe: function(){ return c; } }; return c; }
