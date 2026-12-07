@@ -6262,7 +6262,7 @@ function pintarMarco(){
   set("pie-at",[CFG.correo?`<li><a href="mailto:${esc(CFG.correo)}">${esc(CFG.correo)}</a></li>`:"",CFG.telefono?`<li>${esc(CFG.telefono)}</li>`:"",CFG.direccion?`<li>${esc(CFG.direccion)}</li>`:"",CFG.horario?`<li>${esc(CFG.horario)}</li>`:""].join(""));
   set("pie-copy",`© ${new Date().getFullYear()} ${esc(CFG.institucion)}`);
   const ub=document.getElementById("util-inst");if(ub&&ub.textContent!==CFG.institucion)ub.textContent=CFG.institucion;
-  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=!(puedeAdministrar()||(window.SEDE_SB&&window.SEDE_ADMIN&&SEDE_ADMIN.es_admin));
+  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=window.SEDE_SB?false:!puedeAdministrar();
 }
 /* Texto con formato sencillo: párrafos separados por línea en blanco, «## » títulos, «- » listas */
 function textoRico(t){
