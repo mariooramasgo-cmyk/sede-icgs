@@ -566,6 +566,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var SB_KEY = "sb_publishable_eTuPyLM1Vo7VvkXLTUZUhA_kFzI39zF";
   var INACTIVIDAD_MIN = 30;
   window.SEDE_SB = true;
+  window.SEDE_ADMIN = { es_admin: false };
 
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce", storageKey: "icgs-sede-auth" }
@@ -575,7 +576,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var sesion = null, nivel = 1, iniciado = false;
   var listo = (async function(){
     try { var r = await sb.auth.getSession(); sesion = r.data.session || null; } catch(e){ sesion = null; }
-    if (sesion) { try { var n = await sb.rpc("nivel_usuario"); if (!n.error) nivel = n.data || 2; } catch(e){} }
+    if (sesion) {
+      try { var n = await sb.rpc("nivel_usuario"); if (!n.error) nivel = n.data || 2; } catch(e){}
+      try { var ea = await sb.rpc("estado_admin"); if (!ea.error && ea.data) window.SEDE_ADMIN = ea.data; } catch(e){}
+    }
     // Limpia ?code= de la dirección tras volver de un enlace de correo
     try { if (/[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash); } catch(e){}
     iniciado = true;
@@ -765,6 +769,41 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   };
 
+  /* Clave de administración: abre la administración en esta sesión durante 30 minutos, renovables con la actividad */
+  var errClave = { incorrecta: "La clave de administración no es correcta.", bloqueada: "Demasiados intentos fallidos. La administración queda bloqueada 15 minutos.", debil: "La clave debe tener al menos 10 caracteres, con letras y números.", sin_clave: "Todavía no ha creado su clave de administración.", no_admin: "Su cuenta no tiene permisos de administración.", sin_sesion: "Su sesión ha caducado. Vuelva a entrar." };
+  window.sedeAdmin = {
+    estado: function(){ return window.SEDE_ADMIN || { es_admin: false }; },
+    abrir: async function(clave){
+      var r = await sb.rpc("abrir_admin", { clave: clave || "" });
+      if (r.error) return { error: traducir(r.error) };
+      if (!r.data || !r.data.ok) return { error: errClave[(r.data || {}).error] || "No se ha podido abrir la administración." };
+      try { sessionStorage.setItem("icgs-aviso", "Administración abierta."); } catch(e){}
+      location.hash = "admin"; location.reload(); return { ok: true };
+    },
+    fijar: async function(actual, nueva){
+      var r = await sb.rpc("fijar_clave_admin", { actual: actual || null, nueva: nueva || "" });
+      if (r.error) return { error: traducir(r.error) };
+      if (!r.data || !r.data.ok) return { error: errClave[(r.data || {}).error] || "No se ha podido guardar la clave." };
+      return { ok: true };
+    },
+    cerrar: async function(){
+      try { await sb.rpc("cerrar_admin"); } catch(e){}
+      try { sessionStorage.setItem("icgs-aviso", "Ha cerrado la administración."); } catch(e){}
+      location.hash = "inicio"; location.reload();
+    }
+  };
+  setInterval(async function(){
+    var ea = window.SEDE_ADMIN;
+    if (!sesion || !ea || !ea.abierta) return;
+    if (Date.now() - ultima > 5 * 60000) {
+      var r0 = await sb.rpc("estado_admin");
+      if (!r0.error && r0.data && !r0.data.abierta) { try { sessionStorage.setItem("icgs-aviso", "La administración se ha cerrado por inactividad."); } catch(e){} location.reload(); }
+      return;
+    }
+    var r = await sb.rpc("renovar_admin");
+    if (!r.error && !r.data) { try { sessionStorage.setItem("icgs-aviso", "La administración se ha cerrado por inactividad."); } catch(e){} location.reload(); }
+  }, 4 * 60000);
+
   /* Cierre por inactividad */
   var ultima = Date.now();
   ["click", "keydown", "scroll", "touchstart"].forEach(function(ev){ document.addEventListener(ev, function(){ ultima = Date.now(); }, { passive: true, capture: true }); });
@@ -918,7 +957,7 @@ function render(force){
   }
   renderShell();
   if(!force&&S.view==="datos"&&$("#f-datos"))return renderShell();
-  if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta"))return renderShell();
+  if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta, #f-clave-admin"))return renderShell();
   if(!force&&S.view==="pub"&&$("#pdf-visor canvas"))return renderShell();
   if(!force&&$("#adj-visor canvas, #adj-visor img"))return renderShell();
   if(!force&&(($("#not-visor canvas")&&S.view==="notif")||$("#f-notif")))return renderShell();
@@ -1159,7 +1198,7 @@ function bloqueClaveSb(){
     <p class="help">Correo de acceso: <b>${esc(sedeAuth.email())}</b></p>
     <div class="fs-grid"><div class="fld"><label for="cp-actual">Contraseña actual<span class="req">*</span></label><input type="password" id="cp-actual" autocomplete="current-password"></div></div>
     <div style="margin-top:1rem">${camposPass("cp",(identidad()||{}).dni)}</div><div id="cp-msg" style="margin-top:1rem"></div>
-    <div class="actions"><button class="btn primary" type="submit">Cambiar contraseña</button></div></fieldset></form>`;
+    <div class="actions"><button class="btn primary" type="submit">Cambiar contraseña</button></div></fieldset></form>${bloqueClaveAdmin()}`;
 }
 async function sbCambiarClave(){
   const msg=$("#cp-msg"),v=validarNueva("cp",(identidad()||{}).dni);
@@ -1167,6 +1206,48 @@ async function sbCambiarClave(){
   const r=await sedeAuth.cambiarClave($("#cp-actual").value,v.p);
   if(r.error){msg.innerHTML=`<div class="notice bad" role="alert">${esc(r.error)}</div>`;return}
   document.activeElement&&document.activeElement.blur();toast("Contraseña actualizada");render(true);
+}
+
+/* ===== Clave de administración (Supabase) ===== */
+const claveValida=a=>a.length>=10&&/[A-Za-z]/.test(a)&&/\d/.test(a);
+function formClaveAdmin(){
+  const ea=sedeAdmin.estado(),err=S.claErr?`<div class="notice bad" role="alert" style="margin:0">${esc(S.claErr)}</div>`:"";
+  if(!ea.tiene_clave)return `<form id="f-clave-admin" novalidate style="max-width:560px;display:grid;gap:1rem">
+    <div class="notice" style="margin:0"><b>Cree su clave de administración.</b> Es una segunda contraseña, distinta de la de su acceso, que se le pedirá cada vez que entre en la administración. Debe tener al menos 10 caracteres, con letras y números.</div>${err}
+    <div class="fld"><label for="cla-n1">Clave de administración<span class="req">*</span></label><input type="password" id="cla-n1" autocomplete="off"></div>
+    <div class="fld"><label for="cla-n2">Repita la clave<span class="req">*</span></label><input type="password" id="cla-n2" autocomplete="off"></div>
+    <div><button class="btn primary" type="submit">Guardar la clave y entrar</button></div></form>`;
+  return `<form id="f-clave-admin" novalidate style="max-width:460px;display:grid;gap:1rem">${err}
+    <div class="fld"><label for="cla-clave">Clave de administración</label><input type="password" id="cla-clave" autocomplete="off"></div>
+    <div><button class="btn primary" type="submit">Entrar en la administración</button></div>
+    <p class="help" style="margin:0">La administración se cierra sola tras 30 minutos sin actividad. Puede cambiar la clave en «Mis datos».</p></form>`;
+}
+async function enviarClaveAdmin(){
+  const ea=sedeAdmin.estado();let r;
+  if(!ea.tiene_clave){const a=$("#cla-n1").value,b=$("#cla-n2").value;
+    if(!claveValida(a)){S.claErr="La clave debe tener al menos 10 caracteres, con letras y números.";return render(true)}
+    if(a!==b){S.claErr="Las claves no coinciden.";return render(true)}
+    r=await sedeAdmin.fijar(null,a);if(r.error){S.claErr=r.error;return render(true)}
+    try{sessionStorage.setItem("icgs-aviso","Clave de administración creada.")}catch(e){}
+    location.hash="admin";location.reload();return}
+  r=await sedeAdmin.abrir($("#cla-clave").value);if(r&&r.error){S.claErr=r.error;render(true)}
+}
+function bloqueClaveAdmin(){
+  const ea=sedeAdmin.estado();if(!ea.es_admin||!ea.tiene_clave)return "";
+  return `<form id="f-clave-admin-cambio" novalidate style="margin-top:1.4rem"><fieldset class="fs"><legend><span>4</span>Clave de administración</legend>
+    <div class="fs-grid"><div class="fld"><label for="ca-actual">Clave actual<span class="req">*</span></label><input type="password" id="ca-actual" autocomplete="off"></div>
+    <div class="fld"><label for="ca-n1">Nueva clave<span class="req">*</span></label><input type="password" id="ca-n1" autocomplete="off"></div>
+    <div class="fld"><label for="ca-n2">Repita la nueva clave<span class="req">*</span></label><input type="password" id="ca-n2" autocomplete="off"></div></div>
+    <p class="help">Al menos 10 caracteres, con letras y números.</p><div id="ca-msg" style="margin-top:1rem"></div>
+    <div class="actions"><button class="btn primary" type="submit">Cambiar la clave de administración</button></div></fieldset></form>`;
+}
+async function cambiarClaveAdmin(){
+  const msg=$("#ca-msg"),a=$("#ca-n1").value,b=$("#ca-n2").value;
+  if(!claveValida(a)){msg.innerHTML=`<div class="notice bad" role="alert">La clave debe tener al menos 10 caracteres, con letras y números.</div>`;return}
+  if(a!==b){msg.innerHTML=`<div class="notice bad" role="alert">Las claves no coinciden.</div>`;return}
+  const r=await sedeAdmin.fijar($("#ca-actual").value,a);
+  if(r.error){msg.innerHTML=`<div class="notice bad" role="alert">${esc(r.error)}</div>`;return}
+  document.activeElement&&document.activeElement.blur();toast("Clave de administración cambiada");render(true);
 }
 
 /* ===== Activación y restablecimiento (lado del interesado) ===== */
@@ -2312,6 +2393,7 @@ function puedeAdministrar(){
 function vAdmin(){
   const crumbs=[["#admin","Administración"]];
   if(S.admin&&!puedeAdministrar())return page(band(crumbs,"Administración",""),`<div class="notice bad"><b>Su usuario no tiene permiso para usar la administración.</b> Ha entrado como ${esc(((identidad()||{}).nombre||"")+" "+((identidad()||{}).apellidos||""))}. Si es un error, entre con el usuario que administra la sede.</div>`);
+  if(!S.admin&&window.SEDE_SB&&window.SEDE_ADMIN&&SEDE_ADMIN.es_admin)return page(band(crumbs,"Administración","Para entrar en la administración, introduzca su clave de administración."),formClaveAdmin());
   if(!S.admin)return page(band(crumbs,"Administración",""),`<div class="notice">Esta sección está reservada a la administración de la sede.</div>`);
   const pend=nHoy();
   const it=(k,t,c)=>`<button data-act="tab" data-t="${k}" aria-current="${S.tab===k||(k==="procedimientos"&&S.tab==="editor")}"><span>${t}</span>${c!==undefined?`<span class="n ${c?"alert":""}">${c}</span>`:""}</button>`;
@@ -2319,7 +2401,7 @@ function vAdmin(){
   const b=band(crumbs,"Administración de la sede","Tramitación de solicitudes, registro de entrada, publicaciones del tablón oficial y gestión de usuarios y procedimientos.");
   const body=({calendario:vCalAdmin,salida:vSalida,publicaciones:vPubsAdmin,usuarios:vUsuarios,resumen:vHoy,traza:vTrazaAdmin,config:vConfig,organos:vOrganosAdmin,actos:vActos,cargos:vCargos,solicitudes:vSolicitudes,libro:vLibro,editor:vEditor,procedimientos:vProcs}[S.tab]||vResumen)();
   if(S.tab==="editor"||(S.tab==="publicaciones"&&S.pubEdit)||(S.tab==="solicitudes"&&(S.notifEdit||S.ofi||S.acto))||(S.tab==="organos"&&S.orgSel&&S.sesSel&&!S.sesEdit))return page(b,body);
-  return page(b,`<div class="side-layout"><nav class="snav" aria-label="Administración"><div class="snav-h">Gestión</div>
+  return page(b,`<div class="side-layout"><nav class="snav" aria-label="Administración"><div class="snav-h">Gestión</div>${window.SEDE_SB?`<button type="button" class="lnk" data-act="adm-cerrar" style="margin:0 0 .6rem;font-size:.85rem">Cerrar la administración</button>`:""}
     ${it("resumen","Hoy",pend)}${it("solicitudes","Expedientes")}${it("actos","Resoluciones y actos")}${it("libro","Registro de entrada")}${it("salida","Registro de salida",salidasDe().filter(n=>n.e.k==="pendiente").length||undefined)}${it("procedimientos","Procedimientos")}${it("publicaciones","Tablón oficial",Object.keys(S.pubsB).length||undefined)}${it("usuarios","Usuarios",Object.values(S.usuarios).filter(u=>estadoUsr(u).k==="caducado").length||undefined)}${it("organos","Órganos colegiados")}${it("cargos","Cargos y firmantes")}${it("calendario","Calendario")}${it("traza","Trazabilidad")}${it("config","Configuración")}</nav>
     <div style="min-width:0">${S.tab==="resumen"&&S.usrOk!==false&&Object.keys(S.usuarios||{}).length&&!hayAdmins()?`<div class="notice warn" style="margin-bottom:1.2rem"><b>Todavía no ha indicado quién administra la sede.</b> Mientras tanto, entra en la administración cualquier usuario que abra la sede con la cuenta propietaria. En <button class="lnk" data-act="tab" data-t="usuarios">Usuarios</button>, abra su ficha, pulse «Modificar datos» y marque «Administra la sede».</div>`:""}${(S.sel&&S.tab==="solicitudes")||(S.tab==="usuarios"&&(S.usrSel||S.usrEdit))?"":`<h2 class="sh">${titulos[S.tab]||""}</h2>`}${body}</div></div>`);
 }
@@ -6180,7 +6262,7 @@ function pintarMarco(){
   set("pie-at",[CFG.correo?`<li><a href="mailto:${esc(CFG.correo)}">${esc(CFG.correo)}</a></li>`:"",CFG.telefono?`<li>${esc(CFG.telefono)}</li>`:"",CFG.direccion?`<li>${esc(CFG.direccion)}</li>`:"",CFG.horario?`<li>${esc(CFG.horario)}</li>`:""].join(""));
   set("pie-copy",`© ${new Date().getFullYear()} ${esc(CFG.institucion)}`);
   const ub=document.getElementById("util-inst");if(ub&&ub.textContent!==CFG.institucion)ub.textContent=CFG.institucion;
-  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=!puedeAdministrar();
+  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=!(puedeAdministrar()||(window.SEDE_SB&&window.SEDE_ADMIN&&SEDE_ADMIN.es_admin));
 }
 /* Texto con formato sencillo: párrafos separados por línea en blanco, «## » títulos, «- » listas */
 function textoRico(t){
@@ -6323,6 +6405,7 @@ document.addEventListener("click",e=>{
   else if(a==="logout")cerrarSesion();
   else if(a==="sb-olvido")sbOlvido();
   else if(a==="sb-modo"){S.sbModo=b.dataset.m;S.sbErr="";render(true)}
+  else if(a==="adm-cerrar")sedeAdmin.cerrar();
   else if(a==="notif-nueva"){const r=todas().find(x=>x.num===b.dataset.n);if(r){S.notifEdit=nuevaNotif(r);S.notifPdf=null;S.notifErr={};S.notifConf=false;render(true);top0();previaNotif()}}
   else if(a==="notif-cancelar"){S.notifEdit=null;S.notifPdf=null;S.notifConf=false;render(true)}
   else if(a==="notif-previa")previaNotif();
@@ -6514,6 +6597,8 @@ document.addEventListener("submit",e=>{e.preventDefault();
   else if(e.target.id==="f-login")iniciarSesion();
   else if(e.target.id==="f-sb-login")sbEntrar();
   else if(e.target.id==="f-sb-alta")sbAlta();
+  else if(e.target.id==="f-clave-admin")enviarClaveAdmin();
+  else if(e.target.id==="f-clave-admin-cambio")cambiarClaveAdmin();
   else if(e.target.id==="f-clave")cambiarClave();
   else if(e.target.id==="f-pub")guardarBorrador();
   else if(e.target.id==="f-verif")verificarCsv();

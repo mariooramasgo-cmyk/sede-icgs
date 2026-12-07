@@ -7,6 +7,7 @@
   var SB_KEY = "sb_publishable_eTuPyLM1Vo7VvkXLTUZUhA_kFzI39zF";
   var INACTIVIDAD_MIN = 30;
   window.SEDE_SB = true;
+  window.SEDE_ADMIN = { es_admin: false };
 
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce", storageKey: "icgs-sede-auth" }
@@ -16,7 +17,10 @@
   var sesion = null, nivel = 1, iniciado = false;
   var listo = (async function(){
     try { var r = await sb.auth.getSession(); sesion = r.data.session || null; } catch(e){ sesion = null; }
-    if (sesion) { try { var n = await sb.rpc("nivel_usuario"); if (!n.error) nivel = n.data || 2; } catch(e){} }
+    if (sesion) {
+      try { var n = await sb.rpc("nivel_usuario"); if (!n.error) nivel = n.data || 2; } catch(e){}
+      try { var ea = await sb.rpc("estado_admin"); if (!ea.error && ea.data) window.SEDE_ADMIN = ea.data; } catch(e){}
+    }
     // Limpia ?code= de la dirección tras volver de un enlace de correo
     try { if (/[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash); } catch(e){}
     iniciado = true;
@@ -205,6 +209,41 @@
       location.hash = "inicio"; location.reload();
     }
   };
+
+  /* Clave de administración: abre la administración en esta sesión durante 30 minutos, renovables con la actividad */
+  var errClave = { incorrecta: "La clave de administración no es correcta.", bloqueada: "Demasiados intentos fallidos. La administración queda bloqueada 15 minutos.", debil: "La clave debe tener al menos 10 caracteres, con letras y números.", sin_clave: "Todavía no ha creado su clave de administración.", no_admin: "Su cuenta no tiene permisos de administración.", sin_sesion: "Su sesión ha caducado. Vuelva a entrar." };
+  window.sedeAdmin = {
+    estado: function(){ return window.SEDE_ADMIN || { es_admin: false }; },
+    abrir: async function(clave){
+      var r = await sb.rpc("abrir_admin", { clave: clave || "" });
+      if (r.error) return { error: traducir(r.error) };
+      if (!r.data || !r.data.ok) return { error: errClave[(r.data || {}).error] || "No se ha podido abrir la administración." };
+      try { sessionStorage.setItem("icgs-aviso", "Administración abierta."); } catch(e){}
+      location.hash = "admin"; location.reload(); return { ok: true };
+    },
+    fijar: async function(actual, nueva){
+      var r = await sb.rpc("fijar_clave_admin", { actual: actual || null, nueva: nueva || "" });
+      if (r.error) return { error: traducir(r.error) };
+      if (!r.data || !r.data.ok) return { error: errClave[(r.data || {}).error] || "No se ha podido guardar la clave." };
+      return { ok: true };
+    },
+    cerrar: async function(){
+      try { await sb.rpc("cerrar_admin"); } catch(e){}
+      try { sessionStorage.setItem("icgs-aviso", "Ha cerrado la administración."); } catch(e){}
+      location.hash = "inicio"; location.reload();
+    }
+  };
+  setInterval(async function(){
+    var ea = window.SEDE_ADMIN;
+    if (!sesion || !ea || !ea.abierta) return;
+    if (Date.now() - ultima > 5 * 60000) {
+      var r0 = await sb.rpc("estado_admin");
+      if (!r0.error && r0.data && !r0.data.abierta) { try { sessionStorage.setItem("icgs-aviso", "La administración se ha cerrado por inactividad."); } catch(e){} location.reload(); }
+      return;
+    }
+    var r = await sb.rpc("renovar_admin");
+    if (!r.error && !r.data) { try { sessionStorage.setItem("icgs-aviso", "La administración se ha cerrado por inactividad."); } catch(e){} location.reload(); }
+  }, 4 * 60000);
 
   /* Cierre por inactividad */
   var ultima = Date.now();

@@ -12,7 +12,8 @@
   var REGLAS = (cfg.reglas || []).map(function(r){ return { path: r.path, r: L[r.read], w: L[r.write] }; });
   var clone = function(v){ return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); };
   var uid = function(){ return est.session ? est.session.user.id : null; };
-  var nivelUsuario = function(){ var u = uid(); if (!u) return 1; var em = Object.keys(est.users).find(function(e){ return est.users[e].id === u; }); var i = est.admins.indexOf(em); return i === 0 ? 4 : i > 0 ? 3 : 2; };
+  var nivelUsuario = function(){ var u = uid(); if (!u) return 1; var em = Object.keys(est.users).find(function(e){ return est.users[e].id === u; }); var i = est.admins.indexOf(em); if (i < 0 || !(est.abierta || {})[em]) return 2; return i === 0 ? 4 : 3; };
+  var emailActual = function(){ return est.session ? est.session.user.email : null; };
   var nivelReq = function(p, w){
     var u = uid() || "~sin~", mejor = null;
     REGLAS.forEach(function(r){ var pat = r.path.replace("{self}", u); if ((p === pat || p.indexOf(pat + "/") === 0) && (!mejor || r.path.length > mejor.path.length)) mejor = r; });
@@ -74,6 +75,12 @@
       rpc: async function(n, a){
         if (n === "nivel_usuario") return { data: nivelUsuario(), error: null };
         if (n === "ahora") return { data: new Date().toISOString(), error: null };
+        var em = emailActual(); est.claves = est.claves || {}; est.abierta = est.abierta || {};
+        if (n === "estado_admin") return { data: est.admins.indexOf(em) < 0 ? { es_admin: false } : { es_admin: true, tiene_clave: !!est.claves[em], abierta: !!est.abierta[em] }, error: null };
+        if (n === "fijar_clave_admin") { if (est.admins.indexOf(em) < 0) return { data: { ok: false, error: "no_admin" } }; if (!a.nueva || a.nueva.length < 10) return { data: { ok: false, error: "debil" } }; if (est.claves[em] && est.claves[em] !== a.actual) return { data: { ok: false, error: "incorrecta" } }; est.claves[em] = a.nueva; est.abierta[em] = true; guardar(); return { data: { ok: true } }; }
+        if (n === "abrir_admin") { if (!est.claves[em]) return { data: { ok: false, error: "sin_clave" } }; if (est.claves[em] !== a.clave) return { data: { ok: false, error: "incorrecta" } }; est.abierta[em] = true; guardar(); return { data: { ok: true } }; }
+        if (n === "renovar_admin") return { data: est.abierta[em] ? true : null, error: null };
+        if (n === "cerrar_admin") { est.abierta[em] = false; guardar(); return { data: null, error: null }; }
         if (n === "doc_mezclar") { if (!est.docs[a.p]) return { error: { code: "P0002", message: "not_found" } }; if (!puede(a.p, true)) return { error: denegado }; est.docs[a.p].data = mezclar(est.docs[a.p].data, a.cambios); guardar(); emitir(a.p); return { data: est.docs[a.p].data, error: null }; }
         return { error: { message: "rpc desconocida" } };
       },

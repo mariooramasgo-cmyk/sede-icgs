@@ -28,7 +28,7 @@ R(':`<p class="desc" style="margin:0">No se ha podido identificar su acceso. Abr
 R('function cerrarSesion(){escribirSesion(null);',
   'function cerrarSesion(){if(window.SEDE_SB){sedeAuth.salir("Ha cerrado la sesión.");return}escribirSesion(null);')
 R('if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub"))return renderShell();',
-  'if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta"))return renderShell();')
+  'if(!force&&$("#f-login, #f-activar, #f-restablecer, #f-pub, #f-sb-login, #f-sb-alta, #f-clave-admin"))return renderShell();')
 # Cabecera: botón para cerrar la sesión
 R('`<span class="quien"><b>Sin usuario en la sede</b><small><a href="#acceso">Cómo acceder</a></small></span>`',
   '`<span class="quien"><b>Sin usuario en la sede</b><small><a href="#acceso">Cómo acceder</a></small></span>${window.SEDE_SB?`<button type="button" class="lnk" data-act="logout">Cerrar sesión</button>`:""}`')
@@ -80,6 +80,13 @@ R('''function bloqueClave(){
 R('''async function cambiarClave(){''', '''async function cambiarClave(){
   if(window.SEDE_SB)return sbCambiarClave();''')
 
+# 5 bis. Clave de administración (segunda contraseña para abrir la administración)
+R('  if(!S.admin)return page(band(crumbs,"Administración",""),`<div class="notice">Esta sección está reservada a la administración de la sede.</div>`);',
+  '  if(!S.admin&&window.SEDE_SB&&window.SEDE_ADMIN&&SEDE_ADMIN.es_admin)return page(band(crumbs,"Administración","Para entrar en la administración, introduzca su clave de administración."),formClaveAdmin());\n  if(!S.admin)return page(band(crumbs,"Administración",""),`<div class="notice">Esta sección está reservada a la administración de la sede.</div>`);')
+R('  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=!puedeAdministrar();',
+  '  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=!(puedeAdministrar()||(window.SEDE_SB&&window.SEDE_ADMIN&&SEDE_ADMIN.es_admin));')
+R('<div class="snav-h">Gestión</div>', '<div class="snav-h">Gestión</div>${window.SEDE_SB?`<button type="button" class="lnk" data-act="adm-cerrar" style="margin:0 0 .6rem;font-size:.85rem">Cerrar la administración</button>`:""}')
+
 # 6. Formularios y acciones propios del acceso con Supabase
 R('''/* ===== Activación y restablecimiento (lado del interesado) ===== */''', r'''/* ===== Acceso con correo y contraseña (Supabase) ===== */
 function formAccesoSb(){
@@ -126,7 +133,7 @@ function bloqueClaveSb(){
     <p class="help">Correo de acceso: <b>${esc(sedeAuth.email())}</b></p>
     <div class="fs-grid"><div class="fld"><label for="cp-actual">Contraseña actual<span class="req">*</span></label><input type="password" id="cp-actual" autocomplete="current-password"></div></div>
     <div style="margin-top:1rem">${camposPass("cp",(identidad()||{}).dni)}</div><div id="cp-msg" style="margin-top:1rem"></div>
-    <div class="actions"><button class="btn primary" type="submit">Cambiar contraseña</button></div></fieldset></form>`;
+    <div class="actions"><button class="btn primary" type="submit">Cambiar contraseña</button></div></fieldset></form>${bloqueClaveAdmin()}`;
 }
 async function sbCambiarClave(){
   const msg=$("#cp-msg"),v=validarNueva("cp",(identidad()||{}).dni);
@@ -136,13 +143,17 @@ async function sbCambiarClave(){
   document.activeElement&&document.activeElement.blur();toast("Contraseña actualizada");render(true);
 }
 
+''' + (BASE / "sb-admin.js").read_text() + r'''
 /* ===== Activación y restablecimiento (lado del interesado) ===== */''')
 R('''  else if(e.target.id==="f-login")iniciarSesion();''', '''  else if(e.target.id==="f-login")iniciarSesion();
   else if(e.target.id==="f-sb-login")sbEntrar();
-  else if(e.target.id==="f-sb-alta")sbAlta();''')
+  else if(e.target.id==="f-sb-alta")sbAlta();
+  else if(e.target.id==="f-clave-admin")enviarClaveAdmin();
+  else if(e.target.id==="f-clave-admin-cambio")cambiarClaveAdmin();''')
 R('''  else if(a==="logout")cerrarSesion();''', '''  else if(a==="logout")cerrarSesion();
   else if(a==="sb-olvido")sbOlvido();
-  else if(a==="sb-modo"){S.sbModo=b.dataset.m;S.sbErr="";render(true)}''')
+  else if(a==="sb-modo"){S.sbModo=b.dataset.m;S.sbErr="";render(true)}
+  else if(a==="adm-cerrar")sedeAdmin.cerrar();''')
 # Aviso pendiente tras recargar (sesión cerrada, contraseña cambiada…)
 R('''/* ===== Arranque ===== */
 fromHash(true);''', '''/* ===== Arranque ===== */
