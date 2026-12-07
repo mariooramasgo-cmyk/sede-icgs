@@ -783,6 +783,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     salir: async function(motivo){
       try { if (motivo) sessionStorage.setItem("icgs-aviso", motivo); } catch(e){}
+      try { if (window.SEDE_ADMIN && window.SEDE_ADMIN.abierta) await sb.rpc("cerrar_admin"); } catch(e){}
       try { await sb.auth.signOut(); } catch(e){}
       location.hash = "inicio"; location.reload();
     }
@@ -1054,6 +1055,7 @@ function vDatos(){
   const bloq=k=>!!idv&&BLOQUEADOS.includes(k);
   const f=(id,lbl,tipo="text",req=false,extra="")=>`<div class="fld"><label for="d_${id}">${lbl}${req?'<span class="req">*</span>':""}</label><input type="${tipo}" id="d_${id}" value="${esc(p[id]||"")}" ${extra} ${bloq(id)?"readonly":""} ${e[id]?`aria-invalid="true" aria-describedby="d_${id}_e"`:""}>${bloq(id)?`<span class="help">Verificado por el ICGS. Para corregirlo, contacte con la Secretaría General.</span>`:""}${e[id]?`<span class="err" id="d_${id}_e">${esc(e[id])}</span>`:""}</div>`;
   return page(b,`<div class="two-col"><div style="min-width:0"><form id="f-datos" novalidate>
+    ${identidad()&&identidad().socio?`<div class="notice" style="margin-bottom:1.2rem"><b>Persona asociada${identidad().numSocio?` nº ${esc(identidad().numSocio)}`:""}</b>${identidad().socioDesde?` desde el ${fechaCorta(identidad().socioDesde)}`:""}.</div>`:identidad()?`<div class="notice" style="margin-bottom:1.2rem">Su cuenta es de <b>persona no asociada</b>. Si quiere asociarse al Instituto, presente la solicitud de alta como persona asociada.</div>`:""}
     ${idv?`<div class="notice ok" style="margin-bottom:1.2rem"><b>Identidad verificada por el Instituto.</b> Sus datos de identificación fueron comprobados al dar de alta su cuenta y no pueden modificarse desde aquí.</div>`:""}
     ${Object.keys(e).length?`<div class="notice bad" role="alert" style="margin-bottom:1.2rem">Revise los datos marcados.</div>`:""}
     <div class="fs-stack">
@@ -2475,12 +2477,12 @@ function vAdmin(){
   if(!S.admin)return page(band(crumbs,"Administración",""),`<div class="notice">Esta sección está reservada a la administración de la sede.</div>`);
   const pend=nHoy();
   const it=(k,t,c)=>`<button data-act="tab" data-t="${k}" aria-current="${S.tab===k||(k==="procedimientos"&&S.tab==="editor")}"><span>${t}</span>${c!==undefined?`<span class="n ${c?"alert":""}">${c}</span>`:""}</button>`;
-  const titulos={calendario:"Calendario de días inhábiles",publicaciones:"Tablón oficial: publicaciones",usuarios:"Usuarios de la sede",resumen:"Hoy",traza:"Trazabilidad",config:"Configuración de la sede",organos:"Órganos colegiados",actos:"Libro de resoluciones y actos",cargos:"Cargos y firmantes",solicitudes:"Expedientes",libro:"Libro de registro de entrada",salida:"Libro de registro de salida",procedimientos:"Procedimientos",editor:S.editNew?"Nuevo procedimiento":"Editar procedimiento"};
+  const titulos={calendario:"Calendario de días inhábiles",publicaciones:"Tablón oficial: publicaciones",usuarios:"Usuarios de la sede",socios:"Libro registro de personas asociadas",resumen:"Hoy",traza:"Trazabilidad",config:"Configuración de la sede",organos:"Órganos colegiados",actos:"Libro de resoluciones y actos",cargos:"Cargos y firmantes",solicitudes:"Expedientes",libro:"Libro de registro de entrada",salida:"Libro de registro de salida",procedimientos:"Procedimientos",editor:S.editNew?"Nuevo procedimiento":"Editar procedimiento"};
   const b=band(crumbs,"Administración de la sede","Tramitación de solicitudes, registro de entrada, publicaciones del tablón oficial y gestión de usuarios y procedimientos.");
-  const body=({calendario:vCalAdmin,salida:vSalida,publicaciones:vPubsAdmin,usuarios:vUsuarios,resumen:vHoy,traza:vTrazaAdmin,config:vConfig,organos:vOrganosAdmin,actos:vActos,cargos:vCargos,solicitudes:vSolicitudes,libro:vLibro,editor:vEditor,procedimientos:vProcs}[S.tab]||vResumen)();
+  const body=({calendario:vCalAdmin,salida:vSalida,publicaciones:vPubsAdmin,usuarios:vUsuarios,socios:vLibroSocios,resumen:vHoy,traza:vTrazaAdmin,config:vConfig,organos:vOrganosAdmin,actos:vActos,cargos:vCargos,solicitudes:vSolicitudes,libro:vLibro,editor:vEditor,procedimientos:vProcs}[S.tab]||vResumen)();
   if(S.tab==="editor"||(S.tab==="publicaciones"&&S.pubEdit)||(S.tab==="solicitudes"&&(S.notifEdit||S.ofi||S.acto))||(S.tab==="organos"&&S.orgSel&&S.sesSel&&!S.sesEdit))return page(b,body);
   return page(b,`<div class="side-layout"><nav class="snav" aria-label="Administración"><div class="snav-h">Gestión</div>${window.SEDE_SB?`<button type="button" class="lnk" data-act="adm-cerrar" style="margin:0 0 .6rem;font-size:.85rem">Cerrar la administración</button>`:""}
-    ${it("resumen","Hoy",pend)}${it("solicitudes","Expedientes")}${it("actos","Resoluciones y actos")}${it("libro","Registro de entrada")}${it("salida","Registro de salida",salidasDe().filter(n=>n.e.k==="pendiente").length||undefined)}${it("procedimientos","Procedimientos")}${it("publicaciones","Tablón oficial",Object.keys(S.pubsB).length||undefined)}${it("usuarios","Usuarios",Object.values(S.usuarios).filter(u=>estadoUsr(u).k==="caducado").length||undefined)}${it("organos","Órganos colegiados")}${it("cargos","Cargos y firmantes")}${it("calendario","Calendario")}${it("traza","Trazabilidad")}${it("config","Configuración")}</nav>
+    ${it("resumen","Hoy",pend)}${it("solicitudes","Expedientes")}${it("actos","Resoluciones y actos")}${it("libro","Registro de entrada")}${it("salida","Registro de salida",salidasDe().filter(n=>n.e.k==="pendiente").length||undefined)}${it("procedimientos","Procedimientos")}${it("publicaciones","Tablón oficial",Object.keys(S.pubsB).length||undefined)}${it("socios","Libro de asociados")}${it("usuarios","Usuarios",Object.values(S.usuarios).filter(u=>estadoUsr(u).k==="caducado").length||undefined)}${it("organos","Órganos colegiados")}${it("cargos","Cargos y firmantes")}${it("calendario","Calendario")}${it("traza","Trazabilidad")}${it("config","Configuración")}</nav>
     <div style="min-width:0">${S.tab==="resumen"&&S.usrOk!==false&&Object.keys(S.usuarios||{}).length&&!hayAdmins()?`<div class="notice warn" style="margin-bottom:1.2rem"><b>Todavía no ha indicado quién administra la sede.</b> Mientras tanto, entra en la administración cualquier usuario que abra la sede con la cuenta propietaria. En <button class="lnk" data-act="tab" data-t="usuarios">Usuarios</button>, abra su ficha, pulse «Modificar datos» y marque «Administra la sede».</div>`:""}${(S.sel&&S.tab==="solicitudes")||(S.tab==="usuarios"&&(S.usrSel||S.usrEdit))?"":`<h2 class="sh">${titulos[S.tab]||""}</h2>`}${body}</div></div>`);
 }
 
@@ -2611,7 +2613,7 @@ function estadoUsr(u){
 const stU=u=>{const e=estadoUsr(u);return `<span class="st ${e.c}"><i></i>${e.t}</span>`};
 const usrList=()=>Object.values(S.usuarios).sort((a,b)=>(b.creado||"").localeCompare(a.creado||""));
 const CAMPOS_USR=[["nombre","Nombre",1],["apellidos","Apellidos",1],["dni","DNI / NIE",1],["email","Correo electrónico",1],["telefono","Teléfono",1],["domicilio","Domicilio",0],["municipio","Municipio",0],["codigo_postal","Código postal",0]];
-const capsulaDe=(u)=>({socio:!!u.socio,usuario:u.id,nombre:u.nombre,apellidos:u.apellidos,dni:u.dni,email:u.email,telefono:u.telefono||"",domicilio:u.domicilio||"",municipio:u.municipio||"",codigo_postal:u.codigo_postal||"",caduca:u.caduca});
+const capsulaDe=(u)=>({socio:!!u.socio,usuario:u.id,nombre:u.nombre,apellidos:u.apellidos,dni:u.dni,email:u.email,telefono:u.telefono||"",domicilio:u.domicilio||"",municipio:u.municipio||"",codigo_postal:u.codigo_postal||"",caduca:u.caduca,numSocio:u.socio?(u.numSocio||null):null,socioDesde:u.socio?(u.socioDesde||""):""});
 const sinId=u=>{const r={...u};delete r.id;return r};
 function mensajeUsr(u){
   return `Asunto: Activación de su cuenta en la sede electrónica del ICGS
@@ -2689,7 +2691,9 @@ function formUsuario(){
     <div class="fs-stack">
       <fieldset class="fs"><legend><span>1</span>Datos de identificación</legend><div class="fs-grid">${f(C.nombre)}${f(C.apellidos)}${f(C.dni,"text",'autocomplete="off" placeholder="12345678Z"')}</div></fieldset>
       <fieldset class="fs"><legend><span>2</span>Datos de contacto</legend><div class="fs-grid">${f(C.email,"email")}${f(C.telefono,"tel")}${f(C.domicilio)}${f(C.municipio)}${f(C.codigo_postal,"text",'inputmode="numeric"')}</div></fieldset>
-      <fieldset class="fs"><legend><span>3</span>Condición</legend><div class="fld" style="margin-top:.6rem"><label class="chk"><input type="checkbox" id="u_socio" ${u.socio?"checked":""}><span><b>Persona asociada del Instituto.</b> Podrá consultar las publicaciones del tablón reservadas a las personas asociadas.</span></label></div>
+      <fieldset class="fs"><legend><span>3</span>Condición</legend><div class="fld" style="margin-top:.6rem"><label class="chk"><input type="checkbox" id="u_socio" ${u.socio?"checked":""}><span><b>Persona asociada del Instituto.</b> Podrá consultar las publicaciones del tablón reservadas a las personas asociadas y presentar los procedimientos para personas asociadas.</span></label></div>
+        <div class="fs-grid" style="margin-top:.6rem">${(()=>{const pv=periodoVigente(u);return `<div class="fld"><label for="u_numSocio">Nº de asociado</label><input type="number" min="1" id="u_numSocio" value="${esc(pv?pv.num:"")}" placeholder="${siguienteNumSocio(u.id?u:null)}" ${e.numSocio?'aria-invalid="true"':""}><span class="help">Si lo deja vacío, se asigna el siguiente.</span>${e.numSocio?`<span class="err">${esc(e.numSocio)}</span>`:""}</div>
+          <div class="fld"><label for="u_socioDesde">Fecha de alta como asociado</label><input type="date" id="u_socioDesde" value="${esc(pv?pv.desde:"")}"><span class="help">Si la deja vacía, la de hoy.</span></div>`})()}</div>
         <div class="fld" style="margin-top:.6rem"><label class="chk"><input type="checkbox" id="u_admin" ${u.admin?"checked":""}><span><b>Administra la sede.</b> Solo podrá entrar en la administración quien esté marcado aquí y, además, abra la sede con la cuenta propietaria.</span></label></div></fieldset>
     </div>
     <div class="actions"><button type="button" class="btn quiet grow" data-act="usr-cancelar">Cancelar</button><button class="btn primary" type="submit">${nuevo?"Guardar y generar enlace":"Guardar cambios"}</button></div>
@@ -2727,7 +2731,7 @@ function detalleUsuario(u){
   return `<div class="det-h"><button class="btn quiet small" data-act="usr-volver">← Usuarios</button></div>
   <span class="pcode">Usuario de la sede</span><h2 class="sh" style="margin-top:.2rem">${esc(u.nombre)} ${esc(u.apellidos)}</h2>
   <div class="two-col"><div style="min-width:0">
-    <dl class="kv">${CAMPOS_USR.map(([k,l])=>`<dt>${l}</dt><dd>${esc(u[k]||"—")}</dd>`).join("")}<dt>Persona asociada</dt><dd>${u.socio?"Sí":"No"}</dd><dt>Administra la sede</dt><dd>${u.admin?"Sí":"No"}</dd><dt>Estado</dt><dd>${stU(u)}</dd></dl>
+    <dl class="kv">${CAMPOS_USR.map(([k,l])=>`<dt>${l}</dt><dd>${esc(u[k]||"—")}</dd>`).join("")}<dt>Persona asociada</dt><dd>${u.socio?(periodoVigente(u)?`Sí · nº ${esc(periodoVigente(u).num)} desde el ${fechaCorta(periodoVigente(u).desde)}`:"Sí · sin número en el libro registro"):"No"}${periodosSocio(u).filter(p=>p.hasta).map(p=>`<br><span class="help">Nº ${esc(p.num)}: del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}</span>`).join("")}</dd><dt>Administra la sede</dt><dd>${u.admin?"Sí":"No"}</dd><dt>Estado</dt><dd>${stU(u)}</dd></dl>
     <section class="blk"><h3 class="sh" style="font-size:1.02rem">Historial</h3><div class="tbl"><table><thead><tr><th>Fecha</th><th>Actuación</th></tr></thead><tbody>
       ${(u.historial||[]).slice().reverse().map(h=>`<tr><td class="num" style="white-space:nowrap">${canaria(h.fecha,false)}</td><td>${esc(h.accion)}</td></tr>`).join("")}</tbody></table></div></section>
     ${est.k!=="baja"?`<div class="actions" style="justify-content:flex-start"><button class="btn" data-act="usr-editar">Modificar datos</button>
@@ -2743,6 +2747,8 @@ async function guardarUsuario(){
   if(d.dni&&!e.dni&&usrList().some(u=>u.dni===d.dni&&u.id!==S.usrEdit.id&&u.estado!=="baja"))e.dni="Ya existe un usuario con este DNI.";
   if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))e.email="Indique un correo con el formato nombre@dominio.es.";
   if(d.telefono&&!/^\+?[\d\s]{9,15}$/.test(d.telefono))e.telefono="Indique un teléfono de al menos 9 cifras.";
+  const numS=parseInt(v("numSocio"),10)||0,desdeS=v("socioDesde");
+  if(d.socio&&numS&&numSocioOcupado(numS,S.usrEdit.id?S.usuarios[S.usrEdit.id]:null))e.numSocio="Ese número ya figura en el libro registro.";
   S.usrErr=e;
   if(Object.keys(e).length){render(true);const f=document.querySelector("[aria-invalid=true]");f&&f.focus();return}
   const ahora=new Date().toISOString();
@@ -2750,12 +2756,16 @@ async function guardarUsuario(){
     if(!S.usrEdit.id){
       const u={id:"usr-"+rid()+rid(),...d,estado:"pendiente",token:nuevoToken(),caduca:caducidad(),creado:ahora,uid:null,
         historial:[{fecha:ahora,accion:"Alta del usuario y generación del enlace de activación"}]};
+      if(u.socio){ajustarPeriodos(u,{num:numS,desde:desdeS,por:"Acuerdo de la administración de la sede"});u.historial.push({fecha:ahora,accion:`Inscripción en el libro registro de personas asociadas con el nº ${u.numSocio}`})}
       await db.doc(`invitaciones/${u.token}/d/datos`).set(capsulaDe(u));
       await db.doc("usuarios/"+u.id).set(sinId(u));
       S.usuarios[u.id]=u;S.usrSel=u.id;S.usrEdit=null;S.usrErr={};render(true);top0();
       traza("usr.crear",`Alta: ${d.nombre} ${d.apellidos} · ${d.dni}`);toast("Usuario creado. Copie el enlace de activación y envíeselo por correo.");
     }else{
-      const u={...S.usuarios[S.usrEdit.id],...d};u.historial=[...(u.historial||[]),{fecha:ahora,accion:"Modificación de los datos del usuario"}];
+      const prev=S.usuarios[S.usrEdit.id],u={...prev,...d};u.historial=[...(u.historial||[]),{fecha:ahora,accion:"Modificación de los datos del usuario"}];
+      {const antes=periodoVigente(prev);ajustarPeriodos(u,{num:numS,desde:desdeS,por:"Acuerdo de la administración de la sede"});
+        if(u.socio&&!antes)u.historial.push({fecha:ahora,accion:`Inscripción en el libro registro de personas asociadas con el nº ${u.numSocio}`});
+        if(!u.socio&&antes)u.historial.push({fecha:ahora,accion:`Baja en el libro registro de personas asociadas (nº ${antes.num})`})}
       if(estadoUsr(u).k==="pendiente")await db.doc(`invitaciones/${u.token}/d/datos`).set(capsulaDe(u));
       if(u.estado==="activo"&&u.uid)await db.doc("perfiles/"+u.uid).set(perfilDe(u));
       await db.doc("usuarios/"+u.id).set(sinId(u));
@@ -2763,7 +2773,7 @@ async function guardarUsuario(){
     }
   }catch(err){toast("No se ha podido guardar el usuario. Inténtelo de nuevo.")}
 }
-const perfilDe=u=>({socio:!!u.socio,usuario:u.id,nombre:u.nombre,apellidos:u.apellidos,dni:u.dni,email:u.email,telefono:u.telefono||"",domicilio:u.domicilio||"",municipio:u.municipio||"",codigo_postal:u.codigo_postal||"",verificado:u.activado||new Date().toISOString()});
+const perfilDe=u=>({socio:!!u.socio,usuario:u.id,nombre:u.nombre,apellidos:u.apellidos,dni:u.dni,email:u.email,telefono:u.telefono||"",domicilio:u.domicilio||"",municipio:u.municipio||"",codigo_postal:u.codigo_postal||"",verificado:u.activado||new Date().toISOString(),numSocio:u.socio?(u.numSocio||null):null,socioDesde:u.socio?(u.socioDesde||""):""});
 async function regenerarUsuario(){
   const u={...S.usuarios[S.usrSel]};if(!u.id||u.estado!=="pendiente")return;
   const anterior=u.token,ahora=new Date().toISOString();
@@ -2816,7 +2826,8 @@ async function aplicarEfectoSocio(r,acto){
   if(!u){toast("Recuerde actualizar la condición de persona asociada: no se ha encontrado su usuario en la sede.");return}
   if(!!u.socio===quiere)return;
   const ahora=new Date().toISOString();
-  const nu={...u,socio:quiere,historial:[...(u.historial||[]),{fecha:ahora,accion:(quiere?"Alta como persona asociada":"Baja como persona asociada")+` por ${actoNum(acto)} (expediente ${r.num})`}]};
+  const nu=ajustarPeriodos({...u,socio:quiere},{fecha:hoyCanarias(),por:`${actoNum(acto)} (expediente ${r.num})`});
+  nu.historial=[...(u.historial||[]),{fecha:ahora,accion:(quiere?`Alta como persona asociada con el nº ${nu.numSocio}`:"Baja como persona asociada")+` por ${actoNum(acto)} (expediente ${r.num})`}];
   await db.doc("usuarios/"+u.id).set(sinId(nu));await db.doc("perfiles/"+u.uid).set(perfilDe(nu));S.usuarios[u.id]=nu;
   traza("usr.socio",`${u.nombre} ${u.apellidos}: ${quiere?"alta":"baja"} como persona asociada`,{usr:u.id,exp:r.num});
 }
@@ -3374,6 +3385,7 @@ function nuevoActo(r,accion){
   const a={exp:r?r.num:"",uid:r?r.uid:"",tipo:"comunicacion",efecto:"",asunto:"",organo:"Secretaría General",origen:"texto",texto:"",recurso:"ninguno",pieTxt:"",pieEnPdf:false,sinPieOk:false,
     cargoId:cargoPorDefecto(),calidad:"titular",delegante:"",lugar:CFG.lugarFirma,plazo:10,plazoUnidad:"",plazoFin:"",notificar:true,accion};
   {const c=S.cargos[a.cargoId];if(c&&c.organo&&organosLista().includes(c.organo))a.organo=c.organo}
+  {const pr=r&&S.procs[r.proc];if(pr&&pr.organoResuelve&&organosLista().includes(pr.organoResuelve)&&["resolver","desestimar","archivar","recurso"].includes(accion)){a.organo=pr.organoResuelve;const cg=cargosVigentes().find(c=>c.organo===pr.organoResuelve);if(cg)a.cargoId=cg.id}}
   const proc=r&&r.proc;
   if(accion==="requerir")Object.assign(a,{tipo:"requerimiento",efecto:"subsanacion",plazo:PLAZO_SUB,plazoUnidad:"habiles",texto:plantilla("subsanacion",proc)});if(accion==="requerir")sincronizarPlazoTexto(a);
   else if(accion==="resolver")Object.assign(a,{tipo:"resolucion",efecto:"favorable",texto:plantilla("favorable",proc)});
@@ -6454,6 +6466,131 @@ document.addEventListener("change",async e=>{const t=e.target;
     const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});S.cfgEdit[t.dataset.cfgLogo]=url;render(true)}
   else if(t.closest&&t.closest("#f-cfg")&&(t.tagName==="SELECT"||t.type==="checkbox"))render(true)});
 
+/* ===== Libro registro de personas asociadas =====
+   Cada periodo como persona asociada es una inscripción: número, fecha y acuerdo de alta y, en su caso, fecha y acuerdo de baja.
+   Los números no se reutilizan: quien vuelve a asociarse recibe un número nuevo. */
+const periodosSocio=u=>Array.isArray(u&&u.socioPeriodos)?u.socioPeriodos:[];
+const periodoVigente=u=>periodosSocio(u).find(p=>!p.hasta)||null;
+function siguienteNumSocio(excepto){let m=0;Object.values(S.usuarios||{}).forEach(u=>{if(excepto&&u.id===excepto.id)return;periodosSocio(u).forEach(p=>{if(+p.num>m)m=+p.num})});if(excepto)periodosSocio(excepto).forEach(p=>{if(+p.num>m)m=+p.num});return m+1}
+function numSocioOcupado(num,u){return Object.values(S.usuarios||{}).some(x=>x.id!==(u&&u.id)&&periodosSocio(x).some(p=>+p.num===+num))||periodosSocio(u).some(p=>p.hasta&&+p.num===+num)}
+/* Abre o cierra el periodo vigente según la condición de la persona */
+function ajustarPeriodos(u,{fecha,por,num,desde}={}){
+  const ps=periodosSocio(u).map(p=>({...p})),v=ps.find(p=>!p.hasta),hoy=hoyCanarias();
+  if(u.socio&&!v)ps.push({num:+num||siguienteNumSocio(u),desde:desde||fecha||hoy,altaPor:por||"Acuerdo de la administración de la sede"});
+  else if(u.socio&&v){if(+num)v.num=+num;if(desde)v.desde=desde}
+  if(!u.socio&&v){v.hasta=fecha||hoy;v.bajaPor=por||"Acuerdo de la administración de la sede"}
+  u.socioPeriodos=ps;const nv=ps.find(p=>!p.hasta);u.numSocio=nv?nv.num:null;u.socioDesde=nv?nv.desde:"";return u;
+}
+function filasLibro(todas){
+  const out=[];Object.values(S.usuarios||{}).forEach(u=>periodosSocio(u).forEach(p=>{if(todas||!p.hasta)out.push({u,p})}));
+  return out.sort((a,b)=>(+a.p.num)-(+b.p.num));
+}
+const sinNumero=()=>Object.values(S.usuarios||{}).filter(u=>u.socio&&u.estado!=="baja"&&!periodoVigente(u));
+const domicilioTxt=u=>[u.domicilio,[u.codigo_postal,u.municipio].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+function vLibroSocios(){
+  const todas=S.libroTodas!==false,q=(S.libroQ||"").toLowerCase();
+  const filas=filasLibro(todas).filter(({u,p})=>!q||[p.num,u.nombre,u.apellidos,u.dni].join(" ").toLowerCase().includes(q));
+  const vig=filasLibro(false).length,sn=sinNumero();
+  return `${sn.length?`<div class="notice warn" style="margin-bottom:1.2rem"><b>${sn.length===1?"Hay 1 persona asociada":"Hay "+sn.length+" personas asociadas"} sin número de asociado</b> (${sn.map(u=>esc(u.nombre+" "+u.apellidos)).join(", ")}). Se les asignará número por orden de alta en la sede, con la fecha de su alta como fecha de inscripción. Después puede corregir el número o la fecha en la ficha de cada persona.
+      <div style="margin-top:.7rem"><button class="btn small primary" data-act="socios-numerar">Asignar números</button></div></div>`:""}
+    <div class="crit" style="grid-template-columns:minmax(0,1fr) auto auto auto;align-items:end">
+      <div class="fld"><label for="libro-q">Buscar</label><input type="search" id="libro-q" placeholder="Número, nombre o DNI" value="${esc(S.libroQ||"")}"></div>
+      <div class="fld"><label for="libro-ver">Mostrar</label><select id="libro-ver"><option value="todas" ${todas?"selected":""}>Todas las inscripciones</option><option value="vigentes" ${todas?"":"selected"}>Solo personas asociadas vigentes</option></select></div>
+      <button class="btn" data-act="libro-pdf">Descargar PDF</button><button class="btn" data-act="libro-word">Descargar Word</button></div>
+    <p class="help" style="margin:.4rem 0 1rem">${vig===1?"1 persona asociada vigente":vig+" personas asociadas vigentes"} · ${filasLibro(true).length} inscripciones en total. Las altas y bajas se inscriben solas al resolver favorablemente los procedimientos de alta y baja, o al marcar o desmarcar a la persona como asociada en su ficha.</p>
+    ${filas.length?`<div class="tbl"><table><thead><tr><th style="width:4.5rem">Nº</th><th>Persona asociada</th><th>DNI / NIE</th><th>Domicilio</th><th>Alta</th><th>Baja</th></tr></thead><tbody>
+      ${filas.map(({u,p})=>`<tr data-act="libro-ver-usr" data-u="${esc(u.id)}" style="cursor:pointer"><td class="num"><b>${esc(p.num)}</b></td><td>${esc(u.nombre+" "+u.apellidos)}</td><td class="num">${esc(u.dni)}</td><td>${esc(domicilioTxt(u)||"—")}</td>
+        <td>${fechaCorta(p.desde)}<br><span class="help">${esc(p.altaPor||"")}</span></td><td>${p.hasta?`${fechaCorta(p.hasta)}<br><span class="help">${esc(p.bajaPor||"")}</span>`:`<span class="st ok"><i></i>Vigente</span>`}</td></tr>`).join("")}</tbody></table></div>`
+      :`<div class="notice">${q?"Ninguna inscripción coincide con la búsqueda.":"Todavía no hay personas inscritas en el libro."}</div>`}`;
+}
+async function numerarSocios(){
+  const l=sinNumero().sort((a,b)=>(a.activado||a.creado||"").localeCompare(b.activado||b.creado||""));if(!l.length)return;
+  try{for(const u0 of l){const u=ajustarPeriodos({...u0},{desde:String(u0.activado||u0.creado||new Date().toISOString()).slice(0,10),por:"Inscripción inicial en el libro registro"});
+      u.historial=[...(u.historial||[]),{fecha:new Date().toISOString(),accion:`Inscripción en el libro registro de personas asociadas con el nº ${u.numSocio}`}];
+      await db.doc("usuarios/"+u.id).set(sinId(u));if(u.estado==="activo"&&u.uid)await db.doc("perfiles/"+u.uid).set(perfilDe(u));
+      else if(u.estado==="pendiente"&&u.token)await db.doc(`invitaciones/${u.token}/d/datos`).set(capsulaDe(u));S.usuarios[u.id]=u}
+    traza("usr.socio",`Numeración inicial del libro registro (${l.length})`,{});toast("Números de asociado asignados");render(true)}
+  catch(e){toast("No se han podido asignar los números.")}
+}
+/* --- Exportación en PDF (A4 horizontal) --- */
+async function libroPdf(){
+  const filas=filasLibro(S.libroTodas!==false);if(!filas.length){toast("No hay inscripciones que descargar.");return}
+  const {PDFDocument,StandardFonts,rgb}=await libPdf();
+  const d=await PDFDocument.create();d.setTitle("Libro registro de personas asociadas");d.setAuthor(CFG.institucion||"Instituto Canario de Gobierno y Sociedad");
+  const f=await d.embedFont(StandardFonts.Helvetica),fb=await d.embedFont(StandardFonts.HelveticaBold);
+  const W=841.89,H=595.28,M=42,negro=rgb(.08,.09,.12),gris=rgb(.36,.38,.43),linea=rgb(.75,.77,.8),fondo=rgb(.93,.95,.95),azul=rgb(.043,.239,.278);
+  const safe=t=>String(t??"").replace(/[^\x20-\x7E\xA0-\xFF€‘’“”•–—…‹›]/g,"?");
+  const partir=(t,font,size,ancho)=>{const out=[];String(t??"").split("\n").forEach(par=>{let l="";safe(par).split(/\s+/).filter(Boolean).forEach(w=>{const p=l?l+" "+w:w;if(font.widthOfTextAtSize(p,size)>ancho&&l){out.push(l);l=w}else l=p});out.push(l)});return out.length?out:[""]};
+  let logo=null;try{const el=document.querySelector(".logo-claro"),u=CFG.logoClaro||(el&&(el.dataset.orig||el.src))||"";if(/^data:image\/png/.test(u))logo=await d.embedPng(Uint8Array.from(atob(u.split(",")[1]),c=>c.charCodeAt(0)))}catch(e){}
+  const cols=[["Nº",42],["Persona asociada",150],["DNI / NIE",72],["Domicilio",170],["Fecha de alta",62],["Acuerdo de alta",120],["Fecha de baja",62],["Acuerdo de baja",80]];
+  const fecha=fechaCorta(hoyCanarias());let page,y;const pags=[];
+  const cab=()=>{page=d.addPage([W,H]);pags.push(page);y=H-M;
+    if(logo){const h=22,w=logo.width*h/logo.height;page.drawImage(logo,{x:M,y:y-h,width:w,height:h})}else page.drawText("ICGS",{x:M,y:y-18,size:18,font:fb,color:azul});
+    const t="LIBRO REGISTRO DE PERSONAS ASOCIADAS";page.drawText(t,{x:W-M-fb.widthOfTextAtSize(t,11),y:y-10,size:11,font:fb,color:negro});
+    const s2=safe(`Situación a ${fecha}${S.libroTodas===false?" · solo personas asociadas vigentes":""}`);page.drawText(s2,{x:W-M-f.widthOfTextAtSize(s2,8),y:y-23,size:8,font:f,color:gris});
+    y-=40;let x=M;page.drawRectangle({x:M,y:y-16,width:W-2*M,height:16,color:fondo});
+    cols.forEach(([n,w])=>{page.drawText(safe(n.toUpperCase()),{x:x+4,y:y-11,size:6.5,font:fb,color:gris});x+=w});y-=16};
+  cab();
+  filas.forEach(({u,p})=>{
+    const vals=[String(p.num),u.nombre+" "+u.apellidos,u.dni,domicilioTxt(u)||"—",fechaCorta(p.desde),p.altaPor||"",p.hasta?fechaCorta(p.hasta):"Vigente",p.hasta?(p.bajaPor||""):""];
+    const ls=vals.map((v,i)=>partir(v,i===0||i===1?fb:f,8,cols[i][1]-8)),alto=Math.max(...ls.map(l=>l.length))*10+8;
+    if(y-alto<M+30)cab();
+    let x=M;ls.forEach((l,i)=>{l.forEach((t,k)=>page.drawText(t,{x:x+4,y:y-11-k*10,size:8,font:i===0||i===1?fb:f,color:i===6&&!p.hasta?azul:negro}));x+=cols[i][1]});
+    y-=alto;page.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.4,color:linea});
+  });
+  const N=pags.length,gen=safe(`Documento generado por la sede electrónica del ${CFG.institucion||"Instituto Canario de Gobierno y Sociedad"} el ${canaria(new Date().toISOString())}`);
+  pags.forEach((pg,i)=>{pg.drawText(gen,{x:M,y:M-14,size:7,font:f,color:gris});const t=`Página ${i+1} de ${N}`;pg.drawText(t,{x:W-M-f.widthOfTextAtSize(t,7.5),y:M-14,size:7.5,font:f,color:gris})});
+  const by=await d.save();
+  try{await dl.save({filename:`Libro registro de personas asociadas ${hoyCanarias()}.pdf`,data:new Blob([by],{type:"application/pdf"})});traza("usr.socio","Descarga del libro registro de personas asociadas (PDF)",{})}catch(e){if(e&&e.code!=="cancelled")toast("No se ha podido preparar la descarga.")}
+}
+/* --- Exportación en Word (.docx), generado en el navegador --- */
+function zipStore(archivos){ /* ZIP sin compresión: [{nombre, datos(Uint8Array)}] */
+  const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const enc=new TextEncoder(),partes=[],central=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  archivos.forEach(a=>{const nb=enc.encode(a.nombre),c=crc(a.datos),n=a.datos.length;
+    const loc=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(n),...u32(n),...u16(nb.length),...u16(0)]);
+    partes.push(loc,nb,a.datos);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(n),...u32(n),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=loc.length+nb.length+n});
+  const tamC=central.reduce((s,x)=>s+x.length,0);
+  const fin=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(archivos.length),...u16(archivos.length),...u32(tamC),...u32(off),...u16(0)]);
+  return new Blob([...partes,...central,fin],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+async function libroWord(){
+  const filas=filasLibro(S.libroTodas!==false);if(!filas.length){toast("No hay inscripciones que descargar.");return}
+  const x=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const run=(t,{b,sz=16,color}={})=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${b?"<w:b/>":""}${color?`<w:color w:val="${color}"/>`:""}<w:sz w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+  const par=(t,o={})=>`<w:p><w:pPr>${o.al?`<w:jc w:val="${o.al}"/>`:""}<w:spacing w:after="${o.after??0}"/></w:pPr>${String(t).split("\n").map((l,i)=>(i?"<w:r><w:br/></w:r>":"")+run(l,o)).join("")}</w:p>`;
+  const anchos=[760,2760,1400,3300,1200,2420,1200,2098];
+  const celda=(t,w,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.fondo?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fondo}"/>`:""}</w:tcPr>${par(t,o)}</w:tc>`;
+  const cab=["Nº","Persona asociada","DNI / NIE","Domicilio","Fecha de alta","Acuerdo de alta","Fecha de baja","Acuerdo de baja"];
+  const filasXml=filas.map(({u,p})=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${[String(p.num),u.nombre+" "+u.apellidos,u.dni,domicilioTxt(u)||"—",fechaCorta(p.desde),p.altaPor||"",p.hasta?fechaCorta(p.hasta):"Vigente",p.hasta?(p.bajaPor||""):""].map((v,i)=>celda(v,anchos[i],{b:i<2,sz:16})).join("")}</w:tr>`).join("");
+  const borde=`<w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="B8C2C8"/>`).join("")}</w:tblBorders>`;
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+${par(CFG.institucion||"Instituto Canario de Gobierno y Sociedad",{b:true,sz:20,color:"0B3D47"})}
+${par("LIBRO REGISTRO DE PERSONAS ASOCIADAS",{b:true,sz:28,after:60})}
+${par(`Situación a ${fechaCorta(hoyCanarias())}${S.libroTodas===false?" · solo personas asociadas vigentes":""}`,{sz:18,color:"5C6168",after:240})}
+<w:tbl><w:tblPr><w:tblW w:w="${anchos.reduce((a,b)=>a+b,0)}" w:type="dxa"/>${borde}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>
+<w:tblGrid>${anchos.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>
+<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${cab.map((t,i)=>celda(t.toUpperCase(),anchos[i],{b:true,sz:14,color:"5C6168",fondo:"EDF1F2"})).join("")}</w:tr>
+${filasXml}</w:tbl>
+${par(" ",{after:120})}${par(`Documento generado por la sede electrónica el ${canaria(new Date().toISOString())}.`,{sz:14,color:"5C6168"})}
+<w:sectPr><w:footerReference w:type="default" r:id="rIdPie" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr>
+</w:body></w:document>`;
+  const pie=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="right"/></w:pPr>${run("Página ",{sz:14,color:"5C6168"})}<w:r><w:rPr><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="14"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>${run(" de ",{sz:14,color:"5C6168"})}<w:r><w:rPr><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="14"/></w:rPr><w:instrText xml:space="preserve"> NUMPAGES </w:instrText></w:r><w:r><w:rPr><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+  const enc=new TextEncoder();
+  const blob=zipStore([
+    {nombre:"[Content_Types].xml",datos:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`)},
+    {nombre:"_rels/.rels",datos:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`)},
+    {nombre:"word/_rels/document.xml.rels",datos:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdPie" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`)},
+    {nombre:"word/document.xml",datos:enc.encode(doc)},
+    {nombre:"word/footer1.xml",datos:enc.encode(pie)}]);
+  try{await dl.save({filename:`Libro registro de personas asociadas ${hoyCanarias()}.docx`,data:blob});traza("usr.socio","Descarga del libro registro de personas asociadas (Word)",{})}catch(e){if(e&&e.code!=="cancelled")toast("No se ha podido preparar la descarga.")}
+}
+
 /* ===== Eventos ===== */
 document.addEventListener("click",e=>{
   const nl=e.target.closest("a[data-v]");
@@ -6554,6 +6691,10 @@ document.addEventListener("click",e=>{
   else if(a==="ac-modelo-ok"&&S.acto){const m=(CFG.modelos||[]).find(x=>x.id===S.acto.confModelo);S.acto.confModelo=null;if(m){aplicarModelo(S.acto,m);sincronizarPlazoTexto(S.acto)}render(true)}
   else if(a==="ac-modelo-no"&&S.acto){S.acto.confModelo=null;render(true)}
   else if(a==="cfg-tab"){S.cfgTab=b.dataset.t;S.cfgMod=null;render(true)}
+  else if(a==="socios-numerar")numerarSocios();
+  else if(a==="libro-pdf")libroPdf();
+  else if(a==="libro-word")libroWord();
+  else if(a==="libro-ver-usr"){S.tab="usuarios";S.usrSel=b.dataset.u;S.usrEdit=null;render(true);top0()}
   else if(a==="cfg-mod-ed"){S.cfgMod=+b.dataset.i;render(true);top0()}
   else if(a==="cfg-mod-volver"){S.cfgMod=null;render(true)}
   else if(a==="cfg-estilo-previa"){previaEstilo()}
@@ -6719,7 +6860,7 @@ document.addEventListener("submit",e=>{e.preventDefault();
 document.addEventListener("input",e=>{const t=e.target;
   if(t.closest&&t.closest("#f-tramite"))programarBorrador();
   if(t.id==="tac"){S.tac=t.value;render(true);return}
-  const busq={taq:v=>S.taq=v,tdq:v=>S.tdq=v,dq:v=>S.dq=v,aq:v=>S.aq=v,sq:v=>S.sq=v,pq:v=>S.pubF.q=v,fq:v=>S.f.q=v,cq:v=>S.cq=v,lq:v=>S.lq=v,hq:v=>S.hq=v,uq:v=>S.uq=v}[t.id];
+  const busq={taq:v=>S.taq=v,tdq:v=>S.tdq=v,dq:v=>S.dq=v,aq:v=>S.aq=v,sq:v=>S.sq=v,pq:v=>S.pubF.q=v,fq:v=>S.f.q=v,cq:v=>S.cq=v,lq:v=>S.lq=v,hq:v=>S.hq=v,uq:v=>S.uq=v,"libro-q":v=>S.libroQ=v}[t.id];
   if(busq){busq(t.value);const id=t.id,pos=t.selectionStart;render(true);const n=$("#"+id);if(n){n.focus();n.setSelectionRange(pos,pos)}return}
   if(S.notifEdit&&t.dataset.nk&&(t.tagName!=="SELECT"||t.dataset.nk==="organo")){S.notifEdit[t.dataset.nk]=t.value;return}
   if(t.dataset.gk&&S.cargoEdit){S.cargoEdit[t.dataset.gk]=t.value;return}
@@ -6783,6 +6924,7 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.sesDoc&&t.files&&t.files[0]){subirDocOrg(t.files[0],{ses:t.dataset.sesDoc});return}
   if(t.id==="acta-pdf"&&t.files&&t.files[0]){const f=t.files[0];if(f.size>PDF_MAX){toast("El PDF supera el tamaño máximo.");return}
     f.arrayBuffer().then(async ab=>{const bytes=new Uint8Array(ab),inf=await infoPdf(bytes);S.actaPdf={bytes,nombre:f.name,paginas:inf.paginas,tam:bytes.length};delete S.actaErr.pdf;render(true)}).catch(()=>toast("No se ha podido leer el PDF."));return}
+  if(t.id==="libro-ver"){S.libroTodas=t.value==="todas";render(true);return}
   if(S.acto&&t.id==="ac_modelo"){const a=S.acto;if(!t.value){a.modelo="";render(true);return}const m=(CFG.modelos||[]).find(x=>x.id===t.value);if(!m)return;
     if(a.modeloSucio&&String(a.texto||"").trim()){a.confModelo=m.id;render(true);return}aplicarModelo(a,m);sincronizarPlazoTexto(a);render(true);return}
   if(S.ofi&&t.id==="of_proc"){S.ofi.proc=t.value;const pp=S.procs[t.value];if(pp){const c=cfgDeProc(pp,true);S.ofi.resN=c.n;S.ofi.resU=c.u;S.ofi.resEf=c.efecto}render(true);return}
