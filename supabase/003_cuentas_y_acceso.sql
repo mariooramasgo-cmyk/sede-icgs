@@ -3,7 +3,7 @@
 create or replace function public.registrar_persona(datos jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare
-  u uuid := auth.uid(); em text; d text; num text; id text; tok text;
+  u uuid := auth.uid(); em text; d text; num text; nid text; tok text;
   ahora text := to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
   letras text := 'TRWAGMYFPDXBNJZSQVHLCKE';
   nom text := btrim(coalesce(datos->>'nombre','')); ape text := btrim(coalesce(datos->>'apellidos',''));
@@ -13,7 +13,7 @@ begin
   if exists(select 1 from public.docs where path = 'perfiles/'||u::text)
      or exists(select 1 from public.docs where path = 'cuentas/'||u::text and data ? 'token') then
     return jsonb_build_object('ok',false,'error','ya_registrada'); end if;
-  select email into em from auth.users where id = u;
+  select au.email into em from auth.users au where au.id = u;
   d := upper(regexp_replace(coalesce(datos->>'dni',''),'[\s.-]','','g'));
   if d ~ '^[0-9]{8}[A-Z]$' then num := substr(d,1,8);
   elsif d ~ '^[XYZ][0-9]{7}[A-Z]$' then num := translate(substr(d,1,1),'XYZ','012')||substr(d,2,7);
@@ -25,19 +25,19 @@ begin
   end loop;
   if exists(select 1 from public.docs where parent = 'usuarios' and data->>'dni' = d and coalesce(data->>'estado','') in ('activo','pendiente')) then
     return jsonb_build_object('ok',false,'error','dni_existe'); end if;
-  id := 'usr-' || substr(md5(random()::text || clock_timestamp()::text), 1, 12);
+  nid := 'usr-' || substr(md5(random()::text || clock_timestamp()::text), 1, 12);
   tok := rtrim(translate(encode(extensions.gen_random_bytes(18),'base64'),'+/','-_'),'=');
   insert into public.docs(path,parent,data) values
-   ('usuarios/'||id,'usuarios', jsonb_build_object('nombre',nom,'apellidos',ape,'dni',d,'email',em,
+   ('usuarios/'||nid,'usuarios', jsonb_build_object('nombre',nom,'apellidos',ape,'dni',d,'email',em,
       'telefono',btrim(coalesce(datos->>'telefono','')),'domicilio',btrim(coalesce(datos->>'domicilio','')),
       'municipio',btrim(coalesce(datos->>'municipio','')),'codigo_postal',btrim(coalesce(datos->>'codigo_postal','')),
       'socio',false,'admin',false,'estado','activo','uid',u::text,'token',tok,'creado',ahora,'activado',ahora,'origen','registro',
       'historial', jsonb_build_array(jsonb_build_object('fecha',ahora,'accion','Alta de la cuenta por la propia persona en la sede (persona no asociada)')))),
-   ('perfiles/'||u::text,'perfiles', jsonb_build_object('socio',false,'usuario',id,'nombre',nom,'apellidos',ape,'dni',d,'email',em,
+   ('perfiles/'||u::text,'perfiles', jsonb_build_object('socio',false,'usuario',nid,'nombre',nom,'apellidos',ape,'dni',d,'email',em,
       'telefono',btrim(coalesce(datos->>'telefono','')),'domicilio',btrim(coalesce(datos->>'domicilio','')),
       'municipio',btrim(coalesce(datos->>'municipio','')),'codigo_postal',btrim(coalesce(datos->>'codigo_postal','')),'verificado',ahora)),
    ('cuentas/'||u::text,'cuentas', jsonb_build_object('token',tok,'fecha',ahora,'email',em,'origen','registro'));
-  return jsonb_build_object('ok',true,'usuario',id);
+  return jsonb_build_object('ok',true,'usuario',nid);
 end $$;
 revoke execute on function public.registrar_persona(jsonb) from public, anon;
 grant execute on function public.registrar_persona(jsonb) to authenticated;
