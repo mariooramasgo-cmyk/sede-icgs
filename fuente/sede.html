@@ -2364,7 +2364,8 @@ async function aplicarEfectoSocio(r,acto){
   if(!u){toast("Recuerde actualizar la condición de persona asociada: no se ha encontrado su usuario en la sede.");return}
   if(!!u.socio===quiere)return;
   const ahora=new Date().toISOString();
-  const nu=ajustarPeriodos({...u,socio:quiere},{fecha:hoyCanarias(),por:`${actoNum(acto)} (expediente ${r.num})`});
+  const fEf=acto.sesion&&acto.sesion.fecha?isoD(diaCanario(acto.sesion.fecha)):hoyCanarias();
+  const nu=ajustarPeriodos({...u,socio:quiere},{fecha:fEf,desde:quiere?fEf:"",num:quiere&&acto.numSocio&&!numSocioOcupado(acto.numSocio,u)?acto.numSocio:0,por:`${actoNum(acto)}${acto.sesion?` (sesión ${acto.sesion.numero})`:""}, expediente ${r.num}`});
   nu.historial=[...(u.historial||[]),{fecha:ahora,accion:(quiere?`Alta como persona asociada con el nº ${nu.numSocio}`:"Baja como persona asociada")+` por ${actoNum(acto)} (expediente ${r.num})`}];
   await db.doc("usuarios/"+u.id).set(sinId(nu));await db.doc("perfiles/"+u.uid).set(perfilDe(nu));S.usuarios[u.id]=nu;
   traza("usr.socio",`${u.nombre} ${u.apellidos}: ${quiere?"alta":"baja"} como persona asociada`,{usr:u.id,exp:r.num});
@@ -2869,6 +2870,7 @@ const dniParcial=d=>{d=String(d||"");return d.length>=9?"***"+d.slice(3,7)+"**":
 const vigente=(c,f)=>{f=f||hoyCanarias();return !!c&&c.desde<=f&&(!c.hasta||c.hasta>=f)};
 const cargosVigentes=()=>Object.entries(S.cargos).map(([id,c])=>({id,...c})).filter(c=>vigente(c)).sort((a,b)=>a.cargo.localeCompare(b.cargo));
 const nombreCargo=c=>`${c.nombre} ${c.apellidos}`.trim();
+function cargoActo(a){const id=a&&a.cargoId;if(!id)return null;if(String(id).startsWith("om:")){const o=Object.values(S.organos||{}).find(x=>x.nombre===a.organo)||Object.values(S.organos||{}).find(x=>x.miembros&&x.miembros[id.slice(3)]);return o?firmanteOrg(o,id):null}return S.cargos[id]||null}
 function vCargos(){
   if(S.cargoEdit)return formCargo();
   const l=Object.entries(S.cargos).map(([id,c])=>({id,...c})).sort((a,b)=>vigente(b)-vigente(a)||b.desde.localeCompare(a.desde));
@@ -3028,7 +3030,7 @@ function validarActo(a){const e={};
   if(a.origen==="texto"){if(!String(a.texto||"").trim())e.texto="Escriba el texto del acto.";else if(/\[indique/.test(a.texto))e.texto="Complete los textos entre corchetes.";}
   if(a.recurso==="ninguno"){if(necesitaPie(a.tipo)&&!a.sinPieOk)e.sinPieOk="Confirme que el acto no lleva pie de recursos, o elija el régimen de recursos.";}
   else if(!String(a.pieTxt||"").trim())e.pieTxt="Redacte el pie de recursos.";
-  const c=S.cargos[a.cargoId];if(!c)e.cargoId="Elija quién firma.";else if(!vigente(c))e.cargoId="Ese cargo no está vigente en la fecha de hoy.";
+  const c=cargoActo(a);if(!c)e.cargoId="Elija quién firma.";else if(!vigente(c))e.cargoId="Ese cargo no está vigente en la fecha de hoy.";
   if(a.calidad!=="titular"&&!String(a.delegante||"").trim())e.delegante="Indique el órgano.";
   if(a.plazoUnidad==="fecha"){if(!a.plazoHasta)e.plazo="Indique el último día del plazo.";else if(a.plazoHasta<=hoyCanarias())e.plazo="La fecha debe ser posterior a hoy.";}
   else if(a.plazoUnidad==="meses"){const pl=parseInt(a.plazo||0,10);if(!(pl>=1&&pl<=12))e.plazo="Indique entre 1 y 12 meses.";}
@@ -3096,7 +3098,7 @@ async function paginaRecursos(bytes,m){
   return new Uint8Array(await d.save());
 }
 function datosActoDoc(a,numero,fechaISO){
-  const d=destinoActo(a),c=S.cargos[a.cargoId]||{},r=a.oficio?null:todas().find(x=>x.num===a.exp);
+  const d=destinoActo(a),c=cargoActo(a)||{},r=a.oficio?null:todas().find(x=>x.num===a.exp);
   return {tipoT:tipoActo(a.tipo),numero,organo:a.organo.trim(),expediente:a.exp||"(se asigna al firmar)",destinatario:d.nombre,dni:d.dni,representante:d.rep,
     procedimiento:a.oficio?a.oficio.procNombre:`${r.procCodigo} · ${r.procNombre}`,asunto:a.asunto.trim(),texto:a.texto,html:a.origen==="texto"&&a.html!==undefined&&a._txtSync===a.texto?limpiarHtml(a.html):"",recursos:a.recurso==="ninguno"?"":a.pieTxt.trim(),
     lugar:a.lugar||CFG.lugarFirma,cargo:c.cargo||"",calidad:calidadTxt(a),firmante:nombreCargo(c),fecha:fechaISO};
@@ -3106,7 +3108,7 @@ const lineasFirma=(m,fechaISO,csv,c,a)=>[
   `Firmado electrónicamente en la sede por ${nombreCargo(c)} (DNI ${dniParcial(c.dni)}), ${c.cargo}${calidadTxt(a)}, el ${canaria(fechaISO,true).replace(" "," a las ")} (hora de Canarias)`,
   `Código seguro de verificación (CSV): ${csv} · Expediente ${m.expediente} · Firmado en la sede electrónica del ICGS`];
 async function componerActo(a,numero,fechaISO,csv){
-  const m=datosActoDoc(a,numero,fechaISO),c=S.cargos[a.cargoId]||{};
+  const m=datosActoDoc(a,numero,fechaISO),c=cargoActo(a)||{};
   let base;
   if(a.origen==="pdf"){base=S.actoPdf.bytes;if(m.recursos&&!a.pieEnPdf)base=await paginaRecursos(base,m)}
   else base=await pdfActo(m);
@@ -3114,7 +3116,7 @@ async function componerActo(a,numero,fechaISO,csv){
 }
 async function previaActo(){
   const el=$("#acto-previa");if(!el||!S.acto)return;const a=S.acto;
-  if(!S.cargos[a.cargoId]){el.innerHTML=`<p class="help">Elija quién firma para ver la vista previa.</p>`;return}
+  if(!cargoActo(a)){el.innerHTML=`<p class="help">Elija quién firma para ver la vista previa.</p>`;return}
   if(a.origen==="pdf"&&!S.actoPdf){el.innerHTML=`<p class="help">Suba el PDF para ver la vista previa.</p>`;return}
   el.innerHTML=`<p class="help">Preparando la vista previa…</p>`;
   try{const ahora=new Date().toISOString(),sell=await componerActo(a,siguienteNumero(+hoyCanarias().slice(0,4)).numero,ahora,"ICGS-XXXX-XXXX-XXXX");
@@ -3166,7 +3168,7 @@ function avisoCorreo(r,n){
   return {email:u.email||r.email||"",exp:r.num,texto:rellenarAviso(r,n,nombre,canaria(expiraNot(n),false))}}
 async function firmarActo(){
   const a=S.acto,e=validarActo(a);S.actoErr=e;S.actoConf=false;if(Object.keys(e).length)return render(true);
-  const c=S.cargos[a.cargoId];
+  const c=cargoActo(a);
   try{
     const ahora=new Date().toISOString();
     let r;
@@ -3177,7 +3179,7 @@ async function firmarActo(){
     const anio=+hoyCanarias().slice(0,4),{ordinal,numero}=siguienteNumero(anio),csv=nuevoCsv(),id="acto-"+anio+"-"+String(ordinal).padStart(4,"0")+"-"+rid();
     const bytes=await componerActo(a,numero,ahora,csv),huella=await sha256Hex(bytes),partes=await subirPdf("actos_pdf",id,bytes),pags=(await infoPdf(bytes)).paginas;
     const pl=a.plazoUnidad==="fecha"?Math.max(1,diasQuedan(a.plazoHasta,"fecha")):a.plazoUnidad?parseInt(a.plazo||0,10):0;
-    const acto={html:a.origen==="texto"&&a.html!==undefined&&a._txtSync===a.texto?limpiarHtml(a.html):"",modelo:a.modelo||"",numero,anio,ordinal,tipo:a.tipo,asunto:a.asunto.trim(),organo:a.organo.trim(),expediente:r.num,uid:r.uid,interesado:r.interesado||"",proc:r.proc,procNombre:r.procNombre,
+    const acto={html:a.origen==="texto"&&a.html!==undefined&&a._txtSync===a.texto?limpiarHtml(a.html):"",modelo:a.modelo||"",numSocio:a.numSocio||null,sesion:a.sesion||null,numero,anio,ordinal,tipo:a.tipo,asunto:a.asunto.trim(),organo:a.organo.trim(),expediente:r.num,uid:r.uid,interesado:r.interesado||"",proc:r.proc,procNombre:r.procNombre,
       efecto:a.oficio?"tramitacion":a.efecto||"",plazo:pl,plazoUnidad:pl?a.plazoUnidad:"",plazoFin:pl?a.plazoFin:"",plazoDesde:pl&&a.plazoUnidad!=="fecha"?(a.plazoDesde||"notificacion"):"",plazoHasta:pl&&a.plazoUnidad==="fecha"?a.plazoHasta:"",suspende:!!(pl&&a.plazoFin==="subsanacion"&&!a.oficio&&a.suspende!==false),recurso:a.recurso,pieTxt:a.recurso==="ninguno"?"":a.pieTxt.trim(),origen:a.origen,
       firmante:{cargoId:a.cargoId,cargo:c.cargo,organoCargo:c.organo,nombre:c.nombre,apellidos:c.apellidos,dni:c.dni},calidad:a.calidad,delegante:a.calidad==="titular"?"":a.delegante.trim(),
       lugar:a.lugar||"",firmado:ahora,firmadoPor:S.uid||"",csv,pdf:{partes,huella,paginas:pags,tam:bytes.length},notificaciones:[]};
@@ -3809,7 +3811,7 @@ function formSesion(orgId,o){
     </div></fieldset>
     <fieldset class="fs"><legend><span>2</span>Orden del día</legend>
       ${inpB("sesEdit:ordenTxt",{label:"Un punto por línea",type:"textarea",req:true,err:e.orden,full:true,extra:'style="min-height:11rem"'})}
-      <p class="help" style="margin:.5rem 0 0">Las líneas en blanco se ignoran. Los puntos se numeran solos.</p></fieldset>
+      <p class="help" style="margin:.5rem 0 0">Las líneas en blanco se ignoran. Los puntos se numeran solos.</p>${bloqueAdmSesion(o,s)}</fieldset>
   </div><div class="actions"><button type="button" class="btn quiet grow" data-act="ses-cancelar">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`;
 }
 async function guardarSesion(){
@@ -3823,10 +3825,11 @@ async function guardarSesion(){
   S.sesErr=e;if(Object.keys(e).length)return render(true);
   const fechaISO=canariaISO(s.fecha),anio=+s.fecha.slice(0,4);
   let id=s.id,doc;
-  if(id){doc={...S.sesiones[id],tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden}}
+  const admisiones=orden.includes(ADM_PUNTO)?(s.admisiones||[]):[];
+  if(id){doc={...S.sesiones[id],tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden,admisiones}}
   else{const ord=Object.values(S.sesiones).filter(x=>x.org===s.org&&x.anio===anio).reduce((m,x)=>Math.max(m,x.ordinal||0),0)+1;
     id="ses-"+anio+"-"+rid()+rid();
-    doc={org:s.org,anio,ordinal:ord,numero:`${o.siglas} ${ord}/${anio}`,tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden,docs:[],estado:"borrador",creada:new Date().toISOString()}}
+    doc={org:s.org,anio,ordinal:ord,numero:`${o.siglas} ${ord}/${anio}`,tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden,admisiones,docs:[],estado:"borrador",creada:new Date().toISOString()}}
   try{await db.doc("sesiones/"+id).set(doc);S.sesiones[id]=doc;S.sesEdit=null;S.sesSel=id;traza("ses.guardar",`${doc.numero} · ${fechaSesion(doc.fechaISO)}`);toast("Sesión guardada");render(true);top0()}catch(err){toast("No se ha podido guardar la sesión.")}
 }
 function estadoConv(s){
@@ -3943,7 +3946,7 @@ async function componerConvocatoria(o,s,c,numero,fechaISO,csv){
   const cg=firmanteOrg(o,c.cargoId);
   const base=await pdfOrgDoc({organo:o.nombre,cajaT:"CONVOCATORIA",cajaN:`Nº ${numero}`,cajaSub:`Sesión ${s.numero}`,destinatarios:`Miembros del ${o.nombre}`,fechaDoc:fechaISO,
     titulo:`Convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} del ${o.nombre}`,
-    secciones:[{texto:textoConvocatoria(o,s)},{h:"Orden del día",lista:s.orden||[]},{texto:`La documentación relativa a los asuntos del orden del día está a su disposición en el espacio del órgano de la sede electrónica del Instituto.${c.texto&&c.texto.trim()?"\n\n"+c.texto.trim():""}`}],
+    secciones:[{texto:textoConvocatoria(o,s)},{h:"Orden del día",lista:s.orden||[]},...((s.admisiones||[]).length?[{h:"Solicitudes de admisión y baja que se someten a acuerdo",lista:s.admisiones.map(x=>`${admTipoTxt(x.tipo)}: ${x.nombre} (${x.dni}) · expediente ${x.num}`)}]:[]),{texto:`La documentación relativa a los asuntos del orden del día está a su disposición en el espacio del órgano de la sede electrónica del Instituto.${c.texto&&c.texto.trim()?"\n\n"+c.texto.trim():""}`}],
     firma:{lugar:c.lugar||CFG.lugarFirma,cargo:cg.cargo,calidad:calidadTxt(c),nombre:nombreCargo(cg)}});
   return sellarPdf(base,{lineas:[`INSTITUTO CANARIO DE GOBIERNO Y SOCIEDAD · CONVOCATORIA Nº ${numero} · ${o.nombre.toUpperCase()}`,
     `Firmado electrónicamente en la sede por ${nombreCargo(cg)} (DNI ${dniParcial(cg.dni)}), ${cg.cargo}${calidadTxt(c)}, el ${canaria(fechaISO,true).replace(" "," a las ")} (hora de Canarias)`,
@@ -4004,7 +4007,7 @@ Instituto Canario de Gobierno y Sociedad`};
 async function guardarCelebracion(sid,cerrar){
   const s=S.sesiones[sid],o=S.organos[s.org];
   const acuerdos=S.cel.acuerdos.map(a=>({punto:a.punto,texto:String(a.texto||"").trim(),asent:!!a.asent,favor:a.asent?"":String(a.favor??""),contra:a.asent?"":String(a.contra??""),abst:a.asent?"":String(a.abst??"")}));
-  const upd={asistencia:S.cel.asistencia,acuerdos};if(cerrar){upd.estado="celebrada";upd.celebrada=new Date().toISOString()}
+  const upd={asistencia:S.cel.asistencia,acuerdos};if((s.admisiones||[]).length)upd.admDec=S.cel.adm||s.admDec||{};if(cerrar){upd.estado="celebrada";upd.celebrada=new Date().toISOString()}
   try{await db.doc("sesiones/"+sid).update(upd);Object.assign(s,upd);await sincronizarOrgano(s.org);traza(cerrar?"ses.celebrada":"ses.guardar",`Sesión ${s.numero}${cerrar?" celebrada":": asistencia y acuerdos"}`);toast(cerrar?"Sesión celebrada. Ya puede redactar el acta.":"Guardado");render(true)}
   catch(e){toast("No se ha podido guardar.")}
 }
@@ -4235,6 +4238,7 @@ function seccionCelebracion(orgId,o,sid,s){
         ${r.votantes.length?`<details class="vot-det"><summary>${v.secreta?"Ver quién ha votado":"Ver el voto de cada miembro"}</summary><ul>${r.votantes.map(x=>`<li>${esc(x.nombre)}${x.opcion?`: <b>${esc(x.opcion)}</b>`:""}${x.delegado?` <span class="help">(emitido por ${esc(x.delegado)} por delegación)</span>`:""} <span class="help">${canaria(x.fecha,false)}</span></li>`).join("")}</ul></details>`:""}
         ${v.estado!=="cerrada"&&editable?`<div style="margin-top:.6rem"><button class="btn small" data-act="vot-cerrar" data-ses="${esc(sid)}" data-id="${esc(v.id)}">Cerrar y proclamar el resultado</button></div>`:""}</div>`}).join(""):`<p class="help">No hay votaciones.</p>`}
   </section>
+  ${seccionAdmCelebracion(o,sid,s)}
   <section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Acuerdos por punto del orden del día</h3></div>
     ${S.cel.acuerdos.map((a,i)=>`<div class="acuerdo"><div class="acuerdo-h">${i+1}. ${esc(a.punto)}</div>
       ${inpB(`cel:acuerdos.${i}.texto`,{label:"Acuerdo adoptado o resumen",type:"textarea",value:a.texto,full:true,extra:`style="min-height:4rem" ${editable?"":"disabled"} placeholder="Se aprueba… / Se informa…"`})}
@@ -5434,7 +5438,7 @@ const VARS_MOD=[["interesado","Persona interesada"],["dni","DNI de la persona in
   ["organo","Órgano que dicta el acto (con artículo)"],["formula","Fórmula previa a la parte dispositiva"],["dispositivo","RESUELVE o ACUERDA"],["plazo","Plazo concedido"],
   ["fecha_requerimiento","Fecha del último requerimiento"],["objeto","Objeto del expediente de oficio"],["fecha_inicio","Fecha de inicio del expediente"],
   ["plazo_resolver","Plazo máximo para resolver"],["fecha_fin_resolver","Fecha en que vence el plazo para resolver"],["efecto_vencimiento","Efecto si vence sin resolución"],
-  ["fecha_suspension","Fecha de la suspensión"],["causa_suspension","Causa de la suspensión"],["ampliacion","Ampliación concedida"],["motivo_ampliacion","Motivo de la ampliación"],
+  ["fecha_suspension","Fecha de la suspensión"],["causa_suspension","Causa de la suspensión"],["ampliacion","Ampliación concedida"],["motivo_ampliacion","Motivo de la ampliación"],["fecha_sesion","Fecha de la sesión del órgano"],["sesion","Número de la sesión"],["num_socio","Número de persona asociada"],["motivo","Motivo de la denegación"],
   ["fecha_hoy","Fecha de hoy"],["institucion","Nombre de la institución"],["lugar","Lugar de firma"]];
 /* Órganos: los que hay (Configuración › Listas y Órganos colegiados); no se escriben a mano */
 const organosLista=()=>[...new Set([...(ORGANOS||[]),...(typeof ordenOrganos==="function"?ordenOrganos().map(o=>o.nombre):[])].filter(Boolean))];
@@ -5458,7 +5462,9 @@ function ctxVars(a){
     fecha_fin_resolver:pr?fechaLarga(pr.fin):"",
     efecto_vencimiento:efTxt(of?(of.resEf==="desestimacion"?"desestimacion":"caducidad"):pr?pr.efecto:""),
     fecha_suspension:sus&&sus.desde?fechaLarga(String(sus.desde).slice(0,10)):"",causa_suspension:sus?(causaT(sus.causa||"otra").replace(/\s*\(.*\)\s*$/,"").toLowerCase()+(sus.motivo?" ("+sus.motivo+")":"")):"",
-    ampliacion:amp&&pr&&+amp.n>0?plazoLargoU(+amp.n,pr.cfg.u):"",motivo_ampliacion:amp&&amp.motivo?amp.motivo:""};
+    ampliacion:amp&&pr&&+amp.n>0?plazoLargoU(+amp.n,pr.cfg.u):"",motivo_ampliacion:amp&&amp.motivo?amp.motivo:"",
+    fecha_sesion:a&&a.sesion?fechaLarga(isoD(diaCanario(a.sesion.fecha))):"",sesion:a&&a.sesion?a.sesion.numero:"",num_socio:a&&a.numSocio?String(a.numSocio):"",motivo:a&&a.motivo?a.motivo:""};
+  if(a&&a.sesion&&org)extra.formula=col?`${conArticulo(org)}, en su sesión ${tipoSesT(a.sesion.tipo).toLowerCase()} celebrada el ${extra.fecha_sesion}, en ejercicio de las competencias que tiene atribuidas,`:extra.formula;
   const res=r?actosDe(r.num).filter(x=>x.tipo==="resolucion").sort((x,y)=>(y.firmado||"").localeCompare(x.firmado||""))[0]:null;
   return {interesado:d.nombre||(a&&a.oficio&&a.oficio.interesado)||"",dni:d.dni||"",expediente:r?r.num:"",procedimiento:r?r.procNombre:(a&&a.oficio?a.oficio.procNombre:""),
     fecha_presentacion:r&&r.fecha?fechaLarga(isoD(diaCanario(r.fecha))):"",escrito:ult?ult.num:"",fecha_escrito:ult?fechaLarga(isoD(diaCanario(ult.fecha))):"",
@@ -5738,7 +5744,31 @@ ${DISP}${P("PRIMERO",`Declarar la caducidad del procedimiento del expediente {{e
    html:`<p>Se le comunica que ha desaparecido la causa que motivó la suspensión del plazo máximo para resolver y notificar la resolución del expediente {{expediente}}, que se reanuda con esta fecha.</p><p>En consecuencia, la resolución deberá dictarse y notificarse, como tarde, el {{fecha_fin_resolver}}.</p>`},
   {id:"m-amp",ambito:"",nombre:"Acuerdo de ampliación del plazo para resolver",tipo:"acuerdo",efecto:"",accion:"ampliacion",procs:[],recurso:"ninguno",plazo:null,
    asunto:"Ampliación del plazo para resolver el expediente {{expediente}}",
-   html:`<p>En el expediente {{expediente}}, relativo a «{{procedimiento}}», concurren las siguientes circunstancias: {{motivo_ampliacion}}, que impiden razonablemente dictar y notificar la resolución dentro del plazo inicialmente previsto.</p><p>Por ello, {{formula}}</p><h4>{{dispositivo}}</h4>${P("PRIMERO",`Ampliar en {{ampliacion}} el plazo máximo para resolver y notificar la resolución del expediente {{expediente}}, que finalizará el {{fecha_fin_resolver}}.`)}${P("SEGUNDO",`Notificar el presente acuerdo a {{interesado}}.`)}<p>Contra el presente acuerdo no cabe recurso, sin perjuicio de que pueda alegarse lo que se estime oportuno en el que se interponga contra la resolución que ponga fin al procedimiento.</p>`}
+   html:`<p>En el expediente {{expediente}}, relativo a «{{procedimiento}}», concurren las siguientes circunstancias: {{motivo_ampliacion}}, que impiden razonablemente dictar y notificar la resolución dentro del plazo inicialmente previsto.</p><p>Por ello, {{formula}}</p><h4>{{dispositivo}}</h4>${P("PRIMERO",`Ampliar en {{ampliacion}} el plazo máximo para resolver y notificar la resolución del expediente {{expediente}}, que finalizará el {{fecha_fin_resolver}}.`)}${P("SEGUNDO",`Notificar el presente acuerdo a {{interesado}}.`)}<p>Contra el presente acuerdo no cabe recurso, sin perjuicio de que pueda alegarse lo que se estime oportuno en el que se interponga contra la resolución que ponga fin al procedimiento.</p>`},
+  {id:"m-ses-alta-si",ambito:"solicitud",nombre:"Admisión acordada en sesión",tipo:"resolucion",efecto:"favorable",accion:"",procs:[],recurso:"interno",plazo:null,
+   asunto:"Acuerdo de admisión como persona asociada · expediente {{expediente}}",
+   html:`<p>Vista la solicitud de admisión como persona asociada presentada por {{interesado}}, con DNI {{dni}} (expediente {{expediente}}), y teniendo en cuenta los siguientes</p>${AH}
+${P("PRIMERO",`Con fecha {{fecha_presentacion}}, {{interesado}} solicitó a través de la sede electrónica su admisión como persona asociada del {{institucion}}, con la documentación exigida.`)}${P("SEGUNDO",`La solicitud se sometió a {{organo}} en su sesión {{sesion}}, celebrada el {{fecha_sesion}}.`)}
+${FD}${P("PRIMERO",`<i>Competencia.</i> Corresponde a {{organo}} resolver sobre la admisión de nuevas personas asociadas, de conformidad con los Estatutos del {{institucion}}.`)}${NORMA}${P("TERCERO",`<i>Sobre el fondo.</i> La persona solicitante reúne los requisitos que los Estatutos exigen para su admisión como persona asociada.`)}
+${DISP}${P("PRIMERO",`Admitir a {{interesado}}, con DNI {{dni}}, como persona asociada del {{institucion}}, con efectos desde el {{fecha_sesion}}.`)}${P("SEGUNDO",`Inscribirla en el libro registro de personas asociadas con el número {{num_socio}}.`)}${NOTIF("TERCERO")}`},
+  {id:"m-ses-alta-no",ambito:"solicitud",nombre:"Denegación de la admisión acordada en sesión",tipo:"resolucion",efecto:"desestimada",accion:"",procs:[],recurso:"interno",plazo:null,
+   asunto:"Acuerdo sobre la solicitud de admisión · expediente {{expediente}}",
+   html:`<p>Vista la solicitud de admisión como persona asociada presentada por {{interesado}}, con DNI {{dni}} (expediente {{expediente}}), y teniendo en cuenta los siguientes</p>${AH}
+${P("PRIMERO",`Con fecha {{fecha_presentacion}}, {{interesado}} solicitó a través de la sede electrónica su admisión como persona asociada del {{institucion}}.`)}${P("SEGUNDO",`La solicitud se sometió a {{organo}} en su sesión {{sesion}}, celebrada el {{fecha_sesion}}.`)}
+${FD}${P("PRIMERO",`<i>Competencia.</i> Corresponde a {{organo}} resolver sobre la admisión de nuevas personas asociadas, de conformidad con los Estatutos del {{institucion}}.`)}${NORMA}${P("TERCERO",`<i>Sobre el fondo.</i> No procede la admisión por el siguiente motivo: {{motivo}}.`)}
+${DISP}${P("PRIMERO",`Denegar la admisión de {{interesado}} como persona asociada del {{institucion}}, por el motivo expuesto en el fundamento de derecho tercero.`)}${NOTIF("SEGUNDO")}`},
+  {id:"m-ses-baja-si",ambito:"solicitud",nombre:"Baja aceptada en sesión",tipo:"resolucion",efecto:"favorable",accion:"",procs:[],recurso:"interno",plazo:null,
+   asunto:"Acuerdo de baja como persona asociada · expediente {{expediente}}",
+   html:`<p>Vista la solicitud de baja voluntaria presentada por {{interesado}}, con DNI {{dni}} (expediente {{expediente}}), y teniendo en cuenta los siguientes</p>${AH}
+${P("PRIMERO",`Con fecha {{fecha_presentacion}}, {{interesado}}, persona asociada con el número {{num_socio}}, solicitó a través de la sede electrónica causar baja en el {{institucion}}.`)}${P("SEGUNDO",`La solicitud se sometió a {{organo}} en su sesión {{sesion}}, celebrada el {{fecha_sesion}}.`)}
+${FD}${P("PRIMERO",`<i>Competencia.</i> Corresponde a {{organo}} tomar razón de las bajas de las personas asociadas, de conformidad con los Estatutos del {{institucion}}.`)}${NORMA}${P("TERCERO",`La condición de persona asociada es voluntaria y puede perderse a petición propia, sin perjuicio de las obligaciones pendientes con el Instituto.`)}
+${DISP}${P("PRIMERO",`Aceptar la baja voluntaria de {{interesado}} como persona asociada del {{institucion}}, con efectos desde el {{fecha_sesion}}.`)}${P("SEGUNDO",`Anotar la baja en el libro registro de personas asociadas (número {{num_socio}}).`)}${NOTIF("TERCERO")}`},
+  {id:"m-ses-baja-no",ambito:"solicitud",nombre:"Denegación de la baja acordada en sesión",tipo:"resolucion",efecto:"desestimada",accion:"",procs:[],recurso:"interno",plazo:null,
+   asunto:"Acuerdo sobre la solicitud de baja · expediente {{expediente}}",
+   html:`<p>Vista la solicitud de baja presentada por {{interesado}}, con DNI {{dni}} (expediente {{expediente}}), y teniendo en cuenta los siguientes</p>${AH}
+${P("PRIMERO",`Con fecha {{fecha_presentacion}}, {{interesado}} solicitó causar baja como persona asociada del {{institucion}}.`)}${P("SEGUNDO",`La solicitud se sometió a {{organo}} en su sesión {{sesion}}, celebrada el {{fecha_sesion}}.`)}
+${FD}${P("PRIMERO",`<i>Competencia.</i> Corresponde a {{organo}} resolver sobre las bajas de las personas asociadas, de conformidad con los Estatutos del {{institucion}}.`)}${P("SEGUNDO",`No procede aceptar la baja por el siguiente motivo: {{motivo}}.`)}
+${DISP}${P("PRIMERO",`No aceptar la solicitud de baja de {{interesado}}, por el motivo expuesto.`)}${NOTIF("SEGUNDO")}`}
   ];
 }
 function PARRAFOS_DEF(){return [
@@ -6129,6 +6159,98 @@ ${par(" ",{after:120})}${par(`Documento generado por la sede electrónica el ${c
   try{await dl.save({filename:`Libro registro de personas asociadas ${hoyCanarias()}.docx`,data:blob});traza("usr.socio","Descarga del libro registro de personas asociadas (Word)",{})}catch(e){if(e&&e.code!=="cancelled")toast("No se ha podido preparar la descarga.")}
 }
 
+/* ===== Admisiones y bajas de personas asociadas acordadas en sesión =====
+   El órgano que resuelve (el fijado en los procedimientos de alta y baja) incluye las solicitudes pendientes en el orden del día,
+   decide en la sesión aprobar, denegar o dejar pendiente cada una, y la sede firma y notifica las resoluciones e inscribe las altas en el libro. */
+const ADM_PUNTO="Solicitudes de admisión y baja de personas asociadas.";
+const FINALES_EXP=["favorable","desestimada","archivada"];
+function solicitudesOrgano(o){
+  if(!o)return [];const ps=Object.values(S.procs||{}).filter(p=>p.efectoSocio&&p.organoResuelve===o.nombre);
+  return todas().filter(r=>ps.some(p=>p.id===r.proc)&&!FINALES_EXP.includes(r.estado)).sort((a,b)=>a.num.localeCompare(b.num))
+    .map(r=>({num:r.num,nombre:r.interesado||"",dni:docInteresado(r)||"",proc:r.proc,tipo:(S.procs[r.proc]||{}).efectoSocio,fecha:r.fecha}));
+}
+const admTipoTxt=t=>t==="baja"?"Baja":"Alta";
+function bloqueAdmSesion(o,s){
+  const pend=solicitudesOrgano(o),ya=new Map((s.admisiones||[]).map(x=>[x.num,x]));
+  const todasL=[...pend,...[...ya.values()].filter(x=>!pend.some(p=>p.num===x.num))];
+  if(!todasL.length)return "";
+  const sel=s.admSel||new Set(todasL.map(x=>x.num)),hayPunto=String(s.ordenTxt||"").includes(ADM_PUNTO);
+  return `<div class="notice" style="margin-top:1rem"><b>Solicitudes de alta y baja que resuelve el ${esc(o.nombre)}</b> (${todasL.length}). Marque las que se someterán a acuerdo en esta sesión:
+    <ul style="list-style:none;padding:0;margin:.6rem 0">${todasL.map(x=>`<li><label class="chk"><input type="checkbox" data-adm-sel="${esc(x.num)}" ${sel.has(x.num)?"checked":""}><span><b>${admTipoTxt(x.tipo)}</b> · ${esc(x.nombre)} · ${esc(x.dni)} · <span class="num">${esc(x.num)}</span></span></label></li>`).join("")}</ul>
+    <button type="button" class="btn small primary" data-act="ses-adm-punto">${hayPunto?"Actualizar las solicitudes del punto":"Añadir el punto al orden del día"}</button>
+    ${(s.admisiones||[]).length?`<span class="help" style="margin-left:.6rem">En el orden del día: ${s.admisiones.length} ${s.admisiones.length===1?"solicitud":"solicitudes"}.</span>`:""}</div>`;
+}
+function admPuntoAlOrden(){
+  const s=S.sesEdit,o=S.organos[s.org],pend=solicitudesOrgano(o),prev=s.admisiones||[];
+  const todasL=[...pend,...prev.filter(x=>!pend.some(p=>p.num===x.num))],sel=s.admSel||new Set(todasL.map(x=>x.num));
+  s.admisiones=todasL.filter(x=>sel.has(x.num));
+  let l=String(s.ordenTxt||"").split("\n");
+  if(s.admisiones.length&&!l.some(x=>x.trim()===ADM_PUNTO)){const i=l.findIndex(x=>/ruegos y preguntas/i.test(x));if(i>=0)l.splice(i,0,ADM_PUNTO);else l.push(ADM_PUNTO)}
+  if(!s.admisiones.length)l=l.filter(x=>x.trim()!==ADM_PUNTO);
+  s.ordenTxt=l.join("\n");render(true);
+}
+function seccionAdmCelebracion(o,sid,s){
+  if(!(s.admisiones||[]).length)return "";
+  const editable=s.estado==="convocada"||s.estado==="celebrada",ej=s.admEj||{},idx=(s.orden||[]).indexOf(ADM_PUNTO);
+  S.cel.adm=S.cel.adm||JSON.parse(JSON.stringify(s.admDec||{}));
+  const dec=n=>S.cel.adm[n]||(S.cel.adm[n]={d:"",motivo:""});
+  const pendientesEj=s.admisiones.filter(x=>{const d=(s.admDec||{})[x.num];return d&&(d.d==="aprobar"||d.d==="denegar")&&!ej[x.num]});
+  const listas=s.estado==="celebrada"||s.estado==="cerrada";
+  return `<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">${idx>=0?`Punto ${idx+1}. `:""}Solicitudes de admisión y baja</h3>${editable?`<button class="btn small quiet" data-act="cel-adm-texto" data-id="${esc(sid)}">Escribir el acuerdo con estas decisiones</button>`:""}</div>
+    <p class="help" style="margin:-.3rem 0 .8rem">Indique lo que acuerda el órgano sobre cada solicitud. Al dar la sesión por celebrada podrá firmar y notificar de una vez todas las resoluciones; las admisiones se inscriben solas en el libro registro con el número siguiente.</p>
+    <div class="tbl"><table><thead><tr><th>Solicitud</th><th style="width:12rem">Acuerdo</th><th>Motivo (si se deniega)</th><th>Resolución</th></tr></thead><tbody>
+    ${s.admisiones.map(x=>{const d=dec(x.num),e=ej[x.num];return `<tr><td><b>${admTipoTxt(x.tipo)}</b> · ${esc(x.nombre)}<br><span class="help">${esc(x.dni)} · <span class="num" style="white-space:nowrap">${esc(x.num)}</span></span></td>
+      <td><select data-b="cel:adm.${esc(x.num)}.d" data-rr="1" aria-label="Acuerdo sobre ${esc(x.nombre)}" ${editable&&!e?"":"disabled"}><option value="">Sin decidir</option><option value="aprobar" ${d.d==="aprobar"?"selected":""}>${x.tipo==="baja"?"Aceptar la baja":"Admitir"}</option><option value="denegar" ${d.d==="denegar"?"selected":""}>Denegar</option><option value="pendiente" ${d.d==="pendiente"?"selected":""}>Dejar sobre la mesa</option></select></td>
+      <td>${d.d==="denegar"?`<input type="text" data-b="cel:adm.${esc(x.num)}.motivo" value="${esc(d.motivo||"")}" placeholder="Motivo de la denegación" aria-label="Motivo" ${editable&&!e?"":"disabled"}>`:'<span class="help">—</span>'}</td>
+      <td>${e?(e.omitido?`<span class="help">${esc(e.motivo||"Omitida")}</span>`:`<span class="st ok"><i></i>${esc(e.acto)}</span>${e.numSocio?`<br><span class="help">Asociado nº ${esc(e.numSocio)}</span>`:""}`):'<span class="help">Pendiente</span>'}</td></tr>`}).join("")}</tbody></table></div>
+    ${listas&&pendientesEj.length?`<div class="notice warn" style="margin-top:1rem"><b>${pendientesEj.length===1?"Hay 1 resolución pendiente":"Hay "+pendientesEj.length+" resoluciones pendientes"} de firmar y notificar.</b> La sede redactará cada resolución con el modelo correspondiente, la firmará en nombre del ${esc(o.nombre)}, la notificará a la persona y, si se admite, la inscribirá en el libro registro.
+      <div style="margin-top:.7rem"><button class="btn small primary" data-act="adm-ejecutar" data-id="${esc(sid)}" ${S.ejecutando?"disabled":""}>${S.ejecutando?`Firmando ${S.ejecutando.hechos+1} de ${S.ejecutando.total}…`:`Firmar y notificar las resoluciones (${pendientesEj.length})`}</button></div></div>`:""}
+  </section>`;
+}
+function textoAcuerdoAdm(o,s){
+  const L=s.admisiones||[],d=S.cel.adm||{},nom=x=>`${x.nombre} (${x.dni})`;
+  const adm=L.filter(x=>x.tipo!=="baja"&&(d[x.num]||{}).d==="aprobar"),den=L.filter(x=>(d[x.num]||{}).d==="denegar"),baj=L.filter(x=>x.tipo==="baja"&&(d[x.num]||{}).d==="aprobar"),mesa=L.filter(x=>(d[x.num]||{}).d==="pendiente");
+  const p=[];
+  if(adm.length)p.push(`Admitir como ${adm.length===1?"persona asociada a":"personas asociadas a"} ${adm.map(nom).join(", ")}, con su inscripción en el libro registro de personas asociadas.`);
+  if(baj.length)p.push(`Aceptar la baja como ${baj.length===1?"persona asociada de":"personas asociadas de"} ${baj.map(nom).join(", ")}.`);
+  if(den.length)p.push(`Denegar ${den.length===1?"la solicitud de":"las solicitudes de"} ${den.map(x=>`${nom(x)}, por ${(d[x.num]||{}).motivo||"[motivo]"}`).join("; ")}.`);
+  if(mesa.length)p.push(`Dejar sobre la mesa ${mesa.length===1?"la solicitud de":"las solicitudes de"} ${mesa.map(nom).join(", ")}, para su examen en una próxima sesión.`);
+  return p.length?`El ${o.nombre} acuerda:\n`+p.map((t,i)=>`${i+1}.º ${t}`).join("\n"):"";
+}
+async function ejecutarAdmisiones(sid){
+  const s=S.sesiones[sid],o=S.organos[s.org];if(!s||S.ejecutando)return;
+  const ej={...(s.admEj||{})},lista=(s.admisiones||[]).filter(x=>{const d=(s.admDec||{})[x.num];return d&&(d.d==="aprobar"||d.d==="denegar")&&!ej[x.num]});
+  if(!lista.length){toast("No hay resoluciones pendientes.");return}
+  const falta=lista.find(x=>s.admDec[x.num].d==="denegar"&&!String(s.admDec[x.num].motivo||"").trim());
+  if(falta){toast(`Indique el motivo de la denegación de ${falta.nombre} y guarde.`);return}
+  const vuelta={tab:S.tab,orgSel:S.orgSel,sesSel:S.sesSel};
+  S.ejecutando={total:lista.length,hechos:0};render(true);
+  let hechos=0,fallos=0;const ultC=S.ultCargo;
+  for(const x of lista){
+    const r=todas().find(z=>z.num===x.num);
+    if(!r||FINALES_EXP.includes(r.estado)){ej[x.num]={omitido:true,motivo:"El expediente ya estaba resuelto",fecha:new Date().toISOString()};continue}
+    const dec=s.admDec[x.num],p=S.procs[r.proc]||{},si=dec.d==="aprobar",tipo=p.efectoSocio||"alta";
+    const a=nuevoActo(r,si?"resolver":"desestimar");
+    a.organo=o.nombre;a.sesion={numero:s.numero,fecha:s.fechaISO,tipo:s.tipo};a.motivo=String(dec.motivo||"").trim();
+    const u=Object.values(S.usuarios||{}).find(z=>z.uid===r.uid&&z.estado==="activo");
+    a.numSocio=tipo==="alta"?(si?siguienteNumSocio():null):(u&&periodoVigente(u)?periodoVigente(u).num:null);
+    const m=(CFG.modelos||[]).find(z=>z.id===`m-ses-${tipo}-${si?"si":"no"}`)||MODELOS_DEF().find(z=>z.id===`m-ses-${tipo}-${si?"si":"no"}`);
+    if(m)aplicarModelo(a,m);
+    a.efecto=si?"favorable":"desestimada";a.tipo="resolucion";a.notificar=true;
+    const cg=cargosVigentes().find(c=>c.organo===o.nombre);a.cargoId=cg?cg.id:firmantePorDefecto(o,/presiden/i)||firmantePorDefecto(o,/secretari/i)||(vigentesOrg(o)[0]?"om:"+vigentesOrg(o)[0].mid:a.cargoId);
+    S.acto=a;S.actoErr={};S.actoConf=false;
+    await firmarActo();
+    if(S.acto){fallos++;const er=Object.values(S.actoErr||{}).join(" ");S.acto=null;toast(`No se ha podido firmar la resolución de ${x.nombre}${er?": "+er:"."}`);break}
+    const ac=Object.values(S.actos).filter(z=>z.expediente===r.num).sort((a,b)=>(b.firmado||"").localeCompare(a.firmado||""))[0];
+    ej[x.num]={acto:ac?actoNum(ac):"Firmada",fecha:new Date().toISOString(),d:dec.d,numSocio:tipo==="alta"&&si?a.numSocio:null};
+    hechos++;S.ejecutando.hechos=hechos;
+  }
+  try{await db.doc("sesiones/"+sid).update({admEj:ej});s.admEj=ej}catch(e){}
+  S.ultCargo=ultC;S.ejecutando=null;S.tab=vuelta.tab||"organos";S.orgSel=vuelta.orgSel;S.sesSel=vuelta.sesSel;S.sel=null;
+  traza("ses.guardar",`Sesión ${s.numero}: ${hechos} resoluciones de admisión o baja firmadas y notificadas`);
+  toast(fallos?`Se han firmado ${hechos}. Una no se ha podido firmar: revise los datos.`:`Se han firmado y notificado ${hechos} ${hechos===1?"resolución":"resoluciones"}.`);render(true);top0();
+}
+
 /* ===== Eventos ===== */
 document.addEventListener("click",e=>{
   const nl=e.target.closest("a[data-v]");
@@ -6227,6 +6349,9 @@ document.addEventListener("click",e=>{
   else if(a==="ac-modelo-no"&&S.acto){S.acto.confModelo=null;render(true)}
   else if(a==="cfg-tab"){S.cfgTab=b.dataset.t;S.cfgMod=null;render(true)}
   else if(a==="socios-numerar")numerarSocios();
+  else if(a==="ses-adm-punto")admPuntoAlOrden();
+  else if(a==="cel-adm-texto"){const s2=S.sesiones[b.dataset.id],o2=S.organos[s2.org],i=(s2.orden||[]).indexOf(ADM_PUNTO);if(i>=0&&S.cel.acuerdos[i]){S.cel.acuerdos[i].texto=textoAcuerdoAdm(o2,s2);render(true)}}
+  else if(a==="adm-ejecutar")ejecutarAdmisiones(b.dataset.id);
   else if(a==="libro-pdf")libroPdf();
   else if(a==="libro-word")libroWord();
   else if(a==="libro-ver-usr"){S.tab="usuarios";S.usrSel=b.dataset.u;S.usrEdit=null;render(true);top0()}
@@ -6264,7 +6389,7 @@ document.addEventListener("click",e=>{
   else if(a==="mbr-baja-no"){S.mbrBaja=null;render(true)}
   else if(a==="mbr-baja-ok")bajaMiembro(S.orgSel,b.dataset.m);
   else if(a==="ses-nueva"){S.sesEdit=nuevaSesion(S.orgSel);S.sesErr={};render(true);top0()}
-  else if(a==="ses-editar"){const x=S.sesiones[S.sesSel];S.sesEdit={id:S.sesSel,org:x.org,tipo:x.tipo,modalidad:x.modalidad,fecha:x.fecha,lugar:x.lugar,enlace:x.enlace,ordenTxt:(x.orden||[]).join("\n")};S.sesErr={};render(true)}
+  else if(a==="ses-editar"){const x=S.sesiones[S.sesSel];S.sesEdit={id:S.sesSel,org:x.org,tipo:x.tipo,modalidad:x.modalidad,fecha:x.fecha,lugar:x.lugar,enlace:x.enlace,ordenTxt:(x.orden||[]).join("\n"),admisiones:x.admisiones||[]};S.sesErr={};render(true)}
   else if(a==="ses-cancelar"){S.sesEdit=null;render(true)}
   else if(a==="ses-abrir"){S.sesSel=b.dataset.id;S.celFor=null;S.conv=null;S.actaF=null;S.convConf=false;S.actaConf=false;S.nuevaVot=null;render(true);top0()}
   else if(a==="ses-volver"){S.sesSel=null;S.avisoConv=null;render(true);top0()}
@@ -6455,6 +6580,7 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="acta-pdf"&&t.files&&t.files[0]){const f=t.files[0];if(f.size>PDF_MAX){toast("El PDF supera el tamaño máximo.");return}
     f.arrayBuffer().then(async ab=>{const bytes=new Uint8Array(ab),inf=await infoPdf(bytes);S.actaPdf={bytes,nombre:f.name,paginas:inf.paginas,tam:bytes.length};delete S.actaErr.pdf;render(true)}).catch(()=>toast("No se ha podido leer el PDF."));return}
   if(t.id==="libro-ver"){S.libroTodas=t.value==="todas";render(true);return}
+  if(t.dataset&&t.dataset.admSel!==undefined&&S.sesEdit){const o2=S.organos[S.sesEdit.org],all=[...solicitudesOrgano(o2),...(S.sesEdit.admisiones||[])].map(x=>x.num);S.sesEdit.admSel=S.sesEdit.admSel||new Set(all);t.checked?S.sesEdit.admSel.add(t.dataset.admSel):S.sesEdit.admSel.delete(t.dataset.admSel);return}
   if(S.acto&&t.id==="ac_modelo"){const a=S.acto;if(!t.value){a.modelo="";render(true);return}const m=(CFG.modelos||[]).find(x=>x.id===t.value);if(!m)return;
     if(a.modeloSucio&&String(a.texto||"").trim()){a.confModelo=m.id;render(true);return}aplicarModelo(a,m);sincronizarPlazoTexto(a);render(true);return}
   if(S.ofi&&t.id==="of_proc"){S.ofi.proc=t.value;const pp=S.procs[t.value];if(pp){const c=cfgDeProc(pp,true);S.ofi.resN=c.n;S.ofi.resU=c.u;S.ofi.resEf=c.efecto}render(true);return}
