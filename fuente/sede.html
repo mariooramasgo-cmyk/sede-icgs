@@ -467,7 +467,7 @@ details.mas.sub{margin-top:1rem}details.mas.sub>summary{font-weight:400;font-siz
 .err{font-size:.82rem;color:var(--bad)}
 .chk{display:flex;gap:.7rem;align-items:flex-start;font-size:.93rem;line-height:1.45}
 .chk input{margin-top:.2rem;width:1.05rem;height:1.05rem;flex:none;accent-color:var(--navy)}
-.info{border-left:3px solid var(--line);padding:.2rem 0 .2rem .9rem;color:var(--gray);font-size:.9rem}
+.aviso-campo{border-left:3px solid var(--line);padding:.2rem 0 .2rem .9rem;color:var(--gray);font-size:.9rem}
 
 /* Pares clave-valor */
 .kv{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);margin:0;border-top:1px solid var(--line-2)}
@@ -3589,7 +3589,8 @@ const ICO_MC={
   mas:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
   sobre:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13"/><path d="M4 6.5l8 6 8-6"/></svg>`,
   persona:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>`,
-  cal:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>`
+  cal:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>`,
+  organos:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10M9.7 21V10M14.3 21V10M19 21V10"/><path d="M2 10l10-6 10 6z"/></svg>`
 };
 const fechaHumana=iso=>fechaLarga(String(iso).slice(0,10));
 function saludo(){
@@ -3715,7 +3716,7 @@ function pendientes(all){
   });
   misNotifs().filter(n=>n.e.k==="pendiente"&&!all.some(r=>r.num===n.expediente)).forEach(n=>out.push({urg:n.e.f,html:itemPend("warn",ICO_MC.campana,n.tipo==="convocatoria"?"Convocatoria sin abrir":"Notificación sin abrir",esc(n.tipo==="convocatoria"?`${n.procNombre} · ${n.expediente}`:n.asunto),`Puede abrirla hasta el ${canaria(n.e.f,false)}.`,`<button class="btn primary" data-act="notif-ver" data-id="${esc(n.id)}">Abrir</button>`,false)}));
   out.sort((a,b)=>a.urg.localeCompare(b.urg));
-  asistenciasPendientes().forEach(x=>out.push({urg:x.s.fechaISO,html:itemPend("info",ICO_MC.cal,"Confirme si asistirá",`${esc(x.o.nombre)} · sesión ${esc(x.s.numero)}`,`Se celebra el ${fechaSesion(x.s.fechaISO)}.`,`<button class="btn" data-act="m-ses-ir" data-o="${esc(x.o.id)}" data-s="${esc(x.sid)}">Responder</button>`,false)}));
+  asistenciasPendientes().forEach(x=>out.push({urg:x.s.fechaISO,html:itemPend("info",ICO_MC.cal,"Confirme si asistirá",`${esc(x.o.nombre)} · Sesión ${esc(x.s.numero)}`,`Se celebra el ${fechaSesion(x.s.fechaISO)}.`,`<button class="btn" data-act="m-ses-ir" data-o="${esc(x.o.id)}" data-s="${esc(x.sid)}">Responder</button>`,false)}));
   votacionesPendientes().forEach(x=>out.push({urg:x.v.hasta,html:itemPend("warn",ICO_MC.lapiz,"Votación abierta",`${esc(x.o.nombre)} · ${esc(x.v.pregunta)}`,`Puede votar hasta el ${canaria(x.v.hasta,false)}.`,`<button class="btn primary" data-act="m-ses-ir" data-o="${esc(x.o.id)}" data-s="${esc(x.sid)}">Votar</button>`,false)}));
   out.sort((a,b)=>a.urg.localeCompare(b.urg));
   Object.values(S.borradores||{}).filter(b=>b&&b.proc&&S.procs[b.proc]).sort((a,b)=>b.actualizado.localeCompare(a.actualizado)).forEach(b=>out.push({urg:"z",html:itemPend("info",ICO_MC.lapiz,"Solicitud sin terminar",esc(b.procNombre),`Guardada el ${canaria(b.actualizado,false)}. Puede continuar donde lo dejó.`,`<a class="btn" href="#t-${esc(b.proc)}">Continuar</a><button class="btn quiet" data-act="borr-borrar" data-p="${esc(b.proc)}">Descartar</button>`,false)}));
@@ -3725,7 +3726,7 @@ const itemPend=(c,ico,t,sub,txt,btns,urg)=>`<div class="todo-item ${urg?"bad":c}
 function enlacesCarpeta(){
   const np=notifsPendientes().length,nb=Object.keys(S.borradores||{}).length;
   const l=(href,ico,t,n,alert)=>`<a href="${href}">${ico}<span>${t}</span>${n?`<span class="n ${alert?"alert":""}">${n}</span>`:""}</a>`;
-  return `<nav class="mc-links" aria-label="Accesos de Mi carpeta">${l("#inicio",ICO_MC.mas,"Nueva solicitud")}${l("#notificaciones",ICO_MC.sobre,"Mis notificaciones",np||misNotifs().length,np>0)}${(misOrganos().length?l("#organos",ICO_MC.persona,"Mis órganos",votacionesPendientes().length||"",votacionesPendientes().length>0):"")+l("#documentos",ICO_MC.doc,"Mis documentos")}${l("#datos",ICO_MC.persona,"Mis datos")}${l("#calendario",ICO_MC.cal,"Calendario de días inhábiles")}</nav>`;
+  return `<nav class="mc-links" aria-label="Accesos de Mi carpeta">${l("#inicio",ICO_MC.mas,"Nueva solicitud")}${l("#notificaciones",ICO_MC.sobre,"Mis notificaciones",np||misNotifs().length,np>0)}${(misOrganos().length?l("#organos",ICO_MC.organos,"Mis órganos",votacionesPendientes().length||"",votacionesPendientes().length>0):"")+l("#documentos",ICO_MC.doc,"Mis documentos")}${l("#datos",ICO_MC.persona,"Mis datos")}${l("#calendario",ICO_MC.cal,"Calendario de días inhábiles")}</nav>`;
 }
 function vCarpeta(){
   const crumbs=[["#carpeta","Mi carpeta"]];
@@ -5027,7 +5028,7 @@ function campoHTML(c,{pre="f_",dis=false,val="",ro=false,vals=null}={}){
   const lbl=`<label for="${id}">${esc(c.etiqueta||"Campo sin título")}${r}</label>`;
   switch(c.tipo){
     case "seccion":return "";
-    case "aviso":return `<div class="info full" ${ra}>${esc(c.etiqueta)}${c.ayuda?`<br><span class="help">${esc(c.ayuda)}</span>`:""}</div>`;
+    case "aviso":return `<div class="aviso-campo full" ${ra}>${esc(c.etiqueta)}${c.ayuda?`<br><span class="help">${esc(c.ayuda)}</span>`:""}</div>`;
     case "parrafo":return `<div class="fld${full}" ${ra}>${lbl}<textarea ${a}>${esc(val)}</textarea>${help}${err}</div>`;
     case "seleccion":return `<div class="fld${full}" ${ra}>${lbl}<select ${a}><option value="">Seleccione una opción</option>${(c.opciones||[]).map(o=>`<option ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select>${help}${err}</div>`;
     case "radio":case "multiple":{const arr=Array.isArray(val)?val:val?[val]:[],ty=c.tipo==="radio"?"radio":"checkbox";
