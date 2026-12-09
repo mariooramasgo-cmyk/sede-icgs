@@ -111,6 +111,30 @@
           est.docs["cuentas/" + uid0] = { data: { token: tk, fecha: ah, email: em, origen: "registro" } };
           guardar(); return { data: { ok: true, usuario: id } };
         }
+        if (n === "pedir_avales") {
+          var su = uid(); if (!su) return { data: { ok: false, error: "sin_sesion" } };
+          var ex = est.docs["expedientes/" + su], reg = ex && ex.data.registros && ex.data.registros[a.exp]; if (!reg) return { data: { ok: false, error: "expediente" } };
+          var av = (est.docs["avales/" + su] || { data: {} }).data; av[a.exp] = av[a.exp] || {}; var ah2 = new Date().toISOString();
+          [1, 2].forEach(function(i){
+            if (av[a.exp]["a" + i]) return;
+            var r0 = (reg.respuestas || []).find(function(r){ return r.id === "aval" + i + "_email"; }), em2 = r0 ? String(r0.valor || "").trim().toLowerCase() : "";
+            var au = em2 && est.users[em2] ? est.users[em2].id : null, pf = au && au !== su ? est.docs["perfiles/" + au] : null;
+            var st = !em2 ? "sin_indicar" : (!pf || !pf.data.socio) ? "no_asociado" : "pendiente";
+            if (st === "pendiente" && i === 2 && av[a.exp].a1 && av[a.exp].a1.uid === au) st = "repetido";
+            var so = { email: em2, estado: st, fecha: ah2 }; if (st === "pendiente") { so.uid = au; so.nombre = (pf.data.nombre + " " + pf.data.apellidos).trim(); }
+            av[a.exp]["a" + i] = so;
+            if (st === "pendiente") { var am = (est.docs["avalm/" + au] || { data: {} }).data; am[su + "~" + a.exp] = { sol: su, exp: a.exp, nombre: reg.interesado || "", fecha: ah2, estado: "pendiente" }; est.docs["avalm/" + au] = { data: am }; emitir("avalm/" + au); }
+          });
+          est.docs["avales/" + su] = { data: av }; guardar(); emitir("avales/" + su); return { data: { ok: true, avales: av[a.exp] } };
+        }
+        if (n === "responder_aval") {
+          var yo = uid(); if (!yo) return { data: { ok: false, error: "sin_sesion" } };
+          var bm = est.docs["avalm/" + yo], rq = bm && bm.data[a.clave]; if (!rq || rq.estado !== "pendiente") return { data: { ok: false, error: "peticion" } };
+          var mp = est.docs["perfiles/" + yo]; if (a.acepta && !(mp && mp.data.socio)) return { data: { ok: false, error: "no_asociado" } };
+          var es2 = a.acepta ? "confirmado" : "rechazado", ah3 = new Date().toISOString(), avd = est.docs["avales/" + rq.sol].data[rq.exp];
+          Object.keys(avd).forEach(function(k){ if (avd[k].uid === yo) { avd[k].estado = es2; avd[k].respuesta = ah3; } });
+          rq.estado = es2; rq.respuesta = ah3; guardar(); emitir("avales/" + rq.sol); emitir("avalm/" + yo); return { data: { ok: true, estado: es2 } };
+        }
         if (n === "renovar_admin") return { data: est.abierta[em] ? true : null, error: null };
         if (n === "cerrar_admin") { est.abierta[em] = false; guardar(); return { data: null, error: null }; }
         if (n === "doc_mezclar") { if (!est.docs[a.p]) return { error: { code: "P0002", message: "not_found" } }; if (!puede(a.p, true)) return { error: denegado }; var md = mezclar(est.docs[a.p].data, a.cambios), ce2 = controlPresentacion(a.p, md, est.docs[a.p].data); if (ce2) return { error: ce2 }; est.docs[a.p].data = md; guardar(); emitir(a.p); return { data: est.docs[a.p].data, error: null }; }

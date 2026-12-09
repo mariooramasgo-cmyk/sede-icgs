@@ -232,6 +232,7 @@
 
   /* Clave de administración: abre la administración en esta sesión durante 30 minutos, renovables con la actividad */
   var errClave = { incorrecta: "La clave de administración no es correcta.", bloqueada: "Demasiados intentos fallidos. La administración queda bloqueada 15 minutos.", debil: "La clave debe tener al menos 10 caracteres, con letras y números.", sin_clave: "Todavía no ha creado su clave de administración.", no_admin: "Su cuenta no tiene permisos de administración.", sin_sesion: "Su sesión ha caducado. Vuelva a entrar." };
+  window.sedeRpc = async function(fn, args){ var r = await sb.rpc(fn, args || {}); if (r.error) throw r.error; return r.data; };
   window.sedeAdmin = {
     estado: function(){ return window.SEDE_ADMIN || { es_admin: false }; },
     abrir: async function(clave){
