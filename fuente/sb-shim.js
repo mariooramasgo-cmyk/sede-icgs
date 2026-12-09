@@ -27,11 +27,11 @@
   })();
 
   /* Cambios de sesión: la sede se vuelve a cargar con la nueva identidad */
-  var recuperando = false;
+  var recuperando = false, cerrandoAqui = false;
   sb.auth.onAuthStateChange(function(ev, s){
     if (ev === "PASSWORD_RECOVERY") { recuperando = true; try { sessionStorage.setItem("icgs-recuperar", "1"); } catch(e){} mostrarNuevaClave(); return; }
     if (ev === "SIGNED_IN") { var antes = sesion; sesion = s; if (iniciado && !antes && !recuperando && !window.__sinRecarga) setTimeout(function(){ location.reload(); }, 50); }
-    if (ev === "SIGNED_OUT") { var habia = sesion; sesion = null; if (iniciado && habia) setTimeout(function(){ location.reload(); }, 50); }
+    if (ev === "SIGNED_OUT") { var habia = sesion; sesion = null; if (iniciado && habia) { if (!cerrandoAqui) { try { if (!sessionStorage.getItem("icgs-aviso")) sessionStorage.setItem("icgs-aviso", "Su sesión se ha cerrado. Vuelva a entrar para continuar."); } catch(e){} } setTimeout(function(){ location.hash = "inicio"; location.reload(); }, 50); } }
     if (ev === "TOKEN_REFRESHED" && s) sesion = s;
   });
 
@@ -225,7 +225,8 @@
     salir: async function(motivo){
       try { if (motivo) sessionStorage.setItem("icgs-aviso", motivo); } catch(e){}
       try { if (window.SEDE_ADMIN && window.SEDE_ADMIN.abierta) await sb.rpc("cerrar_admin"); } catch(e){}
-      try { await sb.auth.signOut(); } catch(e){}
+      cerrandoAqui = true;
+      try { await sb.auth.signOut({ scope: "local" }); } catch(e){}
       location.hash = "inicio"; location.reload();
     }
   };
@@ -257,7 +258,7 @@
   setInterval(async function(){
     var ea = window.SEDE_ADMIN;
     if (!sesion || !ea || !ea.abierta) return;
-    if (Date.now() - ultima > 5 * 60000) {
+    if (Date.now() - ultimaActividad() > 5 * 60000) {
       var r0 = await sb.rpc("estado_admin");
       if (!r0.error && r0.data && !r0.data.abierta) { try { sessionStorage.setItem("icgs-aviso", "La administración se ha cerrado por inactividad."); } catch(e){} location.reload(); }
       return;
@@ -267,9 +268,14 @@
   }, 4 * 60000);
 
   /* Cierre por inactividad */
-  var ultima = Date.now();
-  ["click", "keydown", "scroll", "touchstart"].forEach(function(ev){ document.addEventListener(ev, function(){ ultima = Date.now(); }, { passive: true, capture: true }); });
-  setInterval(function(){ if (sesion && !recuperando && Date.now() - ultima > INACTIVIDAD_MIN * 60000) window.sedeAuth.salir("Su sesión se ha cerrado por inactividad."); }, 30000);
+  /* La actividad se comparte entre las pestañas abiertas de la sede: una pestaña olvidada no cierra la sesión mientras se trabaja en otra */
+  var ultimaLocal = Date.now(), ultimaGuardada = 0;
+  function marcarActividad(){ ultimaLocal = Date.now(); if (ultimaLocal - ultimaGuardada > 15000) { ultimaGuardada = ultimaLocal; try { localStorage.setItem("icgs-actividad", String(ultimaLocal)); } catch(e){} } }
+  function ultimaActividad(){ var c = 0; try { c = +localStorage.getItem("icgs-actividad") || 0; } catch(e){} return Math.max(ultimaLocal, c); }
+  window.sedeActividad = ultimaActividad;
+  marcarActividad();
+  ["click", "keydown", "scroll", "touchstart", "mousemove"].forEach(function(ev){ document.addEventListener(ev, marcarActividad, { passive: true, capture: true }); });
+  setInterval(function(){ if (sesion && !recuperando && Date.now() - ultimaActividad() > INACTIVIDAD_MIN * 60000) window.sedeAuth.salir("Su sesión se ha cerrado por inactividad."); }, 30000);
 
   /* Ventana para elegir la nueva contraseña al volver del correo de restablecimiento */
   function mostrarNuevaClave(){

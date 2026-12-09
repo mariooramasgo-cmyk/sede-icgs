@@ -1260,6 +1260,7 @@ function regSalida(){
 }
 const expiraNot=n=>new Date(new Date(n.puesta).getTime()+PLAZO_NOT_DIAS*864e5).toISOString();
 function estadoNot(n,ac){
+  if(n&&n.noEntregada)return {k:"noentregada",t:"No entregada: sin cuenta en la sede",c:"warn",f:n.puesta};
   if(ac&&ac.estado==="accedida")return {k:"accedida",t:"Notificada (accedida)",c:"ok",f:ac.fecha};
   if(ac&&ac.estado==="rechazada")return {k:"rechazada",t:"Rechazada por el interesado",c:"bad",f:ac.fecha};
   const ex=expiraNot(n);
@@ -3348,6 +3349,7 @@ async function crearExpedienteOficio(o,ahora){
 }
 /* Pone el acto firmado a disposición del destinatario. No escribe la tramitación. */
 async function notificarCore(r,acto,actoId,bytes,extra={}){
+  if(!r.uid)throw Object.assign(new Error("La persona destinataria no tiene cuenta en la sede."),{code:"sin_cuenta"});
   const id="not-"+rid()+rid(),puesta=new Date().toISOString(),rs=regSalida();
   const partes=await subirPdf(`notificaciones/${r.uid}/n`,id,bytes);
   const pl=parseInt(acto.plazo||0,10);
@@ -3852,6 +3854,7 @@ const tokenOrg=()=>nuevoToken().replace(/[^A-Za-z0-9]/g,"").slice(0,24);
 const ordenOrganos=()=>Object.entries(S.organos).map(([id,o])=>({id,...o})).sort((a,b)=>(a.orden||99)-(b.orden||99)||a.nombre.localeCompare(b.nombre));
 const miembrosDe=(o,f)=>Object.entries((o&&o.miembros)||{}).map(([mid,m])=>({mid,...m})).filter(m=>!f||(m.desde<=f&&(!m.hasta||m.hasta>=f))).sort((a,b)=>CARGOS_ORG.indexOf(a.cargo)-CARGOS_ORG.indexOf(b.cargo)||a.apellidos.localeCompare(b.apellidos));
 const vigentesOrg=o=>miembrosDe(o,hoyCanarias());
+const uidM=m=>(m&&(m.uid||((S.usuarios||{})[m.usr]||{}).uid))||null;
 const nombreM=m=>`${m.nombre} ${m.apellidos}`.trim();
 const sesionesDe=orgId=>Object.entries(S.sesiones).map(([id,s])=>({id,...s})).filter(s=>s.org===orgId).sort((a,b)=>(b.fechaISO||"").localeCompare(a.fechaISO||""));
 const siglasDe=n=>String(n||"").split(/\s+/).filter(w=>w.length>2).map(w=>w[0].toUpperCase()).join("").slice(0,4)||"ORG";
@@ -4147,15 +4150,17 @@ function seccionConvocatoria(orgId,o,sid,s){
     const filas=Object.entries(c.notifs||{}).map(([mid,nid])=>{const m=(o.miembros||{})[mid]||{},n=S.salidas[nid],e=n?estadoNot(n,(S.acusesAll[n.uid]||{})[nid]):null;
       return `<tr><td>${esc(nombreM(m))}<br><span class="help">${esc(m.cargo||"")}</span></td><td class="num" style="white-space:nowrap">${n?esc(n.rs):"—"}</td><td>${e?stN(e):"—"}${e&&e.k!=="pendiente"?`<br><span class="help num">${canaria(e.f,false)}</span>`:""}</td></tr>`}).join("");
     return `<section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Convocatoria</h3><span><button class="btn small" data-act="conv-bajar" data-id="${esc(sid)}">Descargar</button> <button class="btn small quiet" data-act="conv-aviso" data-id="${esc(sid)}">Copiar aviso por correo</button></span></div>
-      <div class="notice ok" style="margin-bottom:1rem"><b>Convocatoria nº ${esc(c.numero)} firmada por ${esc(c.firmante)}</b> y puesta a disposición de ${Object.keys(c.notifs||{}).length} miembros el ${canaria(c.fecha,false)}, con ${diasTxt(c.antelacion.dias,c.antelacion.u)} de antelación (mínimo: ${diasTxt(c.antelacion.req,c.antelacion.u)}).${c.urgencia?`<br>Convocada sin la antelación ordinaria. Motivo: ${esc(c.urgencia)}`:""}
+      <div class="notice ok" style="margin-bottom:1rem"><b>Convocatoria nº ${esc(c.numero)} firmada por ${esc(c.firmante)}</b> y puesta a disposición de ${Object.keys(c.notifs||{}).length} ${Object.keys(c.notifs||{}).length===1?"miembro":"miembros"} el ${canaria(c.fecha,false)}, con ${diasTxt(c.antelacion.dias,c.antelacion.u)} de antelación (mínimo: ${diasTxt(c.antelacion.req,c.antelacion.u)}).${c.urgencia?`<br>Convocada sin la antelación ordinaria. Motivo: ${esc(c.urgencia)}`:""}
         <br><span class="help">La convocatoria se entiende realizada con su puesta a disposición en la sede, aunque la persona no acceda a ella. El acceso queda registrado a efectos de prueba.</span></div>
-      <div class="tbl"><table><thead><tr><th>Miembro</th><th>Registro de salida</th><th>Notificación</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <div class="tbl"><table><thead><tr><th>Miembro</th><th>Registro de salida</th><th>Notificación</th></tr></thead><tbody>${filas}${pendConv(c).map(mid=>{const m=(o.miembros||{})[mid]||{};return `<tr><td>${esc(nombreM(m))}<br><span class="help">${esc(m.cargo||"")}</span></td><td>—</td><td><span class="st warn"><i></i>Sin cuenta en la sede</span><br><span class="help">Se le entregará cuando cree su cuenta</span></td></tr>`}).join("")}</tbody></table></div>
+      ${pendConv(c).length?`<div class="notice warn" style="margin-top:1rem"><b>${pendConv(c).length===1?"Una persona no tiene":pendConv(c).length+" personas no tienen"} cuenta en la sede:</b> ${pendConv(c).map(mid=>esc(nombreM((o.miembros||{})[mid]||{}))).join(", ")}. La sede no ha podido ponerles la convocatoria a disposición. Descárguela y hágasela llegar por otro medio (correo electrónico o en mano) para que la convocatoria sea válida. Si crean su cuenta antes de la sesión, se les entregará también en su carpeta.</div>`:""}
       ${S.avisoConv===sid?`<div class="fld" style="margin-top:1rem"><label for="conv-aviso-txt">Aviso por correo (péguelo en un correo con los destinatarios en copia oculta)</label><textarea id="conv-aviso-txt" readonly style="min-height:12rem">${esc(avisoConvocatoria(o,s).texto)}</textarea></div>`:""}</section>`}
   const c=S.conv&&S.conv.ses===sid?S.conv:(S.conv={ses:sid,cargoId:firmantePorDefecto(o,/secretari/i),calidad:"titular",delegante:"",lugar:CFG.lugarFirma,texto:"",urgencia:false,motivo:""}),e=S.convErr||{};
   const ant=antelacion(o,s),cs=firmantesOrg(o);
   return `<section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Convocatoria</h3></div>
     ${!vig.length?`<div class="notice warn">El órgano no tiene miembros vigentes. Añádalos en la pestaña Composición antes de convocar.</div>`:`
     <p class="desc" style="margin:0 0 1rem">Se notificará a ${vig.length} ${vig.length===1?"miembro":"miembros"}: ${vig.map(m=>esc(nombreM(m))).join(", ")}.</p>
+    ${vig.some(m=>!uidM(m))?`<div class="notice warn" style="margin-bottom:1rem"><b>Sin cuenta en la sede:</b> ${vig.filter(m=>!uidM(m)).map(m=>esc(nombreM(m))).join(", ")}. No se les podrá poner la convocatoria a disposición en la sede: tendrá que hacérsela llegar por otro medio.</div>`:""}
     ${ant.ok?`<div class="notice ok" style="margin-bottom:1rem">Antelación correcta: faltan ${diasTxt(ant.dias,ant.u)} para la sesión (mínimo ${diasTxt(ant.req,ant.u)}).</div>`
       :`<div class="notice bad" style="margin-bottom:1rem"><b>Antelación insuficiente:</b> faltan ${diasTxt(Math.max(0,ant.dias),ant.u)} para la sesión y las normas exigen ${diasTxt(ant.req,ant.u)} para una sesión ${esc(tipoSesT(s.tipo).toLowerCase())}.</div>
         <label class="chk"><input type="checkbox" data-b="conv:urgencia" data-rr="1" ${c.urgencia?"checked":""}><span>Convocar igualmente por razones de urgencia</span></label>
@@ -4258,15 +4263,17 @@ async function convocar(orgId,sid){
       firmante:{cargoId:c.cargoId,cargo:cg.cargo,organoCargo:cg.organo||o.nombre,nombre:cg.nombre,apellidos:cg.apellidos,dni:cg.dni},calidad:c.calidad,delegante:c.calidad==="titular"?"":c.delegante.trim(),lugar:c.lugar||"",
       firmado:ahora,firmadoPor:S.uid||"",csv,pdf:{partes,huella,paginas:pags,tam:bytes.length},notificaciones:[],sesion:{org:orgId,ses:sid}};
     await db.doc("actos/"+actoId).set(acto);S.actos[actoId]=acto;
-    const notifs={};let k=0;
-    for(const m of vig){k++;S.convFirmando=`Notificando a los miembros (${k} de ${vig.length})…`;render(true);
-      const n=await notificarCore({uid:m.uid,num:`Sesión ${s.numero}`,proc:"organo",procNombre:o.nombre,interesado:nombreM(m)},acto,actoId,bytes,{sesion:{org:orgId,ses:sid}});notifs[m.mid]=n.id}
+    const notifs={},pend={},conC=vig.filter(m=>uidM(m));let k=0;
+    vig.filter(m=>!uidM(m)).forEach(m=>pend[m.mid]=true);
+    for(const m of conC){k++;S.convFirmando=`Notificando a los miembros (${k} de ${conC.length})…`;render(true);
+      const n=await notificarCore({uid:uidM(m),num:`Sesión ${s.numero}`,proc:"organo",procNombre:o.nombre,interesado:nombreM(m)},acto,actoId,bytes,{sesion:{org:orgId,ses:sid}});notifs[m.mid]=n.id}
     await db.doc("actos/"+actoId).update({notificaciones:Object.values(notifs)});acto.notificaciones=Object.values(notifs);
     const ant=antelacion(o,s,ahora);
-    const conv={fecha:ahora,numero,csv,actoId,token,partes:partesOrg,huella,firmante:`${nombreCargo(cg)}, ${cg.cargo}${calidadTxt(c)}`,notifs,antelacion:{dias:ant.dias,req:ant.req,u:ant.u},urgencia:ant.ok?"":String(c.motivo||"").trim()};
+    const conv={fecha:ahora,numero,csv,actoId,token,partes:partesOrg,huella,firmante:`${nombreCargo(cg)}, ${cg.cargo}${calidadTxt(c)}`,notifs,antelacion:{dias:ant.dias,req:ant.req,u:ant.u},urgencia:ant.ok?"":String(c.motivo||"").trim(),...(Object.keys(pend).length?{pendientes:pend}:{})};
     await db.doc("sesiones/"+sid).update({estado:"convocada",convocatoria:conv});Object.assign(s,{estado:"convocada",convocatoria:conv});
     S.convFirmando=false;S.conv=null;S.avisoConv=sid;await sincronizarOrgano(orgId);
-    traza("ses.convocar",`Convocatoria nº ${numero} de la sesión ${s.numero} a ${vig.length} miembros`,{acto:actoId,csv});registrarPendientes();toast(`Convocatoria nº ${numero} firmada y notificada a ${vig.length} ${vig.length===1?"miembro":"miembros"}`);render(true);top0();
+    const np=Object.keys(pend).length;
+    traza("ses.convocar",`Convocatoria nº ${numero} de la sesión ${s.numero} a ${conC.length} miembros${np?` (${np} sin cuenta en la sede, pendientes de entrega)`:""}`,{acto:actoId,csv});registrarPendientes();toast(`Convocatoria nº ${numero} firmada y notificada a ${conC.length} ${conC.length===1?"miembro":"miembros"}${np?`. ${np} ${np===1?"persona no tiene":"personas no tienen"} cuenta en la sede: hágales llegar el PDF por otro medio`:""}`);render(true);top0();
   }catch(err){S.convFirmando=false;render(true);toast("No se ha podido completar la convocatoria. Inténtelo de nuevo.")}
 }
 function avisoConvocatoria(o,s){
@@ -5671,7 +5678,7 @@ async function sellarPendientes(act){
   }catch(e){console.error(e)}finally{_sellando=false}
 }
 async function latido(){
-  if(!S.admin||!db||!S.sellosOk)return;const h=horaClave(Date.now());if(((S.latidos||{}).h||{})[h])return;
+  if(!S.admin||!db||!S.sellosOk||document.visibilityState==="hidden"||(window.sedeActividad&&Date.now()-window.sedeActividad()>5*6e4))return;const h=horaClave(Date.now());if(((S.latidos||{}).h||{})[h])return;
   try{const ref=db.doc("sellos/_latidos"),sn=await ref.get();if(sn.exists)await ref.update({h:{[h]:1}});else await ref.set({h:{[h]:1}});S.latidos={h:{...((S.latidos||{}).h||{}),[h]:1}}}catch(e){}
 }
 /* Un expediente de oficio solo es válido si lo inició la administración: tiene un acto firmado en el libro */
@@ -6589,7 +6596,24 @@ async function censoOrgano(orgId,silencioso){
   return n;
 }
 /* Una vez por sesión de administración: la composición de los órganos por censo y los espacios de sus miembros */
-async function puestaAlDiaOrganos(){if(S._orgAlDia||!S.admin||!S.usrOk||!S.orgOk)return;S._orgAlDia=true;try{await censoTodos();for(const id of Object.keys(S.organos||{}))await sincronizarOrgano(id)}catch(e){}}
+async function puestaAlDiaOrganos(){if(S._orgAlDia||!S.admin||!S.usrOk||!S.orgOk)return;S._orgAlDia=true;try{await censoTodos();for(const id of Object.keys(S.organos||{}))await sincronizarOrgano(id);await entregarConvPendientes()}catch(e){}}
+const pendConv=c=>Object.keys((c&&c.pendientes)||{}).filter(mid=>c.pendientes[mid]);
+async function entregarConvPendientes(){
+  const ahora=new Date().toISOString();let total=0;
+  for(const [sid,s] of Object.entries(S.sesiones||{})){
+    const c=s.convocatoria,o=S.organos[s.org];if(!c||!o||s.estado!=="convocada"||!(s.fechaISO>ahora))continue;
+    const mids=pendConv(c).filter(mid=>uidM((o.miembros||{})[mid]));if(!mids.length||!S.actos[c.actoId])continue;
+    let bytes;try{bytes=await bytesActo(c.actoId)}catch(e){continue}
+    const nuevos={},hechos={};
+    for(const mid of mids){const m=o.miembros[mid];
+      try{const n=await notificarCore({uid:uidM(m),num:`Sesión ${s.numero}`,proc:"organo",procNombre:o.nombre,interesado:nombreM(m)},S.actos[c.actoId],c.actoId,bytes,{sesion:{org:s.org,ses:sid},entregaTardia:true});nuevos[mid]=n.id;hechos[mid]=false}catch(e){}}
+    if(!Object.keys(nuevos).length)continue;
+    try{await db.doc("sesiones/"+sid).update({convocatoria:{notifs:nuevos,pendientes:hechos}});c.notifs={...(c.notifs||{}),...nuevos};c.pendientes={...c.pendientes,...hechos};
+      await db.doc("actos/"+c.actoId).update({notificaciones:Object.values(c.notifs)});
+      total+=Object.keys(nuevos).length;traza("ses.convocar",`Convocatoria de la sesión ${s.numero} entregada a ${Object.keys(nuevos).length} ${Object.keys(nuevos).length===1?"miembro que ha creado":"miembros que han creado"} su cuenta`,{acto:c.actoId})}catch(e){}
+  }
+  if(total){toast(`Se han entregado ${total} ${total===1?"convocatoria pendiente":"convocatorias pendientes"} a miembros que ya tienen cuenta en la sede`);render(true)}
+}
 const censoTodos=()=>Promise.all(Object.keys(S.organos||{}).filter(id=>esCenso(S.organos[id])).map(id=>censoOrgano(id,true))).catch(()=>{});
 
 /* ===== Avales de las solicitudes de admisión (art. 5.2) ===== */
