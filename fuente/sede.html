@@ -117,7 +117,7 @@ textarea{min-height:7rem;resize:vertical}
 /* Estructuras de página */
 .two-col{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:2.2rem;align-items:start}
 @media (max-width:940px){.two-col{grid-template-columns:1fr}}
-.side-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2rem;align-items:start}
+.side-layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:2rem;align-items:start}.side-layout.mini{grid-template-columns:58px minmax(0,1fr)}
 @media (max-width:860px){.side-layout{grid-template-columns:1fr}}
 .box{border:1px solid var(--line);background:var(--surface)}
 .box-h{background:var(--soft);border-bottom:1px solid var(--line);padding:.75rem 1.1rem;font-size:.95rem;font-weight:500;color:var(--navy)}
@@ -509,6 +509,50 @@ td.wrap-txt{white-space:pre-wrap;overflow-wrap:anywhere;min-width:14rem}
 .snav .n{color:var(--muted);font-variant-numeric:tabular-nums}
 .snav .n.alert{color:var(--bad);font-weight:500}
 .snav + .btn{margin-top:1rem;width:100%}
+/* Modo administración: cabecera compacta y espacio de trabajo amplio */
+html.modo-adm .util .wrap{padding-block:.2rem}
+html.modo-adm .hdr .wrap{padding-block:.4rem}
+html.modo-adm .logo-img{height:30px}
+html.modo-adm .wrap{max-width:1480px}
+html.modo-adm .content{padding-block:1.3rem 1rem}
+html.modo-adm footer{margin-top:1.5rem}html.modo-adm footer>.wrap{display:none}
+.band-adm .wrap{padding-block:.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.band-adm .crumbs{margin:0}.adm-modo{display:inline-flex;gap:.4rem;align-items:center;font-size:.8rem;color:var(--muted)}
+.adm-tit{display:flex;align-items:center;gap:.55rem}.adm-tit svg{color:var(--navy);width:22px;height:22px}
+.snav{position:sticky;top:3.6rem;max-height:calc(100vh - 4.4rem);overflow:auto;padding-bottom:.3rem}
+.snav button svg{flex:none;color:var(--muted)}.snav button[aria-current="true"] svg{color:var(--navy)}
+.snav button{align-items:center;justify-content:flex-start;gap:.65rem;padding:.55rem .9rem .55rem calc(.9rem - 3px);border-bottom:0}
+.snav button .sn-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .n{font-size:.78rem;background:var(--soft);padding:.02rem .45rem;border:1px solid var(--line-2)}.snav .n.alert{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.sn-g{border-top:1px solid var(--line-2);padding-top:.25rem;margin-top:.25rem}
+.sn-gh{font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);padding:.5rem .95rem .2rem}
+.sn-plegar,.sn-salir{color:var(--muted)!important;font-size:.84rem!important}
+.snav.mini .snav-h,.snav.mini .sn-gh,.snav.mini .sn-t{display:none}
+.snav.mini button{justify-content:center;padding:.6rem 0;position:relative}.snav.mini .n{position:absolute;top:.15rem;right:.2rem;font-size:.62rem;padding:0 .25rem}
+.snav.mini .sn-g{padding-top:.15rem;margin-top:.15rem}
+@media (max-width:860px){.snav,.snav.mini{position:static;max-height:none;display:flex;overflow-x:auto;padding:0;scrollbar-width:thin}.side-layout.mini{grid-template-columns:1fr}.snav .snav-h,.snav .sn-gh,.snav .sn-plegar{display:none}.snav .sn-g{display:contents}.snav.mini .sn-t{display:inline}.snav button,.snav.mini button{flex:none;width:auto;border-left:0;border-bottom:3px solid transparent;padding:.6rem .8rem;justify-content:flex-start}.snav button[aria-current="true"]{border-bottom-color:var(--navy)}.snav.mini .n{position:static}}
+.hoy-cab{display:flex;justify-content:space-between;gap:1rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:1.1rem}
+.hoy-hola{font-size:1.65rem;font-weight:500;color:var(--navy);margin:0 0 .2rem;letter-spacing:-.01em}
+.hoy-res{margin:0;color:var(--gray)}.hoy-res b{color:var(--ink)}
+.hoy-acc{display:flex;gap:.4rem;flex-wrap:wrap}.hoy-acc .btn{display:inline-flex;gap:.35rem;align-items:center}.hoy-acc svg{width:16px;height:16px}
+.hoy-tarjetas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.2rem}
+@media (max-width:900px){.hoy-tarjetas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hoy-t{font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:.1rem;padding:1rem 1.1rem;border:1px solid var(--line);border-top:4px solid var(--c,var(--line));background:var(--surface);color:var(--ink);transition:transform .12s,box-shadow .12s}
+.hoy-t:hover{box-shadow:0 4px 14px rgba(0,0,0,.07);transform:translateY(-1px)}
+.hoy-t b{font-size:2.1rem;font-weight:600;line-height:1.05;color:var(--c,var(--muted))}.ht-t{font-weight:600}.ht-s{font-size:.82rem;color:var(--muted)}
+.hoy-t.rojo{--c:var(--bad);background:linear-gradient(var(--bad-bg),var(--surface) 70%)}.hoy-t.ambar{--c:var(--warn)}.hoy-t.azul{--c:var(--navy)}.hoy-t.cero{opacity:.62}.hoy-t.cero b{color:var(--muted)}
+.hoy-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1.8rem}@media (max-width:980px){.hoy-2{grid-template-columns:1fr}}
+.hoy-caja{border:1px solid var(--line);background:var(--surface);padding:1rem 1.15rem}
+.hc-h{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;color:var(--navy)}.hc-h h3{margin:0;font-size:1.02rem;font-weight:600;color:var(--ink)}
+.hc-l{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.hc-l li{display:flex;gap:.7rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line-2);font-size:.93rem}.hc-l li:last-child{border-bottom:0}
+.hc-l li>b{min-width:1.8rem;font-size:1.15rem;font-weight:600;color:var(--muted);text-align:center}.hc-l li.si>b{color:var(--navy)}.hc-l li>span{flex:1;min-width:0}
+.hc-tag{flex:none!important;font-size:.75rem;font-weight:600;background:var(--warn-bg);color:var(--warn);padding:.1rem .45rem}
+.hc-ses{list-style:none;padding:0;margin:.6rem 0 0;display:flex;flex-direction:column;gap:.45rem}
+.hc-ses li{display:flex;gap:.7rem;align-items:center;border:1px solid var(--line-2);padding:.45rem .6rem}
+.hc-f{flex:none;width:2.9rem;text-align:center;background:var(--tint);color:var(--navy);display:flex;flex-direction:column;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding:.2rem 0}.hc-f b{font-size:1.15rem;letter-spacing:0;line-height:1.1}
+.hc-st{flex:1;min-width:0;display:flex;flex-direction:column;font-size:.92rem}.hc-st b{font-weight:500}
+.hoy-det{margin-top:.4rem}.hoy-mini{display:flex;gap:.4rem;flex-wrap:wrap}.hoy-mini .chip{cursor:pointer;font:inherit;font-size:.8rem}
 
 /* Administración */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);background:var(--surface);margin-bottom:2.2rem}
@@ -668,7 +712,7 @@ const SIN_RESP=new Set(["aviso","seccion"]);
 const GRUPO={registrada:"curso",tramitacion:"curso",subsanacion:"atencion",favorable:"fin",desestimada:"fin",archivada:"fin"};
 let ORGANO="Presidencia del Instituto Canario de Gobierno y Sociedad";
 
-const S={view:"inicio",procs:{},procsOk:false,exp:{},tram:{},mine:null,mineTram:null,uid:null,admin:false,
+const S={navMini:(()=>{try{return localStorage.getItem("icgs-navmini")==="1"}catch(_){return false}})(),view:"inicio",procs:{},procsOk:false,exp:{},tram:{},mine:null,mineTram:null,uid:null,admin:false,
   dbState:"cargando",procSel:null,paso:"form",borrador:null,presErr:"",just:null,
   tab:"resumen",sel:null,edit:null,editNew:false,confirmDel:false,
   f:{proc:"",estado:"",q:"",extra:"",orden:"recientes"},enviando:false,errores:{},
@@ -781,7 +825,7 @@ function render(force){
   reloj();
 }
 function renderShell(){
-  pintarMarco();
+  pintarMarco();document.documentElement.classList.toggle("modo-adm",S.view==="admin"&&!!S.admin);
   document.querySelectorAll("#nav a").forEach(a=>{const cur=a.dataset.v===S.view||(S.view==="pub"&&a.dataset.v==="tablon")||((["justificante","datos","notificaciones","documentos","organos","org"].includes(S.view)||(S.view==="notif"&&S.misNotifs[S.notifSel]))&&a.dataset.v==="carpeta")||(S.view==="tramite"&&a.dataset.v==="inicio");
     if(cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const p=identidad()||S.perfil,nombre=p&&(p.nombre||p.apellidos)?[p.nombre,p.apellidos].filter(Boolean).join(" "):"";
@@ -2145,12 +2189,11 @@ function vAdmin(){
   const pend=nHoy();
   const it=(k,t,c)=>`<button data-act="tab" data-t="${k}" aria-current="${S.tab===k||(k==="procedimientos"&&S.tab==="editor")}"><span>${t}</span>${c!==undefined?`<span class="n ${c?"alert":""}">${c}</span>`:""}</button>`;
   const titulos={calendario:"Calendario de días inhábiles",publicaciones:"Tablón oficial: publicaciones",usuarios:"Usuarios de la sede",socios:"Libro registro de personas asociadas",resumen:"Hoy",traza:"Trazabilidad",config:"Configuración de la sede",organos:"Órganos colegiados",actos:"Libro de resoluciones y actos",cargos:"Cargos y firmantes",solicitudes:"Expedientes",libro:"Libro de registro de entrada",salida:"Libro de registro de salida",procedimientos:"Procedimientos",editor:S.editNew?"Nuevo procedimiento":"Editar procedimiento"};
-  const b=band(crumbs,"Administración de la sede","Tramitación de solicitudes, registro de entrada, publicaciones del tablón oficial y gestión de usuarios y procedimientos.");
+  const b=`<div class="band band-adm"><div class="wrap"><nav class="crumbs" aria-label="Ruta"><a href="#inicio">Inicio</a><span aria-hidden="true">›</span><a href="#admin" data-act="tab" data-t="resumen">Administración</a><span aria-hidden="true">›</span><span aria-current="page">${esc(titulos[S.tab]||"")}</span></nav><span class="adm-modo">${icoA("candado")} Administración de la sede</span></div></div>`;
   const body=({calendario:vCalAdmin,salida:vSalida,publicaciones:vPubsAdmin,usuarios:vUsuarios,socios:vLibroSocios,resumen:vHoy,traza:vTrazaAdmin,config:vConfig,organos:vOrganosAdmin,actos:vActos,cargos:vCargos,solicitudes:vSolicitudes,libro:vLibro,editor:vEditor,procedimientos:vProcs}[S.tab]||vResumen)();
   if(S.tab==="editor"||(S.tab==="publicaciones"&&S.pubEdit)||(S.tab==="solicitudes"&&(S.notifEdit||S.ofi||S.acto))||(S.tab==="organos"&&S.orgSel&&S.sesSel&&!S.sesEdit))return page(b,body);
-  return page(b,`<div class="side-layout"><nav class="snav" aria-label="Administración"><div class="snav-h">Gestión</div>
-    ${it("resumen","Hoy",pend)}${it("solicitudes","Expedientes")}${it("actos","Resoluciones y actos")}${it("libro","Registro de entrada")}${it("salida","Registro de salida",salidasDe().filter(n=>n.e.k==="pendiente").length||undefined)}${it("procedimientos","Procedimientos")}${it("publicaciones","Tablón oficial",Object.keys(S.pubsB).length||undefined)}${it("socios","Libro de asociados")}${it("usuarios","Usuarios",Object.values(S.usuarios).filter(u=>estadoUsr(u).k==="caducado").length||undefined)}${it("organos","Órganos colegiados")}${it("cargos","Cargos y firmantes")}${it("calendario","Calendario")}${it("traza","Trazabilidad")}${it("config","Configuración")}</nav>
-    <div style="min-width:0">${S.tab==="resumen"&&S.usrOk!==false&&Object.keys(S.usuarios||{}).length&&!hayAdmins()?`<div class="notice warn" style="margin-bottom:1.2rem"><b>Todavía no ha indicado quién administra la sede.</b> Mientras tanto, entra en la administración cualquier usuario que abra la sede con la cuenta propietaria. En <button class="lnk" data-act="tab" data-t="usuarios">Usuarios</button>, abra su ficha, pulse «Modificar datos» y marque «Administra la sede».</div>`:""}${(S.sel&&S.tab==="solicitudes")||(S.tab==="usuarios"&&(S.usrSel||S.usrEdit))?"":`<h2 class="sh">${titulos[S.tab]||""}</h2>`}${body}</div></div>`);
+  return page(b,`<div class="side-layout ${S.navMini?"mini":""}">${navAdmin(pend)}
+    <div style="min-width:0">${S.tab==="resumen"&&S.usrOk!==false&&Object.keys(S.usuarios||{}).length&&!hayAdmins()?`<div class="notice warn" style="margin-bottom:1.2rem"><b>Todavía no ha indicado quién administra la sede.</b> Mientras tanto, entra en la administración cualquier usuario que abra la sede con la cuenta propietaria. En <button class="lnk" data-act="tab" data-t="usuarios">Usuarios</button>, abra su ficha, pulse «Modificar datos» y marque «Administra la sede».</div>`:""}${(S.sel&&S.tab==="solicitudes")||(S.tab==="usuarios"&&(S.usrSel||S.usrEdit))||S.tab==="resumen"?"":`<h2 class="sh adm-tit">${icoA(S.tab)}${titulos[S.tab]||""}</h2>`}${body}</div></div>`);
 }
 
 /* --- Resumen --- */
@@ -3393,17 +3436,17 @@ function trabajoHoy(){
 }
 function vHoy(){
   const all=todas(),g=trabajoHoy();
-  if(!all.length)return `<div class="notice">Todavía no hay expedientes. Cuando lleguen solicitudes o inicie uno de oficio, aquí verá lo que requiere su actuación.</div>
-    <div style="margin-top:1rem"><button class="btn small" data-act="ofi-nuevo">Iniciar expediente de oficio</button></div>`;
+  if(!all.length)return cabeceraHoy(g)+`<div class="notice" style="margin-top:1.6rem">Todavía no hay expedientes. Cuando lleguen solicitudes o inicie uno de oficio, aquí verá lo que requiere su actuación.</div>`;
   const pend=g.vencidos.length+g.respuestas.length+g.nuevas.length+g.sinNotificar.length+g.resV.length+g.integ.length;
-  const k=(id,t,n,alert)=>`<button data-act="hoy-ir" data-g="${id}"><b class="${alert&&n?"alert":""}">${n}</b><span>${t}</span></button>`;
+  const k=(id,t,n)=>`<button type="button" class="chip" data-act="hoy-ir" data-g="${id}">${t}: <b>${n}</b></button>`;
   const fila=(x,acciones)=>`<tr><td class="num" style="white-space:nowrap"><button class="lnk num" data-act="abrir" data-n="${esc(x.r.num)}">${esc(x.r.num)}</button></td><td>${esc(x.r.interesado||"—")}<br><span class="help">${esc(x.r.procNombre)}</span></td>
     <td>${esc(x.m)}${x.q!==undefined?`<br><span class="help">${x.q===0?"Hoy es el último día":"Quedan "+diasTxt(x.q,uQ(x.u))}</span>`:""}</td><td><div style="display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:wrap">${acciones}</div></td></tr>`;
   const sec=(id,t,ayuda,l,acc)=>l.length?`<section class="blk hoy-sec" id="hoy-${id}"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">${t}</h3><span class="help">${l.length}</span></div>${ayuda?`<p class="help" style="margin:-.4rem 0 .7rem">${ayuda}</p>`:""}
     <div class="tbl"><table><thead><tr><th>Expediente</th><th>Interesado y procedimiento</th><th>Situación</th><th></th></tr></thead><tbody>${l.map(x=>fila(x,acc(x))).join("")}</tbody></table></div></section>`:"";
   const b=(act,t,x,extra="",cls="")=>`<button class="btn small ${cls}" data-act="${act}" data-n="${esc(x.r.num)}" ${extra}>${t}</button>`;
-  return `<div class="stats hoy-stats">${k("vencidos","Plazos vencidos",g.vencidos.length,true)}${k("respuestas","Han contestado",g.respuestas.length,true)}${k("nuevas","Nuevas sin tramitar",g.nuevas.length,true)}${k("sinNotificar","Actos sin notificar",g.sinNotificar.length,true)}${k("resolver","Plazo para resolver vencido",g.resV.length,true)}${k("sinAbrir","Notificaciones sin abrir",g.sinAbrir.length)}${k("resolverPronto","Hay que resolver pronto",g.resC.length)}${k("esperando","En plazo",g.esperando.length)}</div>
-  ${pend?"":`<div class="notice ok" style="margin-bottom:1.4rem"><b>Nada pendiente de su actuación.</b> Abajo tiene lo que está en manos de las personas interesadas.</div>`}
+  return `${cabeceraHoy(g)}
+  <div class="sh-row hoy-det"><h3 class="sh" style="font-size:1.1rem">Expedientes</h3><span class="hoy-mini">${k("sinAbrir","Notificaciones sin abrir",g.sinAbrir.length)}${k("resolverPronto","Hay que resolver pronto",g.resC.length)}${k("esperando","En plazo",g.esperando.length)}</span></div>
+  ${pend?"":`<div class="notice ok" style="margin-bottom:1.4rem"><b>Ningún expediente pendiente de su actuación.</b> Abajo tiene lo que está en manos de las personas interesadas.</div>`}
   ${(()=>{const dp=delegacionesPendientesAdmin();return dp.length?`<section class="blk hoy-sec"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Delegaciones de voto por resolver</h3><span class="help">${dp.length}</span></div><div class="tbl"><table><thead><tr><th>Sesión</th><th>Solicitud</th><th></th></tr></thead><tbody>${dp.map(x=>`<tr><td>${esc(x.o.siglas)} · ${esc(x.s.numero)}<br><span class="help">${canaria(x.s.fechaISO,false)}</span></td><td>${esc(nombreM(x.m))} delega en ${esc(x.req.aNombre)}</td><td style="text-align:right"><button class="btn small primary" data-act="ses-ir" data-o="${esc(x.s.org)}" data-s="${esc(x.sid)}">Revisar</button></td></tr>`).join("")}</tbody></table></div></section>`:""})()}
   ${g.integ.length?sec("integ","Incidencias de integridad","La persona interesada ha alterado datos de su espacio o hay datos que no ha creado la administración. La sede trabaja con la versión sellada.",g.integ,x=>b("abrir","Revisar",x,"","primary")):""}
   ${sec("resolver","Plazo para resolver vencido","Ha terminado el plazo máximo para resolver y notificar sin resolución. El Instituto sigue obligado a resolver.",g.resV,x=>(x.o.efecto==="caducidad"?b("acto-nuevo","Declarar la caducidad",x,'data-k="caducidad"',"primary"):b("acto-nuevo","Resolver",x,'data-k="resolver"',"primary"))+b("abrir","Abrir",x,"","quiet"))}
@@ -6704,6 +6747,74 @@ document.addEventListener("drop",e=>{if(S.ptDrag==null)return;const li=e.target.
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.pt&&S.sesEdit&&!t.dataset.pt.endsWith(".tipo")){const [i,k]=t.dataset.pt.split(".");const P=S.sesEdit.puntos||[];if(P[+i])P[+i][k]=t.value}});
 document.addEventListener("dragend",()=>{if(S.ptDrag!=null){S.ptDrag=null;render(true)}});
 
+/* ===== Administración: menú agrupado con iconos ===== */
+const SVG=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+const ICO_ADM={
+  resumen:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.5h6v3H9z"/><path d="M9 12.5l2 2 4-4"/>',
+  solicitudes:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  actos:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/>',
+  libro:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+  salida:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+  socios:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/>',
+  usuarios:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+  organos:'<path d="M3 21h18"/><path d="M5 21V10M9.7 21V10M14.3 21V10M19 21V10"/><path d="M2 10l10-6 10 6z"/>',
+  cargos:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  publicaciones:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
+  procedimientos:'<path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
+  calendario:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  traza:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/>',
+  config:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+  plegar:'<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/>',desplegar:'<path d="M13 17l5-5-5-5M6 17l5-5-5-5"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>',candado:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',flecha:'<path d="M5 12h14M13 6l6 6-6 6"/>',reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const icoA=k=>SVG(ICO_ADM[k]||"");
+function pendOrganos(){const ahora=new Date().toISOString(),l=[];
+  Object.entries(S.sesiones||{}).forEach(([sid,s])=>{const o=S.organos[s.org];if(!o)return;
+    if(s.estado==="celebrada")l.push({sid,s,o,t:"Acta por redactar y firmar",f:"acta",k:"warn"});
+    else if(s.estado==="convocada"&&s.fechaISO<ahora)l.push({sid,s,o,t:"Celebración por anotar",f:"celebracion",k:"warn"});
+    if(s.estado==="convocada"){const n=solicitudesDeleg(o,s,sid).filter(x=>!x.dec).length;if(n)l.push({sid,s,o,t:`${n} ${n===1?"delegación de voto por decidir":"delegaciones de voto por decidir"}`,f:"celebracion",v:"delegaciones",k:"warn"})}});
+  return l}
+function navAdmin(pend){
+  const mini=!!S.navMini;
+  const it=(k,t,c,alerta)=>`<button data-act="tab" data-t="${k}" aria-current="${S.tab===k||(k==="procedimientos"&&S.tab==="editor")}" title="${esc(t)}">${icoA(k)}<span class="sn-t">${t}</span>${c?`<span class="n ${alerta?"alert":""}">${c}</span>`:""}</button>`;
+  const g=(t,h)=>`<div class="sn-g"><div class="sn-gh">${t}</div>${h}</div>`;
+  const sinNot=actosDe().filter(a=>a.tipo!=="diligencia"&&!(a.notificaciones||[]).length).length,abiertos=todas().filter(r=>!r.fin).length;
+  return `<nav class="snav ${mini?"mini":""}" aria-label="Administración"><div class="snav-h">Gestión</div>
+    ${it("resumen","Hoy",pend,pend>0)}
+    ${g("Tramitación",it("solicitudes","Expedientes",abiertos,false)+it("actos","Resoluciones y actos",sinNot,sinNot>0)+it("libro","Registro de entrada")+it("salida","Registro de salida",salidasDe().filter(n=>n.e.k==="pendiente").length,false))}
+    ${g("Personas asociadas",it("socios","Libro de asociados",sinNumero().length,sinNumero().length>0)+it("usuarios","Usuarios",Object.values(S.usuarios).filter(u=>estadoUsr(u).k==="caducado").length,true))}
+    ${g("Órganos",it("organos","Órganos colegiados",pendOrganos().length,pendOrganos().length>0)+it("cargos","Cargos y firmantes"))}
+    ${g("Publicaciones",it("publicaciones","Tablón oficial",Object.keys(S.pubsB).length,false))}
+    ${g("Sistema",it("procedimientos","Procedimientos")+it("calendario","Calendario")+it("traza","Trazabilidad")+it("config","Configuración"))}
+    <button type="button" class="sn-plegar" data-act="nav-mini" title="${mini?"Desplegar el menú":"Plegar el menú"}">${icoA(mini?"desplegar":"plegar")}<span class="sn-t">${mini?"Desplegar":"Plegar el menú"}</span></button></nav>`;
+}
+/* ===== Hoy: lo que hay que hacer, por prioridad ===== */
+function saludo(){const h=+horaC(new Date().toISOString()).slice(0,2);return h<6?"Buenas noches":h<14?"Buenos días":h<21?"Buenas tardes":"Buenas noches"}
+function cabeceraHoy(g){
+  const all=todas(),p=identidad()||S.perfil||{},nombre=(p.nombre||"").trim();
+  const urg=g.vencidos.length+g.resV.length+g.integ.length,rev=g.respuestas.length,nue=g.nuevas.length,noti=g.sinNotificar.length;
+  const altas=all.filter(r=>esProcAlta(S.procs[r.proc])&&!r.fin&&!r.oficio),hayAdm=r=>actosDe(r.num).some(a=>a.admitePres);
+  const listas=altas.filter(r=>!hayAdm(r)&&avalesOk(r.uid,r.num)),espAval=altas.filter(r=>!hayAdm(r)&&!avalesOk(r.uid,r.num)),porRat=altas.filter(hayAdm),sn=sinNumero();
+  const ahora=new Date().toISOString(),prox=Object.entries(S.sesiones||{}).map(([id,s])=>({id,...s})).filter(s=>(s.estado==="borrador"||s.estado==="convocada")&&s.fechaISO>=ahora&&S.organos[s.org]).sort((a,b)=>a.fechaISO.localeCompare(b.fechaISO)).slice(0,4),po=pendOrganos();
+  const total=urg+rev+nue+noti+listas.length+po.length;
+  const tarjeta=(id,t,n,sub,cls)=>`<button type="button" class="hoy-t ${n?cls:"cero"}" data-act="hoy-ir" data-g="${id}"><b>${n}</b><span class="ht-t">${t}</span><span class="ht-s">${sub}</span></button>`;
+  return `<div class="hoy-cab"><div><h2 class="hoy-hola">${saludo()}${nombre?`, ${esc(nombre)}`:""}</h2><p class="hoy-res">${total?`Tiene <b>${total} ${total===1?"asunto":"asuntos"}</b> que requieren su actuación.`:"Está todo al día."} <span class="help">${esc(fechaLarga(hoyCanarias()))}</span></p></div>
+    <div class="hoy-acc"><button class="btn small" data-act="ofi-nuevo">${icoA("mas")} Expediente de oficio</button><button class="btn small" data-act="hoy-pub">${icoA("publicaciones")} Nueva publicación</button><button class="btn small" data-act="tab" data-t="organos">${icoA("organos")} Órganos</button></div></div>
+  <div class="hoy-tarjetas">${tarjeta("urgente","Urgente",urg,"Plazos vencidos e incidencias","rojo")}${tarjeta("respuestas","Han contestado",rev,"Escritos por examinar","ambar")}${tarjeta("nuevas","Nuevas solicitudes",nue,"Pendientes de tramitar","azul")}${tarjeta("sinNotificar","Por notificar",noti,"Actos firmados sin notificar","azul")}</div>
+  <div class="hoy-2">
+    <section class="hoy-caja"><div class="hc-h">${icoA("socios")}<h3>Personas asociadas</h3></div>
+      <ul class="hc-l">
+        <li class="${listas.length?"si":""}"><b>${listas.length}</b><span>${listas.length===1?"solicitud de alta lista":"solicitudes de alta listas"} para que la Presidencia acuerde</span>${listas.length?`<button class="btn small primary" data-act="abrir" data-n="${esc(listas[0].num)}">Revisar</button>`:""}</li>
+        <li><b>${espAval.length}</b><span>esperando la confirmación de los avales</span>${espAval.length?`<button class="btn small quiet" data-act="abrir" data-n="${esc(espAval[0].num)}">Ver</button>`:""}</li>
+        <li class="${porRat.length?"si":""}"><b>${porRat.length}</b><span>${porRat.length===1?"alta pendiente":"altas pendientes"} de ratificación por la Asamblea</span>${porRat.length?`<button class="btn small" data-act="tab" data-t="organos">Preparar sesión</button>`:""}</li>
+        ${sn.length?`<li class="si"><b>${sn.length}</b><span>${sn.length===1?"persona asociada":"personas asociadas"} sin número en el libro</span><button class="btn small" data-act="tab" data-t="socios">Libro</button></li>`:""}
+      </ul></section>
+    <section class="hoy-caja"><div class="hc-h">${icoA("organos")}<h3>Órganos colegiados</h3></div>
+      ${po.length?`<ul class="hc-l">${po.map(x=>`<li class="si"><span class="hc-tag">${esc(x.o.siglas)} ${esc(x.s.numero.replace(x.o.siglas+" ",""))}</span><span>${esc(x.t)}</span><button class="btn small" data-act="ses-fase-ir" data-id="${esc(x.sid)}" data-f="${x.f}" ${x.v?`data-v="${x.v}"`:""} data-org="${esc(x.s.org)}">Ir</button></li>`).join("")}</ul>`:""}
+      ${prox.length?`<ul class="hc-ses">${prox.map(s=>{const o=S.organos[s.org],d=isoD(diaCanario(s.fechaISO));return `<li><span class="hc-f"><b>${d.slice(8,10)}</b>${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+d.slice(5,7)-1]}</span><span class="hc-st"><b>${esc(o.nombre)}</b><span class="help">${esc(tipoSesT(s.tipo))} ${esc(s.numero)} · ${horaC(s.fechaISO)} h · ${esc(cuandoTxt(s.fechaISO))}</span></span>${estSes(s.estado)}<button class="btn small quiet" data-act="ses-fase-ir" data-id="${esc(s.id)}" data-org="${esc(s.org)}" data-f="${s.estado==="borrador"?"convocatoria":"convocatoria"}">Abrir</button></li>`}).join("")}</ul>`:`<p class="help" style="margin:.4rem 0 0">No hay sesiones convocadas ni en preparación.</p>`}</section>
+  </div>`;
+}
+
 /* ===== Eventos ===== */
 document.addEventListener("click",e=>{
   const nl=e.target.closest("a[data-v]");
@@ -6786,7 +6897,7 @@ document.addEventListener("click",e=>{
   else if(a==="acto-bajar")descargarActo(b.dataset.id);
   else if(a==="const-bajar")descargarConstancia(b.dataset.id);
   else if(a==="admitir")admitir(b.dataset.n);
-  else if(a==="hoy-ir"){const el=$("#hoy-"+b.dataset.g);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay expedientes en este apartado.")}
+  else if(a==="hoy-ir"){const gg=b.dataset.g==="urgente"?(["integ","resolver","vencidos"].find(x=>$("#hoy-"+x))||"vencidos"):b.dataset.g,el=$("#hoy-"+gg);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay expedientes en este apartado.")}
   else if(a==="ficha-tab"){S.fichaTab=b.dataset.t;S.adjVer=null;render(true)}
   else if(a==="aviso-copiar"){const n=S.salidas[b.dataset.id],r=n&&todas().find(x=>x.num===n.expediente);if(r){const av=avisoCorreo(r,n);copiar(av.texto,`Aviso copiado. Péguelo en un correo a ${av.email||"la persona interesada"}.`,"")}}
   else if(a==="aviso-copiar-ult"){if(S.aviso)copiar(S.aviso.texto,`Aviso copiado. Péguelo en un correo a ${S.aviso.email||"la persona interesada"}.`,"aviso-txt")}
@@ -6864,7 +6975,9 @@ document.addEventListener("click",e=>{
   else if(a==="conv-aviso"){const s2=S.sesiones[b.dataset.id],av=avisoConvocatoria(S.organos[s2.org],s2);S.avisoConv=b.dataset.id;copiar(av.texto,`Aviso copiado. Péguelo en un correo con ${av.emails.length} destinatarios en copia oculta.`,"");render(true)}
   else if(a==="vot-nueva"){const s2=S.sesiones[b.dataset.id],pn=b.dataset.punto||"",pp=pn&&s2?puntosDe(s2)[+pn-1]:null;S.nuevaVot={ses:b.dataset.id,pregunta:pp?(pp.propuesta||pp.texto):"",punto:pn,hasta:"",opcionesTxt:"A favor\nEn contra\nAbstención"};S.votErr={};render(true)}
   else if(a==="ses-fase"){S.sesTab={sid:S.sesSel,t:b.dataset.t};render(true);top0()}
-  else if(a==="ses-fase-ir"){S.sesSel=b.dataset.id;S.celFor=null;S.conv=null;S.actaF=null;S.convConf=false;S.actaConf=false;S.nuevaVot=null;S.sesTab={sid:b.dataset.id,t:b.dataset.f||"preparacion"};S.celVista=b.dataset.v?{sid:b.dataset.id,v:b.dataset.v,p:+(b.dataset.p||0)}:null;render(true);top0()}
+  else if(a==="nav-mini"){S.navMini=!S.navMini;try{localStorage.setItem("icgs-navmini",S.navMini?"1":"")}catch(_){}render(true)}
+  else if(a==="hoy-pub"){S.tab="publicaciones";S.pdfOrig=null;S.pubEdit=nuevaPub();S.pubErr={};S.pubConf=false;S.pubDel=false;render(true);top0()}
+  else if(a==="ses-fase-ir"){S.tab="organos";S.orgSel=(S.sesiones[b.dataset.id]||{}).org||S.orgSel;S.orgEdit=null;S.sesEdit=null;S.sesSel=b.dataset.id;S.celFor=null;S.conv=null;S.actaF=null;S.convConf=false;S.actaConf=false;S.nuevaVot=null;S.sesTab={sid:b.dataset.id,t:b.dataset.f||"preparacion"};S.celVista=b.dataset.v?{sid:b.dataset.id,v:b.dataset.v,p:+(b.dataset.p||0)}:null;render(true);top0()}
   else if(a==="cel-vista"){S.celVista={...S.celVista,v:b.dataset.v};render(true)}
   else if(a==="cel-punto"){const i=+b.dataset.i;if(i>=0&&S.cel&&i<S.cel.acuerdos.length){S.celVista={...S.celVista,v:"puntos",p:i};render(true);const el=$(".cel-actual");if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start",behavior:"smooth"})}}
   else if(a==="cel-asist"){const m=b.dataset.m,v=b.dataset.v;S.cel.asistencia[m]=S.cel.asistencia[m]===v?"":v;render(true)}

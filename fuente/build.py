@@ -85,7 +85,7 @@ R('  if(!S.admin)return page(band(crumbs,"Administración",""),`<div class="noti
   '  if(!S.admin&&window.SEDE_SB&&window.SEDE_ADMIN&&SEDE_ADMIN.es_admin)return page(band(crumbs,"Administración","Para entrar en la administración, introduzca su clave de administración."),formClaveAdmin());\n  if(!S.admin)return page(band(crumbs,"Administración",""),`<div class="notice">Esta sección está reservada a la administración de la sede.</div>`);')
 R('  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=!puedeAdministrar();',
   '  const adm=document.getElementById("pie-admin");if(adm)adm.hidden=window.SEDE_SB?false:!puedeAdministrar();')
-R('<div class="snav-h">Gestión</div>', '<div class="snav-h">Gestión</div>${window.SEDE_SB?`<button type="button" class="lnk" data-act="adm-cerrar" style="margin:0 0 .6rem;font-size:.85rem">Cerrar la administración</button>`:""}')
+R('<button type="button" class="sn-plegar" data-act="nav-mini"', '${window.SEDE_SB?`<button type="button" class="sn-salir" data-act="adm-cerrar" title="Cerrar la administración">${icoA("salir")}<span class="sn-t">Cerrar la administración</span></button>`:""}<button type="button" class="sn-plegar" data-act="nav-mini"')
 
 # 5 ter. Crear una cuenta (personas no asociadas) y acceso a los procedimientos
 R('  else if(h==="acceso"||h==="datos"){S.view=h;S.errDatos={}}',
