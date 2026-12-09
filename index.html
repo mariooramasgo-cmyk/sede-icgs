@@ -509,6 +509,30 @@ td.wrap-txt{white-space:pre-wrap;overflow-wrap:anywhere;min-width:14rem}
 .snav .n{color:var(--muted);font-variant-numeric:tabular-nums}
 .snav .n.alert{color:var(--bad);font-weight:500}
 .snav + .btn{margin-top:1rem;width:100%}
+.exp-cab{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:.9rem}
+.exp-num{margin:.25rem 0 .1rem;font-size:1.45rem;font-weight:500;color:var(--navy)}.exp-int{color:var(--gray)}
+.exp-est{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}.exp-est .st{font-size:1rem;font-weight:500}
+.exp-fases{list-style:none;padding:0;margin:0 0 1rem;display:flex;border:1px solid var(--line);background:var(--surface);overflow-x:auto}
+.exp-fases li{flex:1 1 0;min-width:9.5rem;display:flex;gap:.6rem;align-items:center;padding:.7rem .85rem;border-right:1px solid var(--line-2);position:relative}
+.exp-fases li:last-child{border-right:0}
+.ef-n{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:600;border:2px solid var(--line);color:var(--muted);background:var(--surface)}
+.exp-fases li.hecho .ef-n{background:var(--ok);border-color:var(--ok);color:#fff}.exp-fases li.act{background:var(--tint)}.exp-fases li.act .ef-n{border-color:var(--warn);color:var(--warn)}
+.exp-fases li.act::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--warn)}
+.ef-t{display:flex;flex-direction:column;min-width:0}.ef-t b{font-size:.9rem;font-weight:600}.ef-t span{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-fases li:not(.hecho):not(.act) .ef-t b{color:var(--muted);font-weight:500}
+@media (max-width:640px){.exp-fases{flex-direction:column}.exp-fases li{min-width:0;border-right:0;border-bottom:1px solid var(--line-2);padding:.5rem .8rem}.exp-fases li:last-child{border-bottom:0}.exp-fases li.act::after{top:0;bottom:0;right:auto;width:3px;height:auto}.exp-est{align-items:flex-start}.ic-k{width:100%;justify-content:space-around}}.exp-fases li.salto .ef-n{border-style:dashed}
+.exp-acc{background:var(--soft);border:1px solid var(--line);padding:.6rem .7rem}
+.int-card{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--surface);padding:.9rem 1.1rem}
+.int-card .ini{width:2.8rem;height:2.8rem;font-size:1rem}.ic-d{flex:1 1 16rem;display:flex;flex-direction:column;min-width:0}.ic-d b{font-size:1.08rem;font-weight:600}
+.ic-k{display:flex;gap:1.1rem}.ic-k span{display:flex;flex-direction:column;font-size:.75rem;color:var(--muted);text-align:center}.ic-k b{font-size:1.2rem;color:var(--navy);font-weight:600}
+.linea{list-style:none;padding:0;margin:0 0 .6rem;position:relative}
+.linea::before{content:"";position:absolute;left:.55rem;top:.4rem;bottom:.4rem;width:2px;background:var(--line)}
+.linea li{position:relative;padding:0 0 1rem 2rem}.linea li.oculto{display:none}
+.li-p{position:absolute;left:.15rem;top:.25rem;width:.9rem;height:.9rem;border-radius:50%;background:var(--surface);border:3px solid var(--muted)}
+.li-entrada .li-p{border-color:var(--navy)}.li-acto .li-p{border-color:var(--navy);background:var(--navy)}.li-ok .li-p{border-color:var(--ok);background:var(--ok)}.li-bad .li-p{border-color:var(--bad);background:var(--bad)}.li-notif .li-p{border-color:var(--warn)}.li-estado .li-p{border-color:var(--line)}
+.li-c{display:flex;flex-direction:column;gap:.05rem}.li-f{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}.li-c b{font-weight:500}.li-d{font-size:.88rem;color:var(--gray);white-space:pre-wrap}
+details.plegable>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:.8rem;border:1px solid var(--line);background:var(--soft);padding:.7rem 1rem;font-weight:500;color:var(--navy)}
+details.plegable>summary::-webkit-details-marker{display:none}details.plegable>summary span:first-child::before{content:"▸ ";color:var(--muted)}details.plegable[open]>summary span:first-child::before{content:"▾ "}
 /* Modo administración: cabecera compacta y espacio de trabajo amplio */
 html.modo-adm .util .wrap{padding-block:.2rem}
 html.modo-adm .hdr .wrap{padding-block:.4rem}
@@ -3824,7 +3848,7 @@ async function firmarActo(){
     if(a.notificar||a.oficio){S.firmando="Notificando…";render(true);
       n=await notificarCore(r,acto,id,bytes);acto.notificaciones=[n.id];await db.doc("actos/"+id).update({notificaciones:[n.id]});
       nota+=` Se le ha notificado con registro de salida ${n.rs}: acceda a su contenido en Mi carpeta › Notificaciones antes del ${canaria(expiraNot(n.meta),false)}.`}
-    await escribirTram(r.uid,{[r.num]:entrada(r,acto.efecto||r.estado,nota,ahora)});
+    await escribirTram(r.uid,{[r.num]:entrada(r,acto.efecto||(acto.admitePres&&r.estado==="registrada"?"tramitacion":r.estado),nota,ahora)});
     if(acto.efecto==="favorable")await aplicarEfectoSocio(r,acto).catch(e=>console.error(e));
     S.ultCargo=a.cargoId;S.firmando=false;S.acto=null;S.actoPdf=null;S.ofi=null;S.sel=r.num;S.fichaTab="actos";S.f={proc:"",estado:"",q:"",extra:"",orden:S.f.orden};
     S.aviso=n?avisoCorreo(r,n.meta):null;
@@ -3994,14 +4018,19 @@ function detalle(r,rows){
     ${notas.length?`<div class="tbl"><table><tbody>${notas.slice().reverse().map(n=>`<tr><td class="num" style="white-space:nowrap;width:9rem">${canaria(n.fecha,false)}</td><td class="wrap-txt">${esc(n.texto)}</td></tr>`).join("")}</tbody></table></div>`:""}
     <div class="fld" style="margin-top:1rem"><label for="nota-txt">Nueva nota</label><textarea id="nota-txt" data-nota="1" style="min-height:5rem" placeholder="Por ejemplo: llamar para confirmar el número de cuenta">${esc(S.notaTxt||"")}</textarea></div>
     <div style="margin-top:.6rem"><button class="btn small primary" data-act="nota-guardar" data-n="${esc(r.num)}">Guardar nota</button></div>`;
-  else cuerpo=`<section><dl class="kv">${r.representacion?kvRep(r):`<dt>Interesado</dt><dd>${esc(r.interesado||"—")}</dd>`}<dt>${r.oficio?"Fecha de inicio":"Fecha de presentación"}</dt><dd class="num">${canaria(r.fecha)} · ${r.dh} días hábiles</dd>${r.oficio?`<dt>Iniciación</dt><dd>De oficio, por ${esc(r.oficio.organo)}</dd>`:""}<dt>Estado</dt><dd>${st(r.estado)}</dd></dl></section>
+  else cuerpo=`${tarjetaInteresado(r)}
+    ${historiaExp(r)}
+    <details class="blk plegable"><summary><span>${r.oficio?"Datos del expediente":"Datos presentados"}</span><span class="n-chip">${(r.respuestas||[]).filter(x=>x.tipo!=="seccion"&&x.tipo!=="aviso").length}</span></summary>
+      <dl class="kv" style="margin-top:.6rem">${r.representacion?kvRep(r):""}<dt>${r.oficio?"Fecha de inicio":"Fecha de presentación"}</dt><dd class="num">${canaria(r.fecha)} · ${r.dh} días hábiles</dd>${r.oficio?`<dt>Iniciación</dt><dd>De oficio, por ${esc(r.oficio.organo)}</dd>`:""}${r.respuestas.map(x=>`<dt>${esc(x.etiqueta)}</dt><dd>${esc(fmtValor(x))}</dd>`).join("")}</dl></details>
     ${(r.aportaciones||[]).length?`<section class="blk"><h3 class="sh" style="font-size:1.02rem">Escritos de la persona interesada</h3><div class="tbl"><table><thead><tr><th>Registro</th><th>Fecha</th><th>Contenido</th></tr></thead><tbody>${r.aportaciones.slice().reverse().map(a=>`<tr><td class="num">${esc(a.num)}</td><td class="num" style="white-space:nowrap">${canaria(a.fecha,false)}</td><td class="wrap-txt">${esc(a.texto||"—")}${(a.adjuntos||[]).length?`<br><span class="help">${a.adjuntos.length} ${a.adjuntos.length===1?"documento adjunto":"documentos adjuntos"} (pestaña Expediente electrónico)</span>`:""}</td></tr>`).join("")}</tbody></table></div></section>`:""}
-    <section class="blk"><h3 class="sh" style="font-size:1.02rem">${r.oficio?"Datos del expediente":"Datos presentados"}</h3><dl class="kv">${r.respuestas.map(x=>`<dt>${esc(x.etiqueta)}</dt><dd>${esc(fmtValor(x))}</dd>`).join("")}</dl></section>`;
+`;
   return `<div class="det-h"><button class="btn quiet small" data-act="cerrar-sel">← Volver</button>
     <div class="nav"><button class="btn quiet small" data-act="nav-sel" data-n="${prev?esc(prev.num):""}" ${prev?"":"disabled"}>Anterior</button><button class="btn quiet small" data-act="nav-sel" data-n="${next?esc(next.num):""}" ${next?"":"disabled"}>Siguiente</button></div></div>
-  <span class="pcode">${esc(r.procCodigo)} · ${esc(r.procNombre)}${r.oficio?" · Iniciado de oficio":""}</span>
-  <div class="ficha-h"><h2 class="sh" style="margin:.2rem 0 0"><span class="num">${esc(r.num)}</span></h2><span>${st(r.estado)}</span><span class="help">${esc(r.interesado||"")}${r.representacion?" · repr. "+esc(r.representacion.representante.nombre):""}</span></div>
-  <div class="acciones" role="group" aria-label="Acciones del expediente">${acc}</div>
+  <div class="exp-cab"><div><span class="pcode">${esc(r.procCodigo)} · ${esc(r.procNombre)}${r.oficio?" · Iniciado de oficio":""}</span>
+    <h2 class="exp-num"><span class="num">${esc(r.num)}</span></h2><span class="exp-int">${esc(r.interesado||"")}${r.representacion?" · repr. "+esc(r.representacion.representante.nombre):""}</span></div>
+    <div class="exp-est">${st(r.estado)}${r.pa&&r.pa.k==="curso"?`<span class="help">Plazo de ${finTxt(r.pa.tipo)} hasta el ${fechaCorta(r.pa.fin)}</span>`:r.pa&&r.pa.k==="vencido"?`<span class="help" style="color:var(--bad)">Plazo de ${finTxt(r.pa.tipo)} vencido</span>`:""}</div></div>
+  ${fasesExp(r)}
+  <div class="acciones exp-acc" role="group" aria-label="Acciones del expediente">${acc}</div>
   ${avisoInteg(r)}${r.fin&&r.respPend?`<div class="notice warn" style="margin-bottom:1.2rem"><b>La persona interesada ha presentado un escrito después de la resolución</b> (registro ${esc((r.aportaciones||[]).slice(-1)[0].num)}). Si es un recurso, resuélvalo con un nuevo acto en este expediente; si no requiere respuesta, márquelo como examinado.</div>`:""}${avisoPlazo(r,true)}
   <div class="tabs" role="tablist">${tab("resumen","Resumen")}${tab("expediente","Expediente electrónico")}${tab("actos","Actos y notificaciones",actos.length+nots.length)}${tab("plazos","Plazos")}${tab("actuaciones","Actuaciones y trazabilidad",r.historial.length)}${tab("notas","Notas internas",notas.length)}</div>
   ${t!=="resumen"?`<div style="min-width:0">${cuerpo}</div>`:`<div class="two-col"><div style="min-width:0">${bloqueAvalesAdmin(r)}${cuerpo}</div><aside>
@@ -7252,7 +7281,7 @@ function navAdmin(pend){
     ${window.SEDE_SB?`<button type="button" class="sn-salir" data-act="adm-cerrar" title="Cerrar la administración">${icoA("salir")}<span class="sn-t">Cerrar la administración</span></button>`:""}<button type="button" class="sn-plegar" data-act="nav-mini" title="${mini?"Desplegar el menú":"Plegar el menú"}">${icoA(mini?"desplegar":"plegar")}<span class="sn-t">${mini?"Desplegar":"Plegar el menú"}</span></button></nav>`;
 }
 /* ===== Hoy: lo que hay que hacer, por prioridad ===== */
-function saludo(){const h=+horaC(new Date().toISOString()).slice(0,2);return h<6?"Buenas noches":h<14?"Buenos días":h<21?"Buenas tardes":"Buenas noches"}
+
 function cabeceraHoy(g){
   const all=todas(),p=identidad()||S.perfil||{},nombre=(p.nombre||"").trim();
   const urg=g.vencidos.length+g.resV.length+g.integ.length,rev=g.respuestas.length,nue=g.nuevas.length,noti=g.sinNotificar.length;
@@ -7261,7 +7290,7 @@ function cabeceraHoy(g){
   const ahora=new Date().toISOString(),prox=Object.entries(S.sesiones||{}).map(([id,s])=>({id,...s})).filter(s=>(s.estado==="borrador"||s.estado==="convocada")&&s.fechaISO>=ahora&&S.organos[s.org]).sort((a,b)=>a.fechaISO.localeCompare(b.fechaISO)).slice(0,4),po=pendOrganos();
   const total=urg+rev+nue+noti+listas.length+po.length;
   const tarjeta=(id,t,n,sub,cls)=>`<button type="button" class="hoy-t ${n?cls:"cero"}" data-act="hoy-ir" data-g="${id}"><b>${n}</b><span class="ht-t">${t}</span><span class="ht-s">${sub}</span></button>`;
-  return `<div class="hoy-cab"><div><h2 class="hoy-hola">${saludo()}${nombre?`, ${esc(nombre)}`:""}</h2><p class="hoy-res">${total?`Tiene <b>${total} ${total===1?"asunto":"asuntos"}</b> que requieren su actuación.`:"Está todo al día."} <span class="help">${esc(fechaLarga(hoyCanarias()))}</span></p></div>
+  return `<div class="hoy-cab"><div><h2 class="hoy-hola">${saludo()}</h2><p class="hoy-res">${total?`Tiene <b>${total} ${total===1?"asunto":"asuntos"}</b> que requieren su actuación.`:"Está todo al día."} <span class="help">${esc(fechaLarga(hoyCanarias()))}</span></p></div>
     <div class="hoy-acc"><button class="btn small" data-act="ofi-nuevo">${icoA("mas")} Expediente de oficio</button><button class="btn small" data-act="hoy-pub">${icoA("publicaciones")} Nueva publicación</button><button class="btn small" data-act="tab" data-t="organos">${icoA("organos")} Órganos</button></div></div>
   <div class="hoy-tarjetas">${tarjeta("urgente","Urgente",urg,"Plazos vencidos e incidencias","rojo")}${tarjeta("respuestas","Han contestado",rev,"Escritos por examinar","ambar")}${tarjeta("nuevas","Nuevas solicitudes",nue,"Pendientes de tramitar","azul")}${tarjeta("sinNotificar","Por notificar",noti,"Actos firmados sin notificar","azul")}</div>
   <div class="hoy-2">
@@ -7276,6 +7305,48 @@ function cabeceraHoy(g){
       ${po.length?`<ul class="hc-l">${po.map(x=>`<li class="si"><span class="hc-tag">${esc(x.o.siglas)} ${esc(x.s.numero.replace(x.o.siglas+" ",""))}</span><span>${esc(x.t)}</span><button class="btn small" data-act="ses-fase-ir" data-id="${esc(x.sid)}" data-f="${x.f}" ${x.v?`data-v="${x.v}"`:""} data-org="${esc(x.s.org)}">Ir</button></li>`).join("")}</ul>`:""}
       ${prox.length?`<ul class="hc-ses">${prox.map(s=>{const o=S.organos[s.org],d=isoD(diaCanario(s.fechaISO));return `<li><span class="hc-f"><b>${d.slice(8,10)}</b>${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+d.slice(5,7)-1]}</span><span class="hc-st"><b>${esc(o.nombre)}</b><span class="help">${esc(tipoSesT(s.tipo))} ${esc(s.numero)} · ${horaC(s.fechaISO)} h · ${esc(cuandoTxt(s.fechaISO))}</span></span>${estSes(s.estado)}<button class="btn small quiet" data-act="ses-fase-ir" data-id="${esc(s.id)}" data-org="${esc(s.org)}" data-f="${s.estado==="borrador"?"convocatoria":"convocatoria"}">Abrir</button></li>`}).join("")}</ul>`:`<p class="help" style="margin:.4rem 0 0">No hay sesiones convocadas ni en preparación.</p>`}</section>
   </div>`;
+}
+
+/* ===== Ficha del expediente: fases e historia ===== */
+function fasesExp(r){
+  const actos=actosDe(r.num).slice().sort((a,b)=>(a.firmado||"").localeCompare(b.firmado||"")),p=S.procs[r.proc]||{},alta=esProcAlta(p)&&!r.oficio;
+  const fin=actos.filter(a=>a.efecto&&["favorable","desestimada","archivada","caducidad","desestimacion"].includes(a.efecto)).slice(-1)[0];
+  const req=actos.filter(a=>a.tipo==="requerimiento"),nf=fin?(fin.notificaciones||[]).map(id=>S.salidas[id]?estadoNot(S.salidas[id],(S.acusesAll[S.salidas[id].uid]||{})[id]):null).filter(Boolean):[];
+  const f=[{t:r.oficio?"Iniciado de oficio":"Presentada",s:fechaCorta(isoD(diaCanario(r.fecha))),k:"hecho"}];
+  if(alta){const av=avalesDe(r.uid,r.num)||{},n=["a1","a2"].filter(k=>av[k]&&av[k].estado==="confirmado").length;f.push({t:"Avales",s:`${n} de 2 confirmados`,k:n===2?"hecho":"act"})}
+  if(req.length){const q=r.estado==="subsanacion"&&r.pa&&r.pa.tipo==="subsanacion"?r.pa:null;
+    f.push({t:"Subsanación",s:r.estado!=="subsanacion"?`${req.length} ${req.length===1?"requerimiento":"requerimientos"}`:!q?"En curso":q.k==="pendiente"?"Requerimiento sin abrir":q.k==="vencido"?`Plazo vencido el ${fechaCorta(q.fin)}`:`Plazo hasta el ${fechaCorta(q.fin)}`,k:r.estado==="subsanacion"?"act":"hecho"})}
+  if(!alta){const h=(r.historial||[]).find(x=>x.estado==="tramitacion");
+    f.push(h||!["registrada","subsanacion"].includes(r.estado)&&!fin?{t:"Admitida a trámite",s:h?`El ${fechaCorta(isoD(diaCanario(h.fecha)))}`:"Hecho",k:"hecho"}:fin?{t:"Admitida a trámite",s:"Sin admisión expresa",k:"salto"}:{t:"Admitida a trámite",s:"Pendiente",k:""})}
+  if(alta){const ad=actos.find(a=>a.admitePres);f.push({t:"Acuerdo de la Presidencia",s:ad?actoNum(ad):fin&&fin.efecto==="desestimada"&&!ad?"Denegada":"Pendiente",k:ad||fin?"hecho":f.every(x=>x.k==="hecho")?"act":""});
+    f.push({t:"Ratificación",s:fin?(fin.efecto==="favorable"?"Ratificada":ad?"No ratificada":"—"):ad?"En la próxima Asamblea":"—",k:fin?"hecho":ad?"act":""})}
+  else f.push({t:"Resolución",s:fin?estado(r.estado).t:r.resol&&r.resol.fin?`Plazo hasta el ${fechaCorta(r.resol.fin)}`:"Pendiente",k:fin?"hecho":f.every(x=>x.k==="hecho")?"act":""});
+  f.push({t:"Notificada",s:!fin?"—":!nf.length?"Sin notificar":nf.some(e=>e.k==="accedida")?"Accedida":nf.some(e=>e.k==="pendiente")?"Pendiente de acceso":"Rechazada",k:!fin?"":nf.some(e=>e.k!=="pendiente")?"hecho":"act"});
+  if(!f.some(x=>x.k==="act")){const i=f.findIndex(x=>x.k!=="hecho"&&x.k!=="salto");if(i>=0)f[i].k="act"}
+  return `<ol class="exp-fases" aria-label="Fases del expediente">${f.map((x,i)=>`<li class="${x.k}"><span class="ef-n">${x.k==="hecho"?"✓":x.k==="salto"?"–":i+1}</span><span class="ef-t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span></li>`).join("")}</ol>`;
+}
+function historiaExp(r){
+  const ev=[],actos=actosDe(r.num);
+  ev.push({f:r.fecha,k:"entrada",t:r.oficio?"Expediente iniciado de oficio":"Solicitud presentada",d:r.oficio?`Por ${r.oficio.organo}`:`Registro de entrada ${r.num}`});
+  (r.aportaciones||[]).forEach(a=>ev.push({f:a.fecha,k:"entrada",t:"Escrito de la persona interesada",d:`${a.num}${a.texto?` · ${String(a.texto).slice(0,140)}${String(a.texto).length>140?"…":""}`:""}${(a.adjuntos||[]).length?` · ${a.adjuntos.length} ${a.adjuntos.length===1?"documento":"documentos"}`:""}`}));
+  actos.forEach(a=>ev.push({f:a.firmado,k:a.efecto==="favorable"?"ok":a.efecto&&a.efecto!==""&&a.tipo==="resolucion"?"bad":"acto",t:actoNum(a),d:`${a.asunto||tipoActo(a.tipo)} · Firma: ${nombreCargo(a.firmante||{})}${a.firmante&&a.firmante.cargo?", "+a.firmante.cargo:""}`}));
+  salidasDe(r.num).forEach(n=>{ev.push({f:n.puesta||n.fecha||"",k:"notif",t:"Notificación puesta a disposición",d:`${n.rs||""}${n.acto?` · ${tipoActo(n.acto.tipo)} nº ${n.acto.numero}`:""}`});
+    if(n.e&&n.e.k!=="pendiente"&&n.e.f)ev.push({f:n.e.f,k:n.e.k==="accedida"?"ok":"bad",t:n.e.k==="accedida"?"La persona interesada abre la notificación":n.e.t,d:n.rs||""})});
+  const fa=new Set(actos.map(a=>String(a.firmado||"").slice(0,16)));
+  (r.historial||[]).forEach(h=>{if(fa.has(String(h.fecha||"").slice(0,16)))return;ev.push({f:h.fecha,k:"estado",t:`Estado: ${estado(h.estado).t}`,d:h.nota||""})});
+  if(esProcAlta(S.procs[r.proc]||{})){const av=avalesDe(r.uid,r.num)||{};["a1","a2"].forEach(k=>{const x=av[k];if(x&&x.respuesta)ev.push({f:x.respuesta,k:x.estado==="confirmado"?"ok":"bad",t:x.estado==="confirmado"?"Aval confirmado":"Aval rechazado",d:x.nombre||x.email||""})})}
+  ev.sort((a,b)=>String(b.f).localeCompare(String(a.f)));
+  const TXT={entrada:"Entrada",acto:"Acto",ok:"",bad:"",notif:"Notificación",estado:"Estado"};
+  return `<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Historia del expediente</h3><span class="n-chip">${ev.length}</span></div>
+    <ol class="linea">${ev.map((e,i)=>`<li class="li-${e.k} ${i>5&&!S.histTodo?"oculto":""}"><span class="li-p" aria-hidden="true"></span><div class="li-c"><span class="li-f">${e.f?canaria(e.f,false):"—"}</span><b>${esc(e.t)}</b>${e.d?`<span class="li-d">${esc(e.d)}</span>`:""}</div></li>`).join("")}</ol>
+    ${ev.length>6?`<button class="btn small quiet" data-act="hist-todo">${S.histTodo?"Ver menos":`Ver toda la historia (${ev.length})`}</button>`:""}</section>`;
+}
+function tarjetaInteresado(r){
+  const v=id=>{const x=(r.respuestas||[]).find(q=>q.id===id);return x?fmtValor(x):""};
+  const email=destinoActo({exp:r.num}).email||v("email"),tel=v("telefono"),dni=docInteresado(r)||v("dni");
+  return `<div class="int-card"><span class="ini" aria-hidden="true">${esc(((r.interesado||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("")).toUpperCase())}</span>
+    <div class="ic-d"><b>${esc(r.interesado||"—")}</b><span class="help">${dni?`${esc(dni)} · `:""}${email?`<span class="num">${esc(email)}</span>`:""}${tel?` · ${esc(tel)}`:""}</span>${r.representacion?`<span class="help">Representada por ${esc(r.representacion.representante.nombre)}</span>`:""}</div>
+    <div class="ic-k"><span><b>${r.dh}</b>${r.dh===1?"día hábil":"días hábiles"}</span><span><b>${actosDe(r.num).length}</b>${actosDe(r.num).length===1?"acto":"actos"}</span><span><b>${(r.aportaciones||[]).length}</b>${(r.aportaciones||[]).length===1?"escrito":"escritos"}</span></div></div>`;
 }
 
 /* ===== Eventos ===== */
@@ -7365,6 +7436,7 @@ document.addEventListener("click",e=>{
   else if(a==="admitir")admitir(b.dataset.n);
   else if(a==="hoy-ir"){const gg=b.dataset.g==="urgente"?(["integ","resolver","vencidos"].find(x=>$("#hoy-"+x))||"vencidos"):b.dataset.g,el=$("#hoy-"+gg);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay expedientes en este apartado.")}
   else if(a==="ficha-tab"){S.fichaTab=b.dataset.t;S.adjVer=null;render(true)}
+  else if(a==="hist-todo"){S.histTodo=!S.histTodo;render(true)}
   else if(a==="aviso-copiar"){const n=S.salidas[b.dataset.id],r=n&&todas().find(x=>x.num===n.expediente);if(r){const av=avisoCorreo(r,n);copiar(av.texto,`Aviso copiado. Péguelo en un correo a ${av.email||"la persona interesada"}.`,"")}}
   else if(a==="aviso-copiar-ult"){if(S.aviso)copiar(S.aviso.texto,`Aviso copiado. Péguelo en un correo a ${S.aviso.email||"la persona interesada"}.`,"aviso-txt")}
   else if(a==="aviso-cerrar"){S.aviso=null;render(true)}
