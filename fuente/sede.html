@@ -262,6 +262,87 @@ footer a{color:inherit;text-decoration:none}footer a:hover{text-decoration:under
 .pubo{flex-basis:100%;margin-top:.8rem;border-top:1px solid var(--line-2);padding-top:.8rem}
 .prog.cuatro{grid-template-columns:repeat(4,1fr)}
 .ses-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:2.2rem;align-items:start}
+.ses-cab{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1rem}
+.ses-meta{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:0;color:var(--gray);font-size:.95rem}
+.ses-est{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem}.ses-est .cuando{font-size:.85rem;color:var(--muted)}
+.fases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);background:var(--surface);margin:0 0 1.6rem}
+.fase{display:flex;gap:.7rem;align-items:center;text-align:left;padding:.85rem 1rem;background:none;border:0;border-right:1px solid var(--line);border-bottom:3px solid transparent;cursor:pointer;color:var(--ink);font:inherit;min-width:0}
+.fase:last-child{border-right:0}.fase:hover:not(:disabled){background:var(--soft)}.fase:disabled{cursor:not-allowed;opacity:.55}
+.fase.on{border-bottom-color:var(--navy);background:var(--tint)}
+.f-n{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.9rem;border:2px solid var(--line);color:var(--muted);background:var(--surface)}
+.fase.act .f-n{border-color:var(--warn);color:var(--warn)}.fase.hecho .f-n{background:var(--ok);border-color:var(--ok);color:#fff}
+.f-t{display:flex;flex-direction:column;min-width:0}.f-t b{font-weight:600;font-size:.98rem}.f-t span{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.fases{grid-template-columns:repeat(2,1fr)}.fase:nth-child(2){border-right:0}.fase:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.n-chip{font-size:.8rem;background:var(--soft);border:1px solid var(--line);padding:.05rem .5rem;color:var(--gray)}
+.od-blq{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.45rem}
+.od-blq li{display:flex;gap:.7rem;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--pt,var(--line));padding:.6rem .75rem;background:var(--surface)}
+.od-n{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--pt-bg,var(--soft));color:var(--pt,var(--ink));font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.od-t{display:flex;flex-direction:column;gap:.2rem;min-width:0}.od-t b{font-weight:500}.od-t .pt-tag{align-self:flex-start}
+.od-p{font-size:.88rem;background:var(--soft);border:1px dashed var(--line);padding:.35rem .55rem;margin-top:.15rem}
+.siguiente{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--navy);background:var(--tint);padding:1rem 1.2rem;margin-top:1.4rem}
+.siguiente>div{display:flex;flex-direction:column;gap:.2rem}
+.drop{display:flex;flex-direction:column;gap:.15rem;align-items:center;justify-content:center;text-align:center;border:2px dashed var(--line);padding:1rem;margin-top:1rem;cursor:pointer;background:var(--soft)}
+.drop:hover{border-color:var(--navy)}.drop input{max-width:100%;margin-top:.4rem;font-size:.85rem}
+.resp-bar,.cv-bar,.rv-bar,.vot-part{height:10px;background:var(--line-2);display:flex;overflow:hidden;position:relative}
+.resp-bar i.si,.rv-bar i.f{background:var(--ok)}.resp-bar i.no,.rv-bar i.c{background:var(--bad)}.rv-bar i.a{background:var(--muted)}
+.resp-n{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.6rem 0 0;font-size:.92rem}.resp-n b{font-size:1.15rem;margin-right:.2rem}.resp-n .si b{color:var(--ok)}.resp-n .no b{color:var(--bad)}
+.resp-l{list-style:none;padding:0;margin:.8rem 0 0;display:flex;flex-direction:column;gap:.3rem;font-size:.92rem}
+.conf{display:inline-block;font-size:.75rem;font-weight:600;padding:.08rem .5rem;margin-right:.3rem}.conf.si{background:var(--ok-bg);color:var(--ok)}.conf.no{background:var(--bad-bg);color:var(--bad)}
+.cel-vivo{display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-left:5px solid var(--warn);background:var(--surface);padding:.9rem 1.2rem;margin-bottom:1rem;position:sticky;top:calc(env(safe-area-inset-top,0px) + 3.3rem);z-index:5}
+.cel-vivo.ok{border-left-color:var(--ok)}
+.cv-q{flex:1 1 20rem;min-width:0}.cv-t{display:flex;gap:.8rem;align-items:baseline;flex-wrap:wrap;margin-bottom:.45rem}.cv-t b{font-size:1.08rem;font-weight:600}.cel-vivo.ok .cv-t b{color:var(--ok)}.cel-vivo.no .cv-t b{color:var(--warn)}.cv-t span{font-size:.88rem;color:var(--gray)}
+.cv-bar i{background:var(--warn);transition:width .25s}.cel-vivo.ok .cv-bar i{background:var(--ok)}.cv-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.cv-n{display:flex;gap:1.1rem;flex-wrap:wrap}.cv-n span{display:flex;flex-direction:column;font-size:.78rem;color:var(--muted);line-height:1.2}.cv-n b{font-size:1.25rem;color:var(--ink);font-weight:600}.cv-n .sin b{color:var(--warn)}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);margin-bottom:1.2rem;background:var(--surface)}
+.seg-b{flex:1 1 auto;background:none;border:0;border-right:1px solid var(--line);padding:.65rem 1rem;font:inherit;font-size:.95rem;cursor:pointer;color:var(--gray);display:flex;gap:.45rem;align-items:center;justify-content:center}
+.seg-b:last-child{border-right:0}.seg-b:hover{background:var(--soft)}.seg-b.on{background:var(--navy);color:var(--on-primary);font-weight:600}
+.seg-n{font-size:.75rem;background:var(--soft);color:var(--gray);padding:.05rem .45rem;font-weight:600}.seg-n.alerta{background:var(--warn-bg);color:var(--warn)}.seg-b.on .seg-n{background:rgba(255,255,255,.2);color:inherit}
+.asist{list-style:none;padding:0;margin:0;border:1px solid var(--line)}
+.asist li{display:grid;grid-template-columns:2.4rem minmax(0,1.3fr) minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.6rem .8rem;border-bottom:1px solid var(--line-2);background:var(--surface)}
+.asist li:last-child{border-bottom:0}.as-p,.as-c{display:flex;flex-direction:column;min-width:0}.as-p b{font-weight:500}
+.ini{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--tint);color:var(--navy);font-weight:600;font-size:.82rem;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.as-asiste .ini{background:var(--ok-bg);color:var(--ok)}.as-excusa .ini{background:var(--warn-bg);color:var(--warn)}.as-ausente .ini{background:var(--bad-bg);color:var(--bad)}
+.as-b{display:flex;border:1px solid var(--line)}.as-b button{border:0;border-right:1px solid var(--line);background:var(--surface);padding:.4rem .7rem;font:inherit;font-size:.85rem;cursor:pointer;color:var(--gray)}
+.as-b button:last-child{border-right:0}.as-b button:hover:not(:disabled){background:var(--soft)}
+.as-b button.on.b-asiste{background:var(--ok);color:#fff}.as-b button.on.b-excusa{background:var(--warn);color:#fff}.as-b button.on.b-ausente{background:var(--bad);color:#fff}
+@media (max-width:760px){.asist li{grid-template-columns:2.4rem minmax(0,1fr)}.as-c,.as-b{grid-column:2}}
+.cel-puntos{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1.4rem;align-items:start}
+@media (max-width:900px){.cel-puntos{grid-template-columns:1fr}}
+.cel-lista{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--surface);position:sticky;top:12rem;max-height:calc(100vh - 13rem);overflow:auto}
+.cl-it{display:flex;gap:.6rem;align-items:flex-start;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-2);border-left:4px solid transparent;padding:.6rem .7rem;font:inherit;cursor:pointer;color:var(--ink)}
+.cl-it:last-child{border-bottom:0}.cl-it:hover{background:var(--soft)}.cl-it.on{background:var(--tint);border-left-color:var(--pt,var(--navy))}
+.cl-n{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--pt-bg,var(--soft));color:var(--pt,var(--ink));font-size:.8rem;font-weight:600;display:flex;align-items:center;justify-content:center}
+.cl-t{flex:1;min-width:0;font-size:.9rem;line-height:1.3;display:flex;flex-direction:column;gap:.15rem}.cl-s{font-size:.72rem;color:var(--pt,var(--muted));font-weight:600}
+.cl-e{flex:none;font-size:1rem;width:1.2rem;text-align:center}.ep-hecho{color:var(--ok)}.ep-parcial{color:var(--warn)}.ep-pendiente{color:var(--muted)}
+.cel-actual{min-width:0}.cel-paso{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}.ep{font-size:.85rem;font-weight:600}
+.cel-actual .acuerdo{padding:1.1rem 1.3rem}.cel-actual .acuerdo-h span:first-child{font-size:1.08rem}
+.cel-nav{display:flex;gap:.6rem;align-items:center;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line-2)}
+.cel-pie{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1.6rem;padding:1rem 1.2rem;border:1px solid var(--line);background:var(--soft);position:sticky;bottom:0;z-index:4}
+.res-v{margin-top:.7rem}.vot-mini{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed var(--line);padding:.6rem .8rem;margin-top:1rem}
+.vot-part{height:6px;margin:0 0 .6rem}.vot-part i{background:var(--navy)}
+.vot-res span{position:relative;overflow:hidden}.vot-res .vr{position:absolute;left:0;bottom:0;height:3px;background:var(--navy)}
+.blk.emb{border:1px solid var(--line);background:var(--soft);padding:1rem 1.1rem;margin:0 0 1rem}
+.prox{display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-left:5px solid var(--navy);background:var(--surface);padding:1.2rem 1.4rem;margin-bottom:1.2rem}
+.prox.vacio{border-left-color:var(--line)}
+.prox-f{flex:none;width:5rem;text-align:center;border:1px solid var(--line);display:flex;flex-direction:column;padding:.4rem 0;background:var(--tint)}
+.prox-d{font-size:2rem;font-weight:600;line-height:1;color:var(--navy)}.prox-m{text-transform:uppercase;font-size:.8rem;letter-spacing:.08em;color:var(--navy);font-weight:600}.prox-h{font-size:.78rem;color:var(--gray);margin-top:.2rem}
+.prox-c{flex:1 1 18rem;display:flex;flex-direction:column;gap:.25rem;min-width:0}.prox-c>b{font-size:1.2rem;font-weight:600}
+.prox-k{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
+.chip{font-size:.8rem;border:1px solid var(--line);padding:.12rem .55rem;background:var(--soft);color:var(--gray)}.chip.si{background:var(--ok-bg);color:var(--ok);border-color:transparent}.chip.no{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.prox-a{display:flex;flex-direction:column;gap:.4rem;align-items:stretch}
+.org-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);margin-bottom:1.6rem;background:var(--surface)}
+.org-stats div{padding:.9rem 1.1rem;border-right:1px solid var(--line);display:flex;flex-direction:column}.org-stats div:last-child{border-right:0}
+.org-stats b{font-size:1.6rem;font-weight:600;color:var(--navy);line-height:1.1}.org-stats span{font-size:.85rem;color:var(--muted)}
+@media (max-width:700px){.org-stats{grid-template-columns:repeat(2,1fr)}}
+.org-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:2.2rem;align-items:start}@media (max-width:900px){.org-cols{grid-template-columns:1fr}}
+.tareas{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.4rem}
+.tareas li{display:flex;gap:.8rem;align-items:center;justify-content:space-between;border:1px solid var(--line);border-left:4px solid var(--navy);padding:.55rem .8rem;background:var(--surface);font-size:.95rem}.tareas li.warn{border-left-color:var(--warn)}
+.ult-ses{list-style:none;padding:0;margin:0;border:1px solid var(--line)}.ult-ses li{border-bottom:1px solid var(--line-2)}.ult-ses li:last-child{border-bottom:0}
+.ult-ses button{width:100%;display:grid;grid-template-columns:7rem minmax(0,1fr) auto;gap:.8rem;align-items:center;text-align:left;background:var(--surface);border:0;padding:.6rem .8rem;font:inherit;cursor:pointer;color:var(--ink)}.ult-ses button:hover{background:var(--soft)}
+.avatares{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.45rem}.avatares li{display:flex;gap:.6rem;align-items:center}
+.av-t{display:flex;flex-direction:column;min-width:0;font-size:.9rem;line-height:1.25}.av-t b{font-weight:500}.av-t span{color:var(--muted);font-size:.8rem}.avatares .mas{font-size:.85rem;color:var(--muted);padding-left:.4rem}
+.kv.mini{grid-template-columns:minmax(0,7rem) minmax(0,1fr);font-size:.9rem}
+
 @media (max-width:1100px){.ses-cols{grid-template-columns:1fr}}
 .odia{margin:.8rem 0 0;padding-left:1.4rem;display:grid;gap:.45rem}.odia li{padding-left:.2rem}
 .od-lista{border:1px solid var(--line);background:var(--surface)}
@@ -3722,8 +3803,8 @@ const selB=(path,{label,opts,err="",rr=false,full=false})=>{const id="b_"+path.r
   return `<div class="fld${full?" full":""}"><label for="${id}">${label}</label><select id="${id}" data-b="${path}" ${rr?'data-rr="1"':""} ${err?'aria-invalid="true"':""}>${opts.map(([k,t])=>`<option value="${esc(k)}" ${String(v)===String(k)?"selected":""}>${esc(t)}</option>`).join("")}</select>${err?`<span class="err">${esc(err)}</span>`:""}</div>`};
 
 /* Quién puede firmar en un órgano: los cargos con firma y los miembros vigentes del propio órgano (su secretaría, su presidencia) */
-function firmantesOrg(o){return [...vigentesOrg(o).map(m=>({id:"om:"+m.mid,cargo:`${m.cargo} del ${o.nombre}`,organo:o.nombre,nombre:m.nombre,apellidos:m.apellidos,dni:m.dni,desde:m.desde,hasta:m.hasta||"",propio:true})),...cargosVigentes()]}
-function firmanteOrg(o,id){if(!id)return null;if(id.startsWith("om:")){const m=((o&&o.miembros)||{})[id.slice(3)];return m?{cargo:`${m.cargo} del ${o.nombre}`,organo:o.nombre,nombre:m.nombre,apellidos:m.apellidos,dni:m.dni,desde:m.desde,hasta:m.hasta||""}:null}return S.cargos[id]||null}
+function firmantesOrg(o){return [...vigentesOrg(o).map(m=>({id:"om:"+m.mid,cargo:`${m.cargo} ${delOrg(o)}`,organo:o.nombre,nombre:m.nombre,apellidos:m.apellidos,dni:m.dni,desde:m.desde,hasta:m.hasta||"",propio:true})),...cargosVigentes()]}
+function firmanteOrg(o,id){if(!id)return null;if(id.startsWith("om:")){const m=((o&&o.miembros)||{})[id.slice(3)];return m?{cargo:`${m.cargo} ${delOrg(o)}`,organo:o.nombre,nombre:m.nombre,apellidos:m.apellidos,dni:m.dni,desde:m.desde,hasta:m.hasta||""}:null}return S.cargos[id]||null}
 function firmantePorDefecto(o,re){const m=vigentesOrg(o).find(x=>re.test(x.cargo)&&!/vice/i.test(x.cargo));return m?"om:"+m.mid:cargoPorDefecto()}
 const opcionesFirma=(o,sel)=>{const l=firmantesOrg(o);return `<option value="">Seleccione</option>${l.some(x=>x.propio)?`<optgroup label="Miembros del órgano">${l.filter(x=>x.propio).map(x=>`<option value="${esc(x.id)}" ${sel===x.id?"selected":""}>${esc(x.cargo.replace(" del "+o.nombre,""))} · ${esc(nombreCargo(x))}</option>`).join("")}</optgroup>`:""}${l.some(x=>!x.propio)?`<optgroup label="Cargos con firma">${l.filter(x=>!x.propio).map(x=>`<option value="${esc(x.id)}" ${sel===x.id?"selected":""}>${esc(x.cargo)} · ${esc(nombreCargo(x))}</option>`).join("")}</optgroup>`:""}`};
 
@@ -3777,11 +3858,11 @@ async function guardarOrgano(){
   const id=o.id||"org-"+o.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)+"-"+rid().slice(0,3);
   if(o.composicion!=="asociados"){o.ratificaAltas=false;if(o.normas)o.normas.ponderado=false}
   const {id:_,...doc}=o;doc.miembros=(S.organos[id]||{}).miembros||{};doc.docs=(S.organos[id]||{}).docs||[];doc.actualizado=new Date().toISOString();
-  try{await db.doc("organos/"+id).set(doc);S.organos[id]=doc;S.orgEdit=null;S.orgSel=id;if(!ORGANOS.includes(doc.nombre))ORGANOS.push(doc.nombre);traza("org.guardar",doc.nombre);toast("Órgano guardado");render(true);sincronizarOrgano(id);if(esCenso(doc))censoOrgano(id,true)}
+  try{const nuevo=!o.id;await db.doc("organos/"+id).set(doc);S.organos[id]=doc;S.orgEdit=null;S.orgSel=id;if(nuevo)S.orgTab="resumen";if(!ORGANOS.includes(doc.nombre))ORGANOS.push(doc.nombre);traza("org.guardar",doc.nombre);toast("Órgano guardado");render(true);sincronizarOrgano(id);if(esCenso(doc))censoOrgano(id,true)}
   catch(err){toast("No se ha podido guardar el órgano.")}
 }
 function vOrganoAdmin(id,o){
-  const t=S.orgTab||"sesiones",vig=vigentesOrg(o),ses=sesionesDe(id),n=o.normas||{};
+  const t=S.orgTab||"resumen",vig=vigentesOrg(o),ses=sesionesDe(id),n=o.normas||{};
   const tab=(k,txt,c)=>`<button role="tab" data-act="org-tab" data-t="${k}" aria-selected="${t===k}">${txt}${c!==undefined?` <span class="n">${c}</span>`:""}</button>`;
   let cuerpo;
   if(t==="composicion"){const todos=miembrosDe(o),us=usuariosNotificables().filter(u=>!vig.some(m=>m.uid===u.uid)),mn=S.mbrNuevo||{};
@@ -3807,13 +3888,14 @@ function vOrganoAdmin(id,o){
       <div style="margin-top:1rem"><button class="btn small" data-act="org-editar">Editar normas</button></div>`;
   else if(t==="documentos")cuerpo=`<p class="help" style="margin:0 0 .8rem">Documentos permanentes del órgano (reglamento, calendario de sesiones…). Los ven todos sus miembros.</p>${listaDocsOrg(o.docs||[],{org:id})}
       <div class="fld" style="margin-top:1rem"><label for="org-doc">Añadir documento</label><input type="file" id="org-doc" data-org-doc="${esc(id)}" accept="${ADJ_ACCEPT}"></div>`;
+  else if(t==="resumen")cuerpo=resumenOrgano(id,o);
   else cuerpo=ses.length?`<div class="tbl"><table><thead><tr><th>Sesión</th><th>Fecha</th><th>Modalidad</th><th>Estado</th><th>Convocatoria</th></tr></thead><tbody>
       ${ses.map(s=>{const c=estadoConv(s);return `<tr data-act="ses-abrir" data-id="${esc(s.id)}" tabindex="0"><td><b style="font-weight:500">${esc(tipoSesT(s.tipo))}</b> <span class="num">${esc(s.numero)}</span></td><td class="num" style="white-space:nowrap">${s.fechaISO?canaria(s.fechaISO,false):"—"}</td><td>${esc(lbl(MODALIDAD,s.modalidad))}</td><td>${estSes(s.estado)}</td><td>${c?`${c.acc} de ${c.total} ${c.total===1?"ha abierto":"han abierto"}`:"—"}</td></tr>`}).join("")}</tbody></table></div>`
     :`<div class="notice">No hay sesiones. Pulse «Nueva sesión» para preparar la primera.</div>`;
   return `<div class="det-h"><button class="btn quiet small" data-act="org-volver">← Órganos</button></div>
   <span class="pcode">${esc(o.siglas)}</span><h2 class="sh" style="margin-top:.2rem">${esc(o.nombre)}</h2>
   <div class="acciones"><button class="btn small primary" data-act="ses-nueva">Nueva sesión</button><button class="btn small" data-act="org-editar">Editar órgano y normas</button><span class="help" style="align-self:center">${vig.length} ${vig.length===1?"miembro vigente":"miembros vigentes"}</span></div>
-  <div class="tabs" role="tablist">${tab("sesiones","Sesiones",ses.length)}${tab("composicion","Composición",vig.length)}${tab("normas","Normas de funcionamiento")}${tab("documentos","Documentos",(o.docs||[]).length)}</div>${cuerpo}`;
+  <div class="tabs" role="tablist">${tab("resumen","Resumen")}${tab("sesiones","Sesiones",ses.length)}${tab("composicion","Composición",vig.length)}${tab("normas","Normas de funcionamiento")}${tab("documentos","Documentos",(o.docs||[]).length)}</div>${cuerpo}`;
 }
 function listaDocsOrg(docs,{org,ses,admin=true}){
   if(!docs.length)return `<p class="help">No hay documentos.</p>`;
@@ -3844,11 +3926,11 @@ async function agregarMiembro(orgId){
   if(!u){toast("Seleccione la persona.");return}
   const mid="m-"+rid()+rid(),m={usr:u.id,uid:u.uid,nombre:u.nombre,apellidos:u.apellidos,dni:u.dni,email:u.email||"",cargo:mn.cargo||"Miembro",voto:mn.voto!==false,desde:mn.desde||hoyCanarias(),hasta:""};
   try{await db.doc("organos/"+orgId).update({miembros:{[mid]:m}});o.miembros={...(o.miembros||{}),[mid]:m};S.mbrNuevo={cargo:"Miembro",voto:true,desde:hoyCanarias()};
-    traza("org.miembro",`${nombreM(m)} (${m.cargo}) en el ${o.nombre}`);toast(`${nombreM(m)} se incorpora al ${o.nombre}`);render(true);await sincronizarOrgano(orgId)}catch(e){toast("No se ha podido añadir el miembro.")}
+    traza("org.miembro",`${nombreM(m)} (${m.cargo}) en ${conArticulo(o.nombre)}`);toast(`${nombreM(m)} se incorpora ${alOrg(o)}`);render(true);await sincronizarOrgano(orgId)}catch(e){toast("No se ha podido añadir el miembro.")}
 }
 async function bajaMiembro(orgId,mid){
   const o=S.organos[orgId],ayer=isoD(addD(diaCanario(Date.now()),-1));
-  try{await db.doc("organos/"+orgId).update({miembros:{[mid]:{hasta:ayer}}});o.miembros[mid].hasta=ayer;S.mbrBaja=null;traza("org.baja",`${nombreM(o.miembros[mid])} en el ${o.nombre}`);toast("Baja registrada");render(true);await sincronizarOrgano(orgId)}
+  try{await db.doc("organos/"+orgId).update({miembros:{[mid]:{hasta:ayer}}});o.miembros[mid].hasta=ayer;S.mbrBaja=null;traza("org.baja",`${nombreM(o.miembros[mid])} en ${conArticulo(o.nombre)}`);toast("Baja registrada");render(true);await sincronizarOrgano(orgId)}
   catch(e){toast("No se ha podido registrar la baja.")}
 }
 
@@ -3896,24 +3978,95 @@ function estadoConv(s){
 }
 function pasosSesion(s){const i={borrador:0,convocada:1,celebrada:2,cerrada:3}[s.estado]||0;
   return `<ol class="prog cuatro" aria-label="Fases de la sesión">${["Preparación","Convocatoria","Celebración","Acta"].map((t,k)=>`<li class="${k<i||s.estado==="cerrada"?"hecho":k===i?"act":""}">${t}</li>`).join("")}</ol>`}
+/* ===== Página de la sesión: una pestaña por fase ===== */
+const FASES_SES=[["preparacion","Preparación"],["convocatoria","Convocatoria"],["celebracion","Celebración"],["acta","Acta"]];
+function faseDefecto(s){const ahora=new Date().toISOString();return s.estado==="borrador"?"preparacion":s.estado==="convocada"?(s.fechaISO>ahora?"convocatoria":"celebracion"):"acta"}
+const faseDisponible=(s,k)=>k==="preparacion"||k==="convocatoria"||(k==="celebracion"&&s.estado!=="borrador")||(k==="acta"&&(s.estado==="celebrada"||s.estado==="cerrada"));
+function cuandoTxt(iso){if(!iso)return "";const d0=Date.parse(isoD(diaCanario(Date.now()))+"T12:00:00Z"),d1=Date.parse(isoD(diaCanario(iso))+"T12:00:00Z"),n=Math.round((d1-d0)/864e5);
+  return n===0?"hoy":n===1?"mañana":n===-1?"ayer":n>0?`dentro de ${n} días`:`hace ${-n} días`}
+function subFase(o,s,k){const c=estadoConv(s),ahora=new Date().toISOString();
+  if(k==="preparacion")return s.estado==="borrador"?"En curso":"Hecha";
+  if(k==="convocatoria")return s.estado==="borrador"?"Pendiente":c?`${c.acc} de ${c.total} la han abierto`:"Notificada";
+  if(k==="celebracion"){if(s.estado==="borrador")return "—";if(s.estado==="convocada")return s.fechaISO>ahora?`${fechaCorta(isoD(diaCanario(s.fechaISO)))} · ${cuandoTxt(s.fechaISO)}`:"En curso";const as=Object.values(s.asistencia||{}).filter(v=>v==="asiste").length;return `Celebrada · ${as} ${as===1?"asistente":"asistentes"}`}
+  if(k==="acta")return s.estado==="cerrada"?(s.acta&&s.acta.aprobada?"Firmada y aprobada":"Firmada"):s.estado==="celebrada"?"Por redactar":"—";}
+function fasesSesion(o,sid,s,t){const i={borrador:0,convocada:2,celebrada:3,cerrada:4}[s.estado]||0;
+  return `<div class="fases" role="tablist" aria-label="Fases de la sesión">${FASES_SES.map(([k,txt],n)=>{const disp=faseDisponible(s,k),cls=n<i?"hecho":n===i?"act":"";
+    return `<button type="button" role="tab" class="fase ${cls} ${t===k?"on":""}" aria-selected="${t===k}" data-act="ses-fase" data-t="${k}" ${disp?"":`disabled title="Disponible más adelante"`}><span class="f-n">${cls==="hecho"?"✓":n+1}</span><span class="f-t"><b>${txt}</b><span>${esc(subFase(o,s,k))}</span></span></button>`}).join("")}</div>`}
+function ordenVisual(s){return `<ol class="od-blq">${puntosDe(s).map((p,i)=>`<li class="${TIPOS_PUNTO[p.tipo].c}"><span class="od-n">${i+1}</span><span class="od-t"><b>${esc(p.texto)}</b>${tagPunto(p.tipo)}${p.ponente?`<span class="help">Presenta: ${esc(p.ponente)}</span>`:""}${p.propuesta?`<span class="od-p">Propuesta de acuerdo: ${esc(p.propuesta)}</span>`:""}${p.tipo==="ratificacion"&&(s.admisiones||[]).length?`<span class="help">${s.admisiones.length} ${s.admisiones.length===1?"alta":"altas"}: ${s.admisiones.map(x=>esc(x.nombre)).join(", ")}</span>`:""}</span></li>`).join("")}</ol>`}
 function vSesionAdmin(orgId,o,sid,s){
-  const vig=vigentesOrg(o),pasada=s.fechaISO<new Date().toISOString();
-  const datos=`<section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Datos y orden del día</h3>${s.estado==="borrador"?`<button class="btn small" data-act="ses-editar">Editar</button>`:""}</div>
-    <dl class="kv"><dt>Fecha</dt><dd>${fechaSesion(s.fechaISO)}${(o.normas||{}).segunda?`<br><span class="help">Segunda convocatoria a las ${horaC(new Date(Date.parse(s.fechaISO)+o.normas.segunda*6e4).toISOString())} horas</span>`:""}</dd>
-      <dt>Modalidad</dt><dd>${esc(lbl(MODALIDAD,s.modalidad))}</dd>${s.lugar?`<dt>Lugar</dt><dd>${esc(s.lugar)}</dd>`:""}${s.enlace?`<dt>Enlace</dt><dd style="word-break:break-all">${esc(s.enlace)}</dd>`:""}</dl>
-    <ol class="odia">${puntosDe(s).map(p=>`<li>${esc(p.texto)} ${tagPunto(p.tipo)}${p.ponente?`<span class="help" style="display:block">Presenta: ${esc(p.ponente)}</span>`:""}${p.propuesta?`<span class="help" style="display:block">Propuesta: ${esc(p.propuesta)}</span>`:""}</li>`).join("")}</ol>
-    ${s.estado!=="borrador"?`<p class="help">Tras la convocatoria no se pueden cambiar la fecha ni el orden del día. Si es necesario, prepare una nueva sesión y conv&oacute;quela.</p>`:""}</section>`;
-  const docs=`<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Documentación de la sesión</h3></div>
+  const t0=S.sesTab&&S.sesTab.sid===sid?S.sesTab.t:faseDefecto(s),t=faseDisponible(s,t0)?t0:faseDefecto(s);S.sesTab={sid,t};
+  const segunda=(o.normas||{}).segunda?horaC(new Date(Date.parse(s.fechaISO)+o.normas.segunda*6e4).toISOString()):"";
+  const docs=`<section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Documentación</h3><span class="n-chip">${(s.docs||[]).length}</span></div>
     <p class="help" style="margin:-.3rem 0 .8rem">${s.estado==="borrador"?"Los miembros la verán en su espacio del órgano desde que se envíe la convocatoria.":"Visible para los miembros en su espacio del órgano."}</p>
-    ${listaDocsOrg(s.docs||[],{ses:sid})}<div class="fld" style="margin-top:1rem"><label for="ses-doc">Añadir documento</label><input type="file" id="ses-doc" data-ses-doc="${esc(sid)}" accept="${ADJ_ACCEPT}"></div></section>`;
+    ${listaDocsOrg(s.docs||[],{ses:sid})}<label class="drop" for="ses-doc"><b>Añadir documento</b><span class="help">PDF, Word, Excel o imagen</span><input type="file" id="ses-doc" data-ses-doc="${esc(sid)}" accept="${ADJ_ACCEPT}"></label></section>`;
+  let cuerpo;
+  if(t==="preparacion")cuerpo=`<div class="ses-cols"><div style="min-width:0">
+      <section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Orden del día</h3>${s.estado==="borrador"?`<button class="btn small" data-act="ses-editar">Editar la sesión</button>`:""}</div>
+        ${ordenVisual(s)}
+        ${s.estado!=="borrador"?`<p class="help">Tras la convocatoria no se pueden cambiar la fecha ni el orden del día. Si es necesario, prepare una nueva sesión y convóquela.</p>`:""}</section>
+      ${s.estado==="borrador"?`<div class="siguiente"><div><b>Siguiente paso: la convocatoria</b><span class="help">Cuando el orden del día y la documentación estén listos, fírmela y notifíquela a los miembros.</span></div><button class="btn primary" data-act="ses-fase" data-t="convocatoria">Ir a la convocatoria →</button></div>`:""}
+    </div><aside>${docs}</aside></div>`;
+  else if(t==="convocatoria")cuerpo=`<div class="ses-cols"><div style="min-width:0">${seccionConvocatoria(orgId,o,sid,s)}${s.convocatoria?respuestasConv(o,s,sid):""}</div><aside>
+      <section class="blk" style="margin-top:0"><h3 class="sh" style="font-size:1.02rem">Orden del día</h3>${ordenVisual(s)}</section>${docs}</aside></div>`;
+  else if(t==="celebracion")cuerpo=seccionCelebracion(orgId,o,sid,s);
+  else{const pa=(s.admisiones||[]).filter(x=>{const d=(s.admDec||{})[x.num];return d&&(d.d==="aprobar"||d.d==="denegar")&&!(s.admEj||{})[x.num]}).length;
+    cuerpo=`${pa?`<div class="siguiente" style="margin:0 0 1.2rem;border-left-color:var(--warn);background:var(--warn-bg)"><div><b>${pa} ${pa===1?"resolución de alta pendiente":"resoluciones de alta pendientes"} de firmar y notificar</b><span class="help">Lo acordado en el punto ${idxAdm(s)+1} del orden del día todavía no se ha comunicado a las personas interesadas.</span></div><button class="btn primary" data-act="ses-fase-ir" data-id="${esc(sid)}" data-f="celebracion" data-v="puntos" data-p="${idxAdm(s)}">Ir al punto ${idxAdm(s)+1}</button></div>`:""}${seccionActa(orgId,o,sid,s)}${seccionPublicar(orgId,o,sid,s)}`}
   return `<div class="det-h"><button class="btn quiet small" data-act="ses-volver">← ${esc(o.nombre)}</button></div>
-  <span class="pcode">${esc(o.siglas)} · ${esc(o.nombre)}</span>
-  <div class="ficha-h"><h2 class="sh" style="margin:.2rem 0 0">Sesión ${esc(tipoSesT(s.tipo).toLowerCase())} <span class="num">${esc(s.numero)}</span></h2>${estSes(s.estado)}</div>
-  <p style="margin:0 0 .6rem">${fechaSesion(s.fechaISO)} · ${esc(lugarSes(s))}</p>
-  ${pasosSesion(s)}
-  <div class="ses-cols"><div style="min-width:0">${seccionConvocatoria(orgId,o,sid,s)}${s.estado!=="borrador"?seccionCelebracion(orgId,o,sid,s):""}${s.estado==="celebrada"||s.estado==="cerrada"?seccionActa(orgId,o,sid,s):""}${seccionPublicar(orgId,o,sid,s)}</div>
-  <aside>${datos}${docs}</aside></div>`;
+  <div class="ses-cab"><div><span class="pcode">${esc(o.siglas)} · ${esc(o.nombre)}</span>
+    <h2 class="sh" style="margin:.2rem 0 .3rem">Sesión ${esc(tipoSesT(s.tipo).toLowerCase())} <span class="num">${esc(s.numero)}</span></h2>
+    <p class="ses-meta"><span>${fechaSesion(s.fechaISO)}</span>${segunda?`<span>Segunda convocatoria: ${segunda} h</span>`:""}<span>${esc(lbl(MODALIDAD,s.modalidad))}${s.lugar?` · ${esc(s.lugar)}`:""}</span>${s.enlace?`<span style="word-break:break-all">${esc(s.enlace)}</span>`:""}</p></div>
+    <div class="ses-est">${estSes(s.estado)}${s.estado==="convocada"||s.estado==="borrador"?`<span class="cuando">${esc(cuandoTxt(s.fechaISO))}</span>`:""}</div></div>
+  ${fasesSesion(o,sid,s,t)}
+  <div class="fase-cuerpo">${cuerpo}</div>`;
 }
+/* Respuestas de los miembros a la convocatoria (confirmación de asistencia) */
+function respuestasConv(o,s,sid){
+  const ms=miembrosDe(o,(s.fecha||"").slice(0,10)),r=ms.map(m=>({m,x:((S.votos[m.uid]||{})[sid]||{})._asist})),si=r.filter(z=>z.x&&z.x.valor==="si"),no=r.filter(z=>z.x&&z.x.valor!=="si"),sin=r.filter(z=>!z.x);
+  const T=ms.length||1;
+  return `<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Respuestas de los miembros</h3></div>
+    <div class="resp-bar" aria-hidden="true"><i class="si" style="width:${si.length/T*100}%"></i><i class="no" style="width:${no.length/T*100}%"></i></div>
+    <div class="resp-n"><span class="si"><b>${si.length}</b> asistirán</span><span class="no"><b>${no.length}</b> no asistirán</span><span><b>${sin.length}</b> sin responder</span></div>
+    ${si.length||no.length?`<ul class="resp-l">${[...si,...no].map(({m,x})=>`<li><span class="conf ${x.valor==="si"?"si":"no"}">${x.valor==="si"?"Asistirá":"No asistirá"}</span> ${esc(nombreM(m))}${x.nota?` <span class="help">«${esc(x.nota)}»</span>`:""}</li>`).join("")}</ul>`:""}</section>`;
+}
+/* ===== Resumen del órgano ===== */
+function resumenOrgano(id,o){
+  const ses=sesionesDe(id),ahora=new Date().toISOString(),vig=vigentesOrg(o),anio=ahora.slice(0,4);
+  const abiertas=ses.filter(s=>s.estado==="borrador"||s.estado==="convocada").sort((a,b)=>(a.fechaISO||"").localeCompare(b.fechaISO||""));
+  const prox=abiertas.find(s=>s.fechaISO>=ahora)||abiertas[abiertas.length-1];
+  const tareas=[];
+  ses.filter(s=>s.estado==="celebrada").forEach(s=>tareas.push({t:`Redactar y firmar el acta de la sesión ${s.numero}`,sid:s.id,f:"acta",k:"warn"}));
+  ses.filter(s=>s.estado==="convocada"&&s.fechaISO<ahora).forEach(s=>tareas.push({t:`Anotar la celebración de la sesión ${s.numero}`,sid:s.id,f:"celebracion",k:"warn"}));
+  ses.filter(s=>s.estado==="borrador"&&s.fechaISO>=ahora).forEach(s=>tareas.push({t:`Convocar la sesión ${s.numero} (${cuandoTxt(s.fechaISO)})`,sid:s.id,f:"convocatoria",k:"nav"}));
+  ses.filter(s=>s.estado==="convocada").forEach(s=>{const n=solicitudesDeleg(o,s,s.id).filter(x=>!x.dec).length;if(n)tareas.push({t:`${n} ${n===1?"delegación de voto pendiente":"delegaciones de voto pendientes"} en la sesión ${s.numero}`,sid:s.id,f:"celebracion",k:"warn",v:"delegaciones"})});
+  ses.filter(s=>s.acta&&s.acta.firmado&&!s.acta.aprobada).forEach(s=>tareas.push({t:`Registrar la aprobación del acta de la sesión ${s.numero}`,sid:s.id,f:"acta",k:"nav"}));
+  if(o.ratificaAltas){const n=solicitudesOrgano(o).filter(x=>!ses.some(s=>s.estado!=="cerrada"&&(s.admisiones||[]).some(a=>a.num===x.num))).length;if(n)tareas.push({t:`${n} ${n===1?"alta pendiente":"altas pendientes"} de ratificación sin incluir en ninguna sesión`,nueva:true,k:"warn"})}
+  const celeb=ses.filter(s=>(s.estado==="celebrada"||s.estado==="cerrada")&&(s.fecha||"").startsWith(anio));
+  const acuerdos=ses.filter(s=>(s.fecha||"").startsWith(anio)).reduce((n,s)=>n+(s.acuerdos||[]).filter((a,i)=>a.texto&&votable(tipoPunto(s,i))).length,0);
+  const asistM=celeb.length?Math.round(celeb.reduce((t,s)=>{const q=quorum(o,s);return t+(q.N?q.pres/q.N:0)},0)/celeb.length*100):null;
+  let tarjeta;
+  if(prox){const c=estadoConv(prox),ms=miembrosDe(o,(prox.fecha||"").slice(0,10)),r=ms.map(m=>((S.votos[m.uid]||{})[prox.id]||{})._asist),si=r.filter(x=>x&&x.valor==="si").length,no=r.filter(x=>x&&x.valor!=="si").length;
+    const accion=prox.estado==="borrador"?["convocatoria","Convocar"]:prox.fechaISO<ahora?["celebracion","Anotar la celebración"]:["convocatoria","Ver la convocatoria"];
+    tarjeta=`<div class="prox"><div class="prox-f"><span class="prox-d">${esc(isoD(diaCanario(prox.fechaISO)).slice(8,10))}</span><span class="prox-m">${esc(["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+isoD(diaCanario(prox.fechaISO)).slice(5,7)-1])}</span><span class="prox-h">${horaC(prox.fechaISO)} h</span></div>
+      <div class="prox-c"><span class="help">Próxima sesión · ${esc(cuandoTxt(prox.fechaISO))}</span><b>Sesión ${esc(tipoSesT(prox.tipo).toLowerCase())} ${esc(prox.numero)}</b>
+        <span class="help">${esc(lbl(MODALIDAD,prox.modalidad))}${prox.lugar?` · ${esc(prox.lugar)}`:""} · ${(prox.orden||[]).length} ${(prox.orden||[]).length===1?"punto":"puntos"} en el orden del día</span>
+        <div class="prox-k">${estSes(prox.estado)}${c?`<span class="chip">${c.acc} de ${c.total} han abierto la convocatoria</span>`:""}${prox.convocatoria?`<span class="chip si">${si} asistirán</span><span class="chip no">${no} no</span><span class="chip">${ms.length-si-no} sin responder</span>`:""}</div></div>
+      <div class="prox-a"><button class="btn primary" data-act="ses-fase-ir" data-id="${esc(prox.id)}" data-f="${accion[0]}">${accion[1]}</button><button class="btn quiet small" data-act="ses-fase-ir" data-id="${esc(prox.id)}" data-f="preparacion">Abrir la sesión</button></div></div>`}
+  else tarjeta=`<div class="prox vacio"><div class="prox-c"><b>No hay ninguna sesión en preparación</b><span class="help">Prepare la próxima: el orden del día se arma por bloques y la sede comprueba la antelación y el quórum.</span></div><div class="prox-a"><button class="btn primary" data-act="ses-nueva">Preparar una sesión</button></div></div>`;
+  const F=ponderaOrg(o)?vig.filter(m=>claseM(m)==="fundadora").length:0;
+  return `${tarjeta}
+  <div class="org-stats"><div><b>${ses.filter(s=>(s.fecha||"").startsWith(anio)).length}</b><span>sesiones en ${anio}</span></div><div><b>${celeb.length}</b><span>celebradas</span></div><div><b>${acuerdos}</b><span>acuerdos adoptados</span></div><div><b>${asistM==null?"—":asistM+" %"}</b><span>asistencia media</span></div></div>
+  <div class="org-cols"><section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Pendiente</h3><span class="n-chip">${tareas.length}</span></div>
+      ${tareas.length?`<ul class="tareas">${tareas.map(x=>`<li class="${x.k}"><span>${esc(x.t)}</span>${x.nueva?`<button class="btn small" data-act="ses-nueva">Preparar sesión</button>`:`<button class="btn small" data-act="ses-fase-ir" data-id="${esc(x.sid)}" data-f="${x.f}" ${x.v?`data-v="${x.v}"`:""}>Ir</button>`}</li>`).join("")}</ul>`:`<p class="help">Todo al día.</p>`}
+      <div class="sh-row" style="margin-top:1.4rem"><h3 class="sh" style="font-size:1.02rem">Últimas sesiones</h3><button class="btn small quiet" data-act="org-tab" data-t="sesiones">Ver todas</button></div>
+      ${ses.length?`<ul class="ult-ses">${ses.slice(0,5).map(s=>`<li><button type="button" data-act="ses-abrir" data-id="${esc(s.id)}"><span class="num">${esc(s.numero)}</span><span>${esc(tipoSesT(s.tipo))} · ${s.fechaISO?canaria(s.fechaISO,false).slice(0,10):"—"}</span>${estSes(s.estado)}</button></li>`).join("")}</ul>`:`<p class="help">Todavía no hay sesiones.</p>`}</section>
+    <aside><section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Composición</h3><button class="btn small quiet" data-act="org-tab" data-t="composicion">Gestionar</button></div>
+      <p class="help" style="margin:-.3rem 0 .7rem">${vig.length} ${vig.length===1?"miembro vigente":"miembros vigentes"}${esCenso(o)?" · todas las personas asociadas":""}${ponderaOrg(o)?` · ${F} ${F===1?"fundadora":"fundadoras"} y ${vig.length-F} de número`:""}</p>
+      <ul class="avatares">${vig.slice(0,14).map(m=>`<li title="${esc(nombreM(m))} · ${esc(m.cargo)}"><span class="ini">${esc(inicialesM(m))}</span><span class="av-t"><b>${esc(nombreM(m))}</b><span>${esc(m.cargo)}</span></span></li>`).join("")}${vig.length>14?`<li class="mas">+${vig.length-14}</li>`:""}</ul>
+      ${ponderaOrg(o)?`<p class="help" style="margin:.8rem 0 0">${esc(valorVotoTxt(o))}</p>`:""}</section>
+    <section class="blk"><h3 class="sh" style="font-size:1.02rem">Reglas básicas</h3><dl class="kv mini">
+      <dt>Antelación</dt><dd>${diasTxt((o.normas||{}).antOrd.n,(o.normas||{}).antOrd.u)} (ordinarias)</dd><dt>Quórum</dt><dd>${esc(lbl(QUORUM,(o.normas||{}).quorum1))}</dd><dt>Acuerdos</dt><dd>${esc(lbl(MAYORIA,(o.normas||{}).mayoria))}</dd><dt>Delegación</dt><dd>${((o.normas||{}).delegacion||{}).permitida?"Permitida":"No permitida"}</dd></dl></section></aside></div>`;
+}
+
 /* Convocatoria: se firma en la sede y se notifica a cada miembro */
 function seccionConvocatoria(orgId,o,sid,s){
   const vig=vigentesOrg(o);
@@ -3997,12 +4150,12 @@ async function pdfOrgDoc(m){
 function textoConvocatoria(o,s){
   const seg=(o.normas||{}).segunda?`, y a las ${horaC(new Date(Date.parse(s.fechaISO)+o.normas.segunda*6e4).toISOString())} horas en segunda convocatoria`:"";
   const donde=s.modalidad==="presencial"?`en ${s.lugar}`:s.modalidad==="telematica"?`por medios telemáticos, a través del enlace ${s.enlace}`:`en ${s.lugar} y, de forma telemática, a través del enlace ${s.enlace}`;
-  return `Por orden de la Presidencia, se convoca a los miembros del ${o.nombre} a la sesión ${tipoSesT(s.tipo).toLowerCase()} que se celebrará el ${diaSesion(s.fechaISO)}, a las ${horaC(s.fechaISO)} horas en primera convocatoria${seg}, ${donde}, con el siguiente orden del día:`;
+  return `Por orden de la Presidencia, se convoca a los miembros ${delOrg(o)} a la sesión ${tipoSesT(s.tipo).toLowerCase()} que se celebrará el ${diaSesion(s.fechaISO)}, a las ${horaC(s.fechaISO)} horas en primera convocatoria${seg}, ${donde}, con el siguiente orden del día:`;
 }
 async function componerConvocatoria(o,s,c,numero,fechaISO,csv){
   const cg=firmanteOrg(o,c.cargoId);
-  const base=await pdfOrgDoc({organo:o.nombre,cajaT:"CONVOCATORIA",cajaN:`Nº ${numero}`,cajaSub:`Sesión ${s.numero}`,destinatarios:`Miembros del ${o.nombre}`,fechaDoc:fechaISO,
-    titulo:`Convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} del ${o.nombre}`,
+  const base=await pdfOrgDoc({organo:o.nombre,cajaT:"CONVOCATORIA",cajaN:`Nº ${numero}`,cajaSub:`Sesión ${s.numero}`,destinatarios:`Miembros ${delOrg(o)}`,fechaDoc:fechaISO,
+    titulo:`Convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} ${delOrg(o)}`,
     secciones:[{texto:textoConvocatoria(o,s)},{h:"Orden del día",lista:puntosDe(s).map(p=>p.texto+(p.ponente?` (presenta: ${p.ponente})`:""))},...(puntosDe(s).some(p=>p.propuesta)?[{h:"Propuestas de acuerdo",lista:puntosDe(s).map((p,i)=>p.propuesta?`Punto ${i+1}. ${p.propuesta}`:"").filter(Boolean)}]:[]),...((s.admisiones||[]).length?[{h:o.ratificaAltas?"Altas acordadas por la Presidencia que se someten a ratificación":"Solicitudes de admisión y baja que se someten a acuerdo",lista:s.admisiones.map(x=>`${admTxt(x)}: ${x.nombre} · expediente ${x.num}`)}]:[]),...(ponderaOrg(o)?[{h:"Valor del voto",texto:valorVotoTxt(o,(s.fecha||"").slice(0,10))}]:[]),{texto:`La documentación relativa a los asuntos del orden del día está a su disposición en el espacio del órgano de la sede electrónica del Instituto.${c.texto&&c.texto.trim()?"\n\n"+c.texto.trim():""}`}],
     firma:{lugar:c.lugar||CFG.lugarFirma,cargo:cg.cargo,calidad:calidadTxt(c),nombre:nombreCargo(cg)}});
   return sellarPdf(base,{lineas:[`INSTITUTO CANARIO DE GOBIERNO Y SOCIEDAD · CONVOCATORIA Nº ${numero} · ${o.nombre.toUpperCase()}`,
@@ -4027,8 +4180,8 @@ async function convocar(orgId,sid){
     const ahora=new Date().toISOString(),anio=+hoyCanarias().slice(0,4),{ordinal,numero}=siguienteNumero(anio),csv=nuevoCsv(),actoId="acto-"+anio+"-"+String(ordinal).padStart(4,"0")+"-"+rid();
     const bytes=await componerConvocatoria(o,s,c,numero,ahora,csv),huella=await sha256Hex(bytes),pags=(await infoPdf(bytes)).paginas;
     const token=tokenOrg(),partesOrg=await subirPdf("pdf_org",token,bytes),partes=await subirPdf("actos_pdf",actoId,bytes);
-    const asunto=`Convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} ${s.numero} del ${o.nombre}`;
-    const acto={numero,anio,ordinal,tipo:"convocatoria",asunto,organo:o.nombre,expediente:`Sesión ${s.numero}`,uid:"",interesado:`Miembros del ${o.nombre}`,proc:"organo",procNombre:o.nombre,efecto:"",plazo:0,recurso:"ninguno",pieTxt:"",origen:"texto",
+    const asunto=`Convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} ${s.numero} ${delOrg(o)}`;
+    const acto={numero,anio,ordinal,tipo:"convocatoria",asunto,organo:o.nombre,expediente:`Sesión ${s.numero}`,uid:"",interesado:`Miembros ${delOrg(o)}`,proc:"organo",procNombre:o.nombre,efecto:"",plazo:0,recurso:"ninguno",pieTxt:"",origen:"texto",
       firmante:{cargoId:c.cargoId,cargo:cg.cargo,organoCargo:cg.organo||o.nombre,nombre:cg.nombre,apellidos:cg.apellidos,dni:cg.dni},calidad:c.calidad,delegante:c.calidad==="titular"?"":c.delegante.trim(),lugar:c.lugar||"",
       firmado:ahora,firmadoPor:S.uid||"",csv,pdf:{partes,huella,paginas:pags,tam:bytes.length},notificaciones:[],sesion:{org:orgId,ses:sid}};
     await db.doc("actos/"+actoId).set(acto);S.actos[actoId]=acto;
@@ -4050,7 +4203,7 @@ function avisoConvocatoria(o,s){
 
 Asunto: Convocatoria · ${o.nombre} · sesión ${tipoSesT(s.tipo).toLowerCase()} del ${diaSesion(s.fechaISO)}
 
-Le informamos de que se ha puesto a su disposición, en su carpeta de la sede electrónica del Instituto Canario de Gobierno y Sociedad, la convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} del ${o.nombre} que se celebrará el ${fechaSesion(s.fechaISO)}.
+Le informamos de que se ha puesto a su disposición, en su carpeta de la sede electrónica del Instituto Canario de Gobierno y Sociedad, la convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} ${delOrg(o)} que se celebrará el ${fechaSesion(s.fechaISO)}.
 
 Puede consultar la convocatoria y la documentación de la sesión en:
 ${SEDE_ENLACE}#notificaciones
@@ -4070,7 +4223,7 @@ async function guardarCelebracion(sid,cerrar){
       if(!a.asent&&hayVotosClase(x)){const r=resultadoPonderado(o,s,x);x.favor=String(r.favorP);x.contra=String(r.contraP);x.abst=String(r.abstP);x.ponderado=r.vv.aplica?{favor:+r.favor.toFixed(4),contra:+r.contra.toFixed(4),abst:+r.abst.toFixed(4)}:null}}
     return x});
   const upd={asistencia:S.cel.asistencia,acuerdos};if((s.admisiones||[]).length)upd.admDec=S.cel.adm||s.admDec||{};if(cerrar){upd.estado="celebrada";upd.celebrada=new Date().toISOString()}
-  try{await db.doc("sesiones/"+sid).update(upd);Object.assign(s,upd);await sincronizarOrgano(s.org);traza(cerrar?"ses.celebrada":"ses.guardar",`Sesión ${s.numero}${cerrar?" celebrada":": asistencia y acuerdos"}`);toast(cerrar?"Sesión celebrada. Ya puede redactar el acta.":"Guardado");render(true)}
+  try{await db.doc("sesiones/"+sid).update(upd);Object.assign(s,upd);await sincronizarOrgano(s.org);traza(cerrar?"ses.celebrada":"ses.guardar",`Sesión ${s.numero}${cerrar?" celebrada":": asistencia y acuerdos"}`);toast(cerrar?"Sesión celebrada. Ya puede redactar el acta.":"Guardado");if(cerrar)S.sesTab={sid,t:"acta"};render(true)}
   catch(e){toast("No se ha podido guardar.")}
 }
 /* Acta */
@@ -4080,7 +4233,7 @@ function plantillaActa(o,s){
   const donde=s.modalidad==="presencial"?`en ${s.lugar}`:s.modalidad==="telematica"?"por medios telemáticos":`en ${s.lugar} y por medios telemáticos`;
   const vots=Object.values(s.votaciones||{}).filter(v=>v.estado==="cerrada");
   const res=a=>txtVotacion(o,s,a,false);
-  return `Siendo las ${horaC(s.fechaISO)} horas del ${diaSesion(s.fechaISO)}, se reúne ${donde} el ${o.nombre} en sesión ${tipoSesT(s.tipo).toLowerCase()}, en primera convocatoria, bajo la presidencia de ${presi?nombreM(presi):"[indique quién preside]"} y actuando como ${secr?secr.cargo.toLowerCase():"secretario/a"} ${secr?nombreM(secr):"[indique quién actúa como secretario/a]"}, con la asistencia de las siguientes personas:
+  return `Siendo las ${horaC(s.fechaISO)} horas del ${diaSesion(s.fechaISO)}, se reúne ${donde} ${conArticulo(o.nombre)} en sesión ${tipoSesT(s.tipo).toLowerCase()}, en primera convocatoria, bajo la presidencia de ${presi?nombreM(presi):"[indique quién preside]"} y actuando como ${secr?secr.cargo.toLowerCase():"secretario/a"} ${secr?nombreM(secr):"[indique quién actúa como secretario/a]"}, con la asistencia de las siguientes personas:
 
 ${pres.map(m=>`- ${nombreM(m)} (${m.cargo})`).join("\n")||"- [indique los asistentes]"}
 ${exc.length?`\nExcusan su asistencia: ${exc.map(nombreM).join(", ")}.`:""}${aus.length?`\nNo asisten: ${aus.map(nombreM).join(", ")}.`:""}
@@ -4128,7 +4281,7 @@ function validarActa(){const a=S.actaF,e={},cg=firmanteOrg(S.organos[(S.sesiones
 async function componerActa(o,s,fechaISO,csv){
   const a=S.actaF,cg=firmanteOrg(o,a.cargoId);
   let base=a.origen==="pdf"?S.actaPdf.bytes:await pdfOrgDoc({organo:o.nombre,cajaT:"ACTA",cajaN:`Sesión ${s.numero}`,cajaSub:diaSesion(s.fechaISO),fechaDoc:fechaISO,
-    titulo:`Acta de la sesión ${tipoSesT(s.tipo).toLowerCase()} del ${o.nombre} celebrada el ${diaSesion(s.fechaISO)}`,secciones:[{texto:a.texto}],
+    titulo:`Acta de la sesión ${tipoSesT(s.tipo).toLowerCase()} ${delOrg(o)} celebrada el ${diaSesion(s.fechaISO)}`,secciones:[{texto:a.texto}],
     firma:{lugar:a.lugar||CFG.lugarFirma,cargo:cg.cargo,calidad:calidadTxt(a),nombre:nombreCargo(cg),vb:a.vb||"",vbNombre:a.vbNombre||""}});
   return sellarPdf(base,{lineas:[`INSTITUTO CANARIO DE GOBIERNO Y SOCIEDAD · ACTA DE LA SESIÓN ${s.numero} · ${o.nombre.toUpperCase()}`,
     `Firmada electrónicamente en la sede por ${nombreCargo(cg)} (DNI ${dniParcial(cg.dni)}), ${cg.cargo}${calidadTxt(a)}, el ${canaria(fechaISO,true).replace(" "," a las ")} (hora de Canarias)${a.vbNombre?` · Vº Bº ${a.vbNombre}`:""}`,
@@ -4282,45 +4435,102 @@ async function revocarDecisionDeleg(sid,mid){
 /* Celebración: confirmaciones, asistencia, delegaciones, votaciones y acuerdos */
 function seccionCelebracion(orgId,o,sid,s){
   if(S.celFor!==sid){S.cel={asistencia:{...(s.asistencia||{})},acuerdos:(s.orden||[]).map((p,i)=>({...{texto:"",favor:"",contra:"",abst:"",asent:false,igual:false,favorF:"",favorN:"",contraF:"",contraN:"",abstF:"",abstN:""},...((s.acuerdos||[])[i]||{}),punto:p}))};S.celFor=sid}
-  const ms=miembrosDe(o,(s.fecha||"").slice(0,10)),q=quorum(o,{...s,asistencia:S.cel.asistencia}),editable=s.estado==="convocada"||s.estado==="celebrada";
-  const vots=Object.entries(s.votaciones||{}).map(([id,v])=>({id,...v})),nv=S.nuevaVot&&S.nuevaVot.ses===sid?S.nuevaVot:null,ahora=new Date().toISOString();
-  const conf=m=>{const x=((S.votos[m.uid]||{})[sid]||{})._asist;return x?`<span class="help">${x.valor==="si"?"Confirmó que asiste":"Avisó de que no asiste"} · ${canaria(x.fecha,false)}${x.nota?` · «${esc(x.nota)}»`:""}</span>`:'<span class="help">Sin confirmar</span>'};
+  const ms=miembrosDe(o,(s.fecha||"").slice(0,10)),q=quorum(o,{...s,asistencia:S.cel.asistencia}),editable=s.estado==="convocada"||s.estado==="celebrada",ahora=new Date().toISOString();
+  const cv=S.celVista&&S.celVista.sid===sid?S.celVista:(S.celVista={sid,v:Object.keys(S.cel.asistencia||{}).length?"puntos":"asistencia",p:0});
+  const anotados=ms.filter(m=>S.cel.asistencia[m.mid]).length,pend=solicitudesDeleg(o,s,sid).filter(x=>!x.dec).length,abiertas=Object.values(s.votaciones||{}).filter(v=>v.estado!=="cerrada").length;
+  const est=S.cel.acuerdos.map((a,i)=>estadoPunto(s,i,a)),hechos=est.filter(x=>x==="hecho").length;
+  const seg=(k,t,b,alerta)=>`<button type="button" role="tab" class="seg-b ${cv.v===k?"on":""}" aria-selected="${cv.v===k}" data-act="cel-vista" data-v="${k}">${t}${b!==""?` <span class="seg-n ${alerta?"alerta":""}">${b}</span>`:""}</button>`;
+  let cuerpo;
+  if(cv.v==="asistencia")cuerpo=tablaAsistencia(o,s,sid,ms,editable);
+  else if(cv.v==="delegaciones")cuerpo=seccionDelegaciones(orgId,o,sid,s);
+  else if(cv.v==="votaciones")cuerpo=seccionVotaciones(o,s,sid,editable,null);
+  else cuerpo=panelPuntos(o,s,sid,editable,est);
+  return `${barraQuorum(o,s,q,ms)}
+  <div class="seg" role="tablist" aria-label="Partes de la celebración">${seg("asistencia","Asistencia",`${anotados}/${ms.length}`,anotados<ms.length)}${seg("delegaciones","Delegaciones",pend?pend:"",pend>0)}${seg("votaciones","Votaciones en la sede",abiertas?abiertas:"",abiertas>0)}${seg("puntos","Orden del día",`${hechos}/${est.length}`,false)}</div>
+  ${cuerpo}
+  ${editable?`<div class="cel-pie"><span class="help grow">${s.estado==="convocada"?(s.fechaISO>ahora?"Podrá dar la sesión por celebrada a partir de su fecha.":"Guarde la asistencia y los acuerdos, y dé la sesión por celebrada para redactar el acta."):"Puede seguir corrigiendo estos datos hasta firmar el acta."}</span>
+      <button class="btn" data-act="cel-guardar" data-id="${esc(sid)}">Guardar</button>${s.estado==="convocada"?`<button class="btn primary" data-act="cel-cerrar" data-id="${esc(sid)}" ${s.fechaISO>ahora?"disabled":""}>Dar por celebrada</button>`:""}</div>`:""}`;
+}
+/* Barra con el quórum en directo */
+function barraQuorum(o,s,q,ms){
+  const as=S.cel.asistencia||{},n={asiste:0,excusa:0,ausente:0,sin:0};ms.forEach(m=>{const v=as[m.mid];n[v||"sin"]=(n[v||"sin"]||0)+1});
+  const pc=q.N?Math.min(100,q.pres/q.N*100):0,rq=q.N?Math.min(100,q.req/q.N*100):0,vv=ponderaOrg(o)?valorVoto(o,(s.fecha||"").slice(0,10)):null;
+  return `<div class="cel-vivo ${q.ok?"ok":"no"}" id="cel-vivo" aria-live="polite">
+    <div class="cv-q"><div class="cv-t"><b>${q.N?(q.ok?"Hay quórum":"Todavía sin quórum"):"Sin miembros con voto"}</b><span>${q.pres} de ${q.N} con voto${q.deleg?` · ${q.deleg} por delegación`:""} · se necesitan ${q.req} (${esc(lbl(QUORUM,(o.normas||{}).quorum1).toLowerCase())})</span></div>
+      <div class="cv-bar" role="img" aria-label="${q.pres} de ${q.N} presentes; quórum ${q.req}"><i style="width:${pc}%"></i><em style="left:${rq}%"></em></div></div>
+    <div class="cv-n"><span><b>${n.asiste}</b>asisten</span><span><b>${n.excusa}</b>excusan</span><span><b>${n.ausente}</b>no asisten</span><span class="${n.sin?"sin":""}"><b>${n.sin}</b>sin anotar</span>${vv?`<span title="${esc(valorVotoTxt(o,(s.fecha||"").slice(0,10)))}"><b>${vv.aplica?pct(vv.vF)+" · "+pct(vv.vN):"1 = 1"}</b>${vv.aplica?"voto fundadora · número":"voto igual"}</span>`:""}</div></div>`;
+}
+function tablaAsistencia(o,s,sid,ms,editable){
+  const conf=m=>{const x=((S.votos[m.uid]||{})[sid]||{})._asist;return x?`<span class="conf ${x.valor==="si"?"si":"no"}">${x.valor==="si"?"Confirmó que asiste":"Avisó de que no asiste"}</span><span class="help">${canaria(x.fecha,false)}${x.nota?` · «${esc(x.nota)}»`:""}</span>`:'<span class="help">Sin respuesta</span>'};
   const hayConf=ms.some(m=>((S.votos[m.uid]||{})[sid]||{})._asist);
-  return `<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Asistencia</h3>${editable&&hayConf?`<button class="btn small quiet" data-act="cel-confirmaciones" data-id="${esc(sid)}">Rellenar con las confirmaciones</button>`:""}</div>
-    <div class="tbl"><table><thead><tr><th>Miembro</th><th>Confirmación previa</th><th>Asistencia</th></tr></thead><tbody>${ms.map(m=>{const d=(s.delegaciones||{})[m.mid];return `<tr><td>${esc(nombreM(m))}<br><span class="help">${esc(m.cargo)}${m.voto===false?" · solo voz":""}${d&&d.estado==="aprobada"?` · delega en ${esc(d.aNombre)}`:""}</span></td><td>${conf(m)}</td>
-      <td><select data-b="cel:asistencia.${m.mid}" aria-label="Asistencia de ${esc(nombreM(m))}" ${editable?"":"disabled"}><option value="">Sin indicar</option>${ASIST.map(([k,t])=>`<option value="${k}" ${S.cel.asistencia[m.mid]===k?"selected":""}>${t}</option>`).join("")}</select></td></tr>`}).join("")}</tbody></table></div>
-    <p class="help" id="quorum-txt" style="margin:.6rem 0 0">${quorumTxt(q,o)}</p>${ponderaOrg(o)?`<p class="help" style="margin:.4rem 0 0">${esc(valorVotoTxt(o,(s.fecha||"").slice(0,10)))}</p>`:""}</section>
-  ${seccionDelegaciones(orgId,o,sid,s)}
-  <section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Votaciones en la sede</h3>${editable&&!nv?`<button class="btn small" data-act="vot-nueva" data-id="${esc(sid)}">Nueva votación</button>`:""}</div>
-    <p class="help" style="margin:-.3rem 0 .8rem">Los miembros con voto votan desde su espacio del órgano, también por quienes les hayan delegado su voto. En las votaciones nominales consta quién votó qué; en las secretas solo consta quién ha votado.</p>
-    ${nv?`<form id="f-vot" class="fs" novalidate style="margin-bottom:1rem"><legend><span>+</span>Nueva votación</legend><div class="fs-grid" style="margin-top:.6rem">
+  return `<section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Asistencia</h3><span style="display:flex;gap:.4rem;flex-wrap:wrap">${editable?`<button class="btn small" data-act="cel-todos" data-id="${esc(sid)}">Marcar a todos como presentes</button>`:""}${editable&&hayConf?`<button class="btn small quiet" data-act="cel-confirmaciones" data-id="${esc(sid)}">Rellenar con las confirmaciones</button>`:""}</span></div>
+    <ul class="asist">${ms.map(m=>{const d=(s.delegaciones||{})[m.mid],v=S.cel.asistencia[m.mid]||"";return `<li class="as-${v||"sin"}"><span class="ini" aria-hidden="true">${esc(inicialesM(m))}</span>
+      <span class="as-p"><b>${esc(nombreM(m))}</b><span class="help">${esc(m.cargo)}${m.voto===false?" · solo voz":""}${d&&d.estado==="aprobada"?` · delega en ${esc(d.aNombre)}`:""}${ponderaOrg(o)?` · ${claseTxt(claseM(m)).toLowerCase()}`:""}</span></span>
+      <span class="as-c">${conf(m)}</span>
+      <span class="as-b" role="group" aria-label="Asistencia de ${esc(nombreM(m))}">${ASIST.map(([k,t])=>`<button type="button" class="${v===k?"on":""} b-${k}" data-act="cel-asist" data-m="${esc(m.mid)}" data-v="${k}" aria-pressed="${v===k}" ${editable?"":"disabled"}>${{asiste:"Asiste",excusa:"Excusa",ausente:"No asiste"}[k]}</button>`).join("")}</span></li>`}).join("")}</ul>
+    <p class="help" id="quorum-txt" style="margin:.6rem 0 0">${quorumTxt(quorum(o,{...s,asistencia:S.cel.asistencia}),o)}</p></section>`;
+}
+const inicialesM=m=>((m.nombre||"").trim()[0]||"")+((m.apellidos||"").trim()[0]||"");
+const hayVotos=a=>["favor","contra","abst"].some(k=>a[k]!==""&&a[k]!=null)||hayVotosClase(a);
+function estadoPunto(s,i,a){const t=tipoPunto(s,i),tx=String(a.texto||"").trim();
+  if(t==="ratificacion"){const L=s.admisiones||[],d=(S.cel&&S.cel.adm)||s.admDec||{},n=L.filter(x=>(d[x.num]||{}).d).length;return L.length&&n===L.length&&tx?"hecho":n||tx?"parcial":"pendiente"}
+  if(votable(t))return tx&&(a.asent||hayVotos(a))?"hecho":tx||a.asent||hayVotos(a)?"parcial":"pendiente";
+  if(t==="informativo")return tx?"hecho":"pendiente";
+  return tx?"hecho":"pendiente"}
+const ICO_EP={hecho:"✓",parcial:"◐",pendiente:"○"},TXT_EP={hecho:"Tratado",parcial:"A medias",pendiente:"Pendiente"};
+function panelPuntos(o,s,sid,editable,est){
+  const N=S.cel.acuerdos.length,i=Math.min(Math.max(0,S.celVista.p||0),N-1),a=S.cel.acuerdos[i];if(!a)return `<p class="help">La sesión no tiene puntos.</p>`;
+  const t=tipoPunto(s,i);
+  return `<div class="cel-puntos"><nav class="cel-lista" aria-label="Puntos del orden del día">${S.cel.acuerdos.map((x,k)=>{const tp=tipoPunto(s,k);return `<button type="button" class="cl-it ${k===i?"on":""} ${TIPOS_PUNTO[tp].c}" data-act="cel-punto" data-i="${k}" aria-current="${k===i}"><span class="cl-n">${k+1}</span><span class="cl-t">${esc(x.punto)}<span class="cl-s">${TIPOS_PUNTO[tp].t}</span></span><span class="cl-e ep-${est[k]}" title="${TXT_EP[est[k]]}">${ICO_EP[est[k]]}</span></button>`}).join("")}</nav>
+    <div class="cel-actual"><div class="cel-paso"><span class="help">Punto ${i+1} de ${N}</span><span class="ep ep-${est[i]}">${ICO_EP[est[i]]} ${TXT_EP[est[i]]}</span></div>
+      ${t==="ratificacion"?seccionAdmCelebracion(o,sid,s,true):""}
+      ${editorAcuerdo(o,s,sid,i,a,editable)}
+      ${votable(t)&&t!=="ratificacion"?seccionVotaciones(o,s,sid,editable,i+1):""}
+      <div class="cel-nav"><button type="button" class="btn" data-act="cel-punto" data-i="${i-1}" ${i===0?"disabled":""}>← Punto anterior</button><span class="grow"></span><button type="button" class="btn ${i<N-1?"primary":""}" data-act="cel-punto" data-i="${i+1}" ${i>=N-1?"disabled":""}>Punto siguiente →</button></div>
+    </div></div>`;
+}
+function editorAcuerdo(o,s,sid,i,a,editable){
+  return `<div class="acuerdo ${TIPOS_PUNTO[tipoPunto(s,i)].c}">${cabPunto(s,i,a,editable,sid)}
+      ${inpB(`cel:acuerdos.${i}.texto`,{label:etqPunto(tipoPunto(s,i)),type:"textarea",value:a.texto,full:true,extra:`style="min-height:6rem" ${editable?"":"disabled"} placeholder="${phPunto(tipoPunto(s,i))}"`})}
+      ${!votable(tipoPunto(s,i))?`</div>`:`<div class="acuerdo-v"><label class="chk"><input type="checkbox" data-b="cel:acuerdos.${i}.asent" data-rr="1" ${a.asent?"checked":""} ${editable?"":"disabled"}><span>Por asentimiento</span></label>
+        ${ponderaOrg(o)?`<label class="chk"><input type="checkbox" data-b="cel:acuerdos.${i}.igual" data-rr="1" ${a.igual?"checked":""} ${editable?"":"disabled"}><span>Voto igual (art. 10.2.d)</span></label></div>
+          ${a.asent?"":`<div class="acuerdo-v">${[["F","Fundadoras"],["N","De número"]].map(([c,t])=>`<span class="help" style="min-width:6.5rem">${t}</span>${["favor","contra","abst"].map(k=>`<label>${{favor:"A favor",contra:"En contra",abst:"Abst."}[k]} <input type="number" min="0" data-b="cel:acuerdos.${i}.${k}${c}" data-rr="1" value="${esc(a[k+c]??"")}" ${editable?"":"disabled"}></label>`).join("")}`).join('</div><div class="acuerdo-v">')}</div>`}
+          ${hayVotosClase(a)&&!a.asent?resultadoVisual(o,s,a):""}</div>`
+        :`${a.asent?"":["favor","contra","abst"].map(k=>`<label>${{favor:"A favor",contra:"En contra",abst:"Abstenciones"}[k]} <input type="number" min="0" data-b="cel:acuerdos.${i}.${k}" data-rr="1" value="${esc(a[k])}" ${editable?"":"disabled"}></label>`).join("")}</div>${!a.asent&&hayVotos(a)?resultadoVisual(o,s,a):""}</div>`}`}`;
+}
+/* Resultado de la votación anotada: barra a favor / en contra / abstenciones */
+function resultadoVisual(o,s,a){
+  let f,c,b,txt;if(ponderaOrg(o)&&hayVotosClase(a)){const r=resultadoPonderado(o,s,a);f=r.favor;c=r.contra;b=r.abst;txt=txtVotacion(o,s,a,false)}
+  else{f=+a.favor||0;c=+a.contra||0;b=+a.abst||0;txt=txtVotacion(o,s,a,false)}
+  const T=f+c+b||1,ok=f>c;
+  return `<div class="res-v"><div class="rv-bar" aria-hidden="true"><i class="f" style="width:${f/T*100}%"></i><i class="c" style="width:${c/T*100}%"></i><i class="a" style="width:${b/T*100}%"></i></div>
+    <p class="help" style="margin:.35rem 0 0"><span class="st ${ok?"ok":"bad"}"><i></i>${ok?"Aprobado":"No aprobado"}</span> ${esc(txt.replace(/^Votación: /,""))}</p></div>`;
+}
+function seccionVotaciones(o,s,sid,editable,punto){
+  const nv=S.nuevaVot&&S.nuevaVot.ses===sid?S.nuevaVot:null,ahora=new Date().toISOString();
+  const vots=Object.entries(s.votaciones||{}).map(([id,v])=>({id,...v})).filter(v=>punto==null||String(v.punto)===String(punto));
+  const formAqui=nv&&(punto==null||String(nv.punto)===String(punto));
+  if(punto!=null&&!vots.length&&!formAqui)return editable?`<div class="vot-mini"><span class="help">¿Votan los miembros desde su espacio de la sede?</span><button class="btn small" data-act="vot-nueva" data-id="${esc(sid)}" data-punto="${punto}">Abrir una votación sobre este punto</button></div>`:"";
+  return `<section class="blk" ${punto!=null?'style="margin-top:1rem"':'style="margin-top:0"'}><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">${punto!=null?"Votación en la sede sobre este punto":"Votaciones en la sede"}</h3>${editable&&!nv?`<button class="btn small" data-act="vot-nueva" data-id="${esc(sid)}" ${punto!=null?`data-punto="${punto}"`:""}>Nueva votación</button>`:""}</div>
+    ${punto==null?`<p class="help" style="margin:-.3rem 0 .8rem">Los miembros con voto votan desde su espacio del órgano, también por quienes les hayan delegado su voto. En las votaciones nominales consta quién votó qué; en las secretas solo consta quién ha votado.</p>`:""}
+    ${formAqui?`<form id="f-vot" class="fs" novalidate style="margin-bottom:1rem"><legend><span>+</span>Nueva votación</legend><div class="fs-grid" style="margin-top:.6rem">
       ${inpB("nuevaVot:pregunta",{label:"Propuesta que se vota",req:true,full:true,err:(S.votErr||{}).pregunta,extra:'placeholder="Aprobación de las cuentas del ejercicio 2026"'})}
       ${selB("nuevaVot:punto",{label:"Punto del orden del día",opts:[["","Ninguno en concreto"],...(s.orden||[]).map((p,i)=>[String(i+1),`${i+1}. ${p.slice(0,60)}`]).filter((x,i)=>votable(tipoPunto(s,i)))]})}
       ${inpB("nuevaVot:hasta",{label:"Abierta hasta (hora de Canarias)",type:"datetime-local",req:true,err:(S.votErr||{}).hasta})}
       ${inpB("nuevaVot:opcionesTxt",{label:"Opciones, una por línea",type:"textarea",full:true,extra:'style="min-height:5rem"'})}
       <label class="chk full"><input type="checkbox" data-b="nuevaVot:secreta" data-rr="1" ${nv.secreta?"checked":""}><span><b>Votación secreta.</b> El voto se guarda sin el nombre de quien vota; en la sede solo consta quién ha votado y el resultado. Úsela, por ejemplo, para elegir o cesar a personas.</span></label></div>
       <div class="actions"><button type="button" class="btn quiet grow" data-act="vot-cancelar">Cancelar</button><button class="btn primary" type="submit">Abrir la votación</button></div></form>`:""}
-    ${vots.length?vots.map(v=>{const r=v.estado==="cerrada"?v.resultado:recuento(o,s,sid,v),abierta=v.estado==="abierta"&&v.hasta>ahora,oculto=v.secreta&&v.estado!=="cerrada";
+    ${vots.length?vots.map(v=>{const r=v.estado==="cerrada"?v.resultado:recuento(o,s,sid,v),abierta=v.estado==="abierta"&&v.hasta>ahora,oculto=v.secreta&&v.estado!=="cerrada",tot=Object.values(r.conteo||{}).reduce((a,b)=>a+b,0)||1;
       return `<div class="vot ${v.estado}"><div class="vot-h"><b>${esc(v.pregunta)}</b><span>${v.secreta?'<span class="flag">Secreta</span> ':""}${v.estado==="cerrada"?'<span class="st ok"><i></i>Cerrada</span>':abierta?'<span class="st warn"><i></i>Abierta</span>':'<span class="st bad"><i></i>Plazo terminado</span>'}</span></div>
-        <p class="help" style="margin:.2rem 0 .5rem">${v.punto?`Punto ${v.punto} del orden del día · `:""}${v.estado==="cerrada"?`Cerrada el ${canaria(v.cerrada,false)}`:`Hasta el ${canaria(v.hasta,false)}`} · Han votado ${r.votantes.length} de ${r.censo}</p>
-        ${oculto?`<p class="help" style="margin:0">El resultado de una votación secreta se conoce al cerrarla.</p>`:`<div class="vot-res">${(v.opciones||[]).map(x=>`<span><b>${r.conteo[x]||0}</b> ${esc(x)}${r.conteoP?` <span class="help">(${pct(r.conteoP[x]||0)})</span>`:""}</span>`).join("")}</div>${r.conteoP?`<p class="help" style="margin:.3rem 0 0">Entre paréntesis, el resultado en voto ponderado (art. 10.2 de los Estatutos).</p>`:""}`}
+        <p class="help" style="margin:.2rem 0 .5rem">${v.punto&&punto==null?`Punto ${v.punto} del orden del día · `:""}${v.estado==="cerrada"?`Cerrada el ${canaria(v.cerrada,false)}`:`Hasta el ${canaria(v.hasta,false)}`} · Han votado ${r.votantes.length} de ${r.censo}</p>
+        <div class="vot-part" aria-hidden="true"><i style="width:${r.censo?r.votantes.length/r.censo*100:0}%"></i></div>
+        ${oculto?`<p class="help" style="margin:.4rem 0 0">El resultado de una votación secreta se conoce al cerrarla.</p>`:`<div class="vot-res">${(v.opciones||[]).map(x=>`<span><b>${r.conteo[x]||0}</b> ${esc(x)}${r.conteoP?` <span class="help">(${pct(r.conteoP[x]||0)})</span>`:""}<i class="vr" style="width:${(r.conteo[x]||0)/tot*100}%"></i></span>`).join("")}</div>${r.conteoP?`<p class="help" style="margin:.3rem 0 0">Entre paréntesis, el resultado en voto ponderado (art. 10.2 de los Estatutos).</p>`:""}`}
         ${r.incidencia?`<div class="notice bad" style="margin-top:.6rem"><b>Incidencia:</b> hay ${r.papeletas} papeletas y ${r.votantes.length} votantes registrados. Revise la votación antes de dar por bueno el resultado.</div>`:""}
         ${r.votantes.length?`<details class="vot-det"><summary>${v.secreta?"Ver quién ha votado":"Ver el voto de cada miembro"}</summary><ul>${r.votantes.map(x=>`<li>${esc(x.nombre)}${x.opcion?`: <b>${esc(x.opcion)}</b>`:""}${x.delegado?` <span class="help">(emitido por ${esc(x.delegado)} por delegación)</span>`:""} <span class="help">${canaria(x.fecha,false)}</span></li>`).join("")}</ul></details>`:""}
-        ${v.estado!=="cerrada"&&editable?`<div style="margin-top:.6rem"><button class="btn small" data-act="vot-cerrar" data-ses="${esc(sid)}" data-id="${esc(v.id)}">Cerrar y proclamar el resultado</button></div>`:""}</div>`}).join(""):`<p class="help">No hay votaciones.</p>`}
-  </section>
-  ${seccionAdmCelebracion(o,sid,s)}
-  <section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Acuerdos por punto del orden del día</h3></div>
-    ${S.cel.acuerdos.map((a,i)=>`<div class="acuerdo ${TIPOS_PUNTO[tipoPunto(s,i)].c}">${cabPunto(s,i,a,editable,sid)}
-      ${inpB(`cel:acuerdos.${i}.texto`,{label:etqPunto(tipoPunto(s,i)),type:"textarea",value:a.texto,full:true,extra:`style="min-height:4rem" ${editable?"":"disabled"} placeholder="${phPunto(tipoPunto(s,i))}"`})}
-      ${!votable(tipoPunto(s,i))?`</div>`:`<div class="acuerdo-v"><label class="chk"><input type="checkbox" data-b="cel:acuerdos.${i}.asent" ${a.asent?"checked":""} ${editable?"":"disabled"}><span>Por asentimiento</span></label>
-        ${ponderaOrg(o)?`<label class="chk"><input type="checkbox" data-b="cel:acuerdos.${i}.igual" data-rr="1" ${a.igual?"checked":""} ${editable?"":"disabled"}><span>Voto igual (art. 10.2.d)</span></label></div>
-          <div class="acuerdo-v">${[["F","Fundadoras"],["N","De número"]].map(([c,t])=>`<span class="help" style="min-width:6.5rem">${t}</span>${["favor","contra","abst"].map(k=>`<label>${{favor:"A favor",contra:"En contra",abst:"Abst."}[k]} <input type="number" min="0" data-b="cel:acuerdos.${i}.${k}${c}" data-rr="1" value="${esc(a[k+c]??"")}" ${editable?"":"disabled"}></label>`).join("")}`).join('</div><div class="acuerdo-v">')}</div>
-          ${hayVotosClase(a)&&!a.asent?`<p class="help" style="margin:.4rem 0 0">${esc(txtVotacion(o,s,a,false))}</p>`:""}</div>`
-        :`${["favor","contra","abst"].map(k=>`<label>${{favor:"A favor",contra:"En contra",abst:"Abstenciones"}[k]} <input type="number" min="0" data-b="cel:acuerdos.${i}.${k}" value="${esc(a[k])}" ${editable?"":"disabled"}></label>`).join("")}</div></div>`}`}`).join("")}
-    ${editable?`<div class="actions"><span class="help grow">${s.estado==="convocada"?(s.fechaISO>ahora?"Podrá dar la sesión por celebrada a partir de su fecha.":"Guarde la asistencia y los acuerdos, y dé la sesión por celebrada para redactar el acta."):"Puede seguir corrigiendo estos datos hasta firmar el acta."}</span>
-      <button class="btn" data-act="cel-guardar" data-id="${esc(sid)}">Guardar</button>${s.estado==="convocada"?`<button class="btn primary" data-act="cel-cerrar" data-id="${esc(sid)}" ${s.fechaISO>ahora?"disabled":""}>Dar por celebrada</button>`:""}</div>`:""}
+        ${v.estado!=="cerrada"&&editable?`<div style="margin-top:.6rem"><button class="btn small" data-act="vot-cerrar" data-ses="${esc(sid)}" data-id="${esc(v.id)}">Cerrar y proclamar el resultado</button></div>`:""}</div>`}).join(""):punto==null?`<p class="help">No hay votaciones.</p>`:""}
   </section>`;
 }
+
 /* Aprobación del acta en una sesión posterior */
 function bloqueAprobacionActa(orgId,o,sid,s){
   const a=s.acta;if(!a||!a.firmado)return "";
@@ -4341,7 +4551,7 @@ const VIS_PUB=[["publica","Pública","Cualquier persona puede verla en el tabló
 function itemsPublicables(o,s){
   const l=[];
   /* Las convocatorias y las actas no se publican en el tablón: solo las ven los miembros del órgano en su espacio */
-  (s.acuerdos||[]).forEach((a,i)=>{if(a.texto&&votable(tipoPunto(s,i)))l.push({k:"acu-"+i,tipo:"acuerdo",t:`Acuerdo del ${o.nombre}: ${a.punto}`,sub:`Punto ${i+1} · se publica como certificación del acuerdo, firmada en la sede`,i})});
+  (s.acuerdos||[]).forEach((a,i)=>{if(a.texto&&votable(tipoPunto(s,i)))l.push({k:"acu-"+i,tipo:"acuerdo",t:`Acuerdo ${delOrg(o)}: ${a.punto}`,sub:`Punto ${i+1} · se publica como certificación del acuerdo, firmada en la sede`,i})});
   return l;
 }
 function seccionPublicar(orgId,o,sid,s){
@@ -4378,7 +4588,7 @@ function textoCertificacion(o,s,i,cg,calidadT){
   const a=s.acuerdos[i],q=quorum(o,s),res=txtVotacion(o,s,a,true);
   return `${nombreCargo(cg)}, ${cg.cargo}${calidadT}, CERTIFICA:
 
-Que el ${o.nombre}, en su sesión ${tipoSesT(s.tipo).toLowerCase()} celebrada el ${diaSesion(s.fechaISO)}, con la asistencia de ${q.pres} de sus ${q.N} miembros con derecho a voto, adoptó, en relación con el punto ${i+1} del orden del día («${a.punto}»), el siguiente acuerdo:
+Que ${conArticulo(o.nombre)}, en su sesión ${tipoSesT(s.tipo).toLowerCase()} celebrada el ${diaSesion(s.fechaISO)}, con la asistencia de ${q.pres} de sus ${q.N} miembros con derecho a voto, adoptó, en relación con el punto ${i+1} del orden del día («${a.punto}»), el siguiente acuerdo:
 
 ${a.texto}
 ${res?"\n"+res+"\n":""}
@@ -4387,7 +4597,7 @@ Y para que así conste y surta los efectos oportunos, expido la presente certifi
 async function componerCertificacion(o,s,i,f,numero,fechaISO,csv,pubId){
   const cg=firmanteOrg(o,f.cargoId);
   const base=await pdfOrgDoc({organo:o.nombre,cajaT:"CERTIFICACIÓN DE ACUERDO",cajaN:`Nº ${numero}`,cajaSub:`Sesión ${s.numero}`,fechaDoc:fechaISO,
-    titulo:`Certificación del acuerdo adoptado por el ${o.nombre} en la sesión ${s.numero}`,secciones:[{texto:textoCertificacion(o,s,i,cg,calidadTxt(f))}],
+    titulo:`Certificación del acuerdo adoptado por ${conArticulo(o.nombre)} en la sesión ${s.numero}`,secciones:[{texto:textoCertificacion(o,s,i,cg,calidadTxt(f))}],
     firma:{lugar:f.lugar||CFG.lugarFirma,cargo:cg.cargo,calidad:calidadTxt(f),nombre:nombreCargo(cg),vb:f.vb||"",vbNombre:f.vbNombre||""}});
   return sellarPdf(base,{lineas:[`INSTITUTO CANARIO DE GOBIERNO Y SOCIEDAD · TABLÓN OFICIAL · CERTIFICACIÓN DE ACUERDO Nº ${numero} · ${o.nombre.toUpperCase()}`,
     `Firmada electrónicamente en la sede por ${nombreCargo(cg)} (DNI ${dniParcial(cg.dni)}), ${cg.cargo}${calidadTxt(f)}, el ${canaria(fechaISO,true).replace(" "," a las ")} (hora de Canarias)${f.vbNombre?` · Vº Bº ${f.vbNombre}`:""}`,
@@ -5517,6 +5727,7 @@ const VARS_MOD=[["interesado","Persona interesada"],["dni","DNI de la persona in
 const organosLista=()=>[...new Set([...(ORGANOS||[]),...(typeof ordenOrganos==="function"?ordenOrganos().map(o=>o.nombre):[])].filter(Boolean))];
 const esColegiado=n=>!!n&&(Object.values(S.organos||{}).some(o=>o.nombre===n)||/^(Asamblea|Consejo|Junta|Comisi[oó]n|Comit[eé]|Pleno|Mesa)\b/i.test(n));
 const conArticulo=n=>{if(!n)return "";const w=n.trim().split(/\s+/)[0];return (/(a|ión|dad|ía)$/i.test(w)&&!/^(Tema|Sistema|Programa)$/i.test(w)?"la ":"el ")+n.trim()};
+const delOrg=o=>{const a=conArticulo(o.nombre);return a.startsWith("el ")?"del "+a.slice(3):"de "+a};const alOrg=o=>{const a=conArticulo(o.nombre);return a.startsWith("el ")?"al "+a.slice(3):"a "+a};const ElOrg=o=>{const a=conArticulo(o.nombre);return a.charAt(0).toUpperCase()+a.slice(1)};
 function opcLista(lista,val,ph){const L=[...new Set((lista||[]).filter(Boolean))];return `<option value="">${esc(ph||"Seleccione")}</option>`+L.map(x=>`<option value="${esc(x)}" ${x===val?"selected":""}>${esc(x)}</option>`).join("")+(val&&!L.includes(val)?`<option value="${esc(val)}" selected>${esc(val)} (no figura en la lista)</option>`:"")}
 const ayudaOrganos=`Si falta alguno, añádalo en Configuración › Listas o en Órganos colegiados.`;
 function ctxVars(a){
@@ -6378,14 +6589,14 @@ function admPuntoAlOrden(){
   if(!s.admisiones.length)l=l.filter(x=>x.texto!==P);
   s.puntos=l;render(true);
 }
-function seccionAdmCelebracion(o,sid,s){
+function seccionAdmCelebracion(o,sid,s,embebido){
   if(!(s.admisiones||[]).length)return "";
   const editable=s.estado==="convocada"||s.estado==="celebrada",ej=s.admEj||{},idx=idxAdm(s),rat=!!o.ratificaAltas;
   S.cel.adm=S.cel.adm||JSON.parse(JSON.stringify(s.admDec||{}));
   const dec=n=>S.cel.adm[n]||(S.cel.adm[n]={d:"",motivo:""});
   const pendientesEj=s.admisiones.filter(x=>{const d=(s.admDec||{})[x.num];return d&&(d.d==="aprobar"||d.d==="denegar")&&!ej[x.num]});
   const listas=s.estado==="celebrada"||s.estado==="cerrada";
-  return `<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">${idx>=0?`Punto ${idx+1}. `:""}${rat?"Ratificación de las altas":"Solicitudes de admisión y baja"}</h3>${editable?`<button class="btn small quiet" data-act="cel-adm-texto" data-id="${esc(sid)}">Escribir el acuerdo con estas decisiones</button>`:""}</div>
+  return `<section class="blk ${embebido?"emb":""}"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">${embebido?(rat?"Altas que se someten a ratificación":"Solicitudes que se someten a acuerdo"):`${idx>=0?`Punto ${idx+1}. `:""}${rat?"Ratificación de las altas":"Solicitudes de admisión y baja"}`}</h3>${editable?`<button class="btn small quiet" data-act="cel-adm-texto" data-id="${esc(sid)}">Escribir el acuerdo con estas decisiones</button>`:""}</div>
     <p class="help" style="margin:-.3rem 0 .8rem">${rat?"Indique si la Asamblea ratifica cada alta acordada por la Presidencia. La condición de persona asociada se adquiere con la ratificación (art. 5.6 de los Estatutos): al dar la sesión por celebrada podrá firmar y notificar de una vez todas las comunicaciones, y las altas ratificadas se inscriben solas en el libro registro con el número siguiente.":"Indique lo que acuerda el órgano sobre cada solicitud. Al dar la sesión por celebrada podrá firmar y notificar de una vez todas las resoluciones; las admisiones se inscriben solas en el libro registro con el número siguiente."}</p>
     <div class="tbl"><table><thead><tr><th>Solicitud</th><th style="width:12rem">Acuerdo</th><th>Motivo (si ${rat?"no se ratifica":"se deniega"})</th><th>Resolución</th></tr></thead><tbody>
     ${s.admisiones.map(x=>{const d=dec(x.num),e=ej[x.num];return `<tr><td><b>${admTxt(x)}</b> · ${esc(x.nombre)}<br><span class="help">${esc(x.dni)} · <span class="num" style="white-space:nowrap">${esc(x.num)}</span></span></td>
@@ -6404,13 +6615,13 @@ function textoAcuerdoAdm(o,s){
     if(adm.length)p.push(`Ratificar ${adm.length===1?"el alta acordada":"las altas acordadas"} por la Presidencia de ${adm.map(nom).join(", ")}, que ${adm.length===1?"adquiere":"adquieren"} la condición de persona socia de número conforme al artículo 5.6 de los Estatutos, con su inscripción en el libro registro de personas asociadas.`);
     if(den.length)p.push(`No ratificar ${den.length===1?"el alta de":"las altas de"} ${den.map(x=>`${nom(x)}, por ${(d[x.num]||{}).motivo||"[motivo]"}`).join("; ")}.`);
     if(mesa.length)p.push(`Dejar sobre la mesa ${mesa.length===1?"el alta de":"las altas de"} ${mesa.map(nom).join(", ")}, para su examen en una próxima sesión.`);
-    return p.length?`La ${o.nombre} acuerda:\n`+p.map((t,i)=>`${i+1}.º ${t}`).join("\n"):"";
+    return p.length?`${ElOrg(o)} acuerda:\n`+p.map((t,i)=>`${i+1}.º ${t}`).join("\n"):"";
   }
   if(adm.length)p.push(`Admitir como ${adm.length===1?"persona asociada a":"personas asociadas a"} ${adm.map(nom).join(", ")}, con su inscripción en el libro registro de personas asociadas.`);
   if(baj.length)p.push(`Aceptar la baja como ${baj.length===1?"persona asociada de":"personas asociadas de"} ${baj.map(nom).join(", ")}.`);
   if(den.length)p.push(`Denegar ${den.length===1?"la solicitud de":"las solicitudes de"} ${den.map(x=>`${nom(x)}, por ${(d[x.num]||{}).motivo||"[motivo]"}`).join("; ")}.`);
   if(mesa.length)p.push(`Dejar sobre la mesa ${mesa.length===1?"la solicitud de":"las solicitudes de"} ${mesa.map(nom).join(", ")}, para su examen en una próxima sesión.`);
-  return p.length?`El ${o.nombre} acuerda:\n`+p.map((t,i)=>`${i+1}.º ${t}`).join("\n"):"";
+  return p.length?`${ElOrg(o)} acuerda:\n`+p.map((t,i)=>`${i+1}.º ${t}`).join("\n"):"";
 }
 async function ejecutarAdmisiones(sid){
   const s=S.sesiones[sid],o=S.organos[s.org];if(!s||S.ejecutando)return;
@@ -6629,7 +6840,7 @@ document.addEventListener("click",e=>{
   else if(a==="traza-csv")csvTraza();
   else if(a==="csv-sync")registrarPendientes(true);
   else if(a==="org-nuevo"){S.orgEdit=nuevoOrgano();S.orgErr={};render(true);top0()}
-  else if(a==="org-abrir"){S.orgSel=b.dataset.id;S.orgTab="sesiones";S.sesSel=null;S.mbrNuevo={cargo:"Miembro",voto:true,desde:hoyCanarias()};render(true);top0()}
+  else if(a==="org-abrir"){S.orgSel=b.dataset.id;S.orgTab="resumen";S.sesSel=null;S.mbrNuevo={cargo:"Miembro",voto:true,desde:hoyCanarias()};render(true);top0()}
   else if(a==="org-volver"){S.orgSel=null;S.sesSel=null;render(true);top0()}
   else if(a==="org-editar"){const o=JSON.parse(JSON.stringify(S.organos[S.orgSel]));const d=nuevoOrgano();o.normas={...d.normas,...(o.normas||{})};o.normas.delegacion={...d.normas.delegacion,...((o.normas||{}).delegacion||{})};S.orgEdit={id:S.orgSel,...o};S.orgErr={};render(true);top0()}
   else if(a==="org-cancelar"){S.orgEdit=null;render(true)}
@@ -6640,7 +6851,7 @@ document.addEventListener("click",e=>{
   else if(a==="ses-nueva"){S.sesEdit=nuevaSesion(S.orgSel);S.sesErr={};render(true);top0()}
   else if(a==="ses-editar"){const x=S.sesiones[S.sesSel];S.sesEdit={id:S.sesSel,org:x.org,tipo:x.tipo,modalidad:x.modalidad,fecha:x.fecha,lugar:x.lugar,enlace:x.enlace,puntos:puntosDe(x),admisiones:x.admisiones||[]};S.sesErr={};render(true)}
   else if(a==="ses-cancelar"){S.sesEdit=null;render(true)}
-  else if(a==="ses-abrir"){S.sesSel=b.dataset.id;S.celFor=null;S.conv=null;S.actaF=null;S.convConf=false;S.actaConf=false;S.nuevaVot=null;render(true);top0()}
+  else if(a==="ses-abrir"){S.sesSel=b.dataset.id;S.sesTab=null;S.celVista=null;S.celFor=null;S.conv=null;S.actaF=null;S.convConf=false;S.actaConf=false;S.nuevaVot=null;render(true);top0()}
   else if(a==="ses-volver"){S.sesSel=null;S.avisoConv=null;render(true);top0()}
   else if(a==="ses-ir"){S.tab="organos";S.orgSel=b.dataset.o;S.sesSel=b.dataset.s;S.celFor=null;S.conv=null;S.actaF=null;render(true);top0()}
   else if(a==="od-bajar")bajarDocOrg(b);
@@ -6651,7 +6862,13 @@ document.addEventListener("click",e=>{
   else if(a==="conv-no"){S.convConf=false;render(true)}
   else if(a==="conv-bajar"){const c=S.sesiones[b.dataset.id].convocatoria;bajarDocOrg({dataset:{tk:c.token,np:c.partes,nom:`convocatoria-${c.numero.replace("/","-")}.pdf`,tp:"application/pdf"}})}
   else if(a==="conv-aviso"){const s2=S.sesiones[b.dataset.id],av=avisoConvocatoria(S.organos[s2.org],s2);S.avisoConv=b.dataset.id;copiar(av.texto,`Aviso copiado. Péguelo en un correo con ${av.emails.length} destinatarios en copia oculta.`,"");render(true)}
-  else if(a==="vot-nueva"){S.nuevaVot={ses:b.dataset.id,pregunta:"",punto:"",hasta:"",opcionesTxt:"A favor\nEn contra\nAbstención"};S.votErr={};render(true)}
+  else if(a==="vot-nueva"){const s2=S.sesiones[b.dataset.id],pn=b.dataset.punto||"",pp=pn&&s2?puntosDe(s2)[+pn-1]:null;S.nuevaVot={ses:b.dataset.id,pregunta:pp?(pp.propuesta||pp.texto):"",punto:pn,hasta:"",opcionesTxt:"A favor\nEn contra\nAbstención"};S.votErr={};render(true)}
+  else if(a==="ses-fase"){S.sesTab={sid:S.sesSel,t:b.dataset.t};render(true);top0()}
+  else if(a==="ses-fase-ir"){S.sesSel=b.dataset.id;S.celFor=null;S.conv=null;S.actaF=null;S.convConf=false;S.actaConf=false;S.nuevaVot=null;S.sesTab={sid:b.dataset.id,t:b.dataset.f||"preparacion"};S.celVista=b.dataset.v?{sid:b.dataset.id,v:b.dataset.v,p:+(b.dataset.p||0)}:null;render(true);top0()}
+  else if(a==="cel-vista"){S.celVista={...S.celVista,v:b.dataset.v};render(true)}
+  else if(a==="cel-punto"){const i=+b.dataset.i;if(i>=0&&S.cel&&i<S.cel.acuerdos.length){S.celVista={...S.celVista,v:"puntos",p:i};render(true);const el=$(".cel-actual");if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start",behavior:"smooth"})}}
+  else if(a==="cel-asist"){const m=b.dataset.m,v=b.dataset.v;S.cel.asistencia[m]=S.cel.asistencia[m]===v?"":v;render(true)}
+  else if(a==="cel-todos"){const s2=S.sesiones[b.dataset.id],o2=S.organos[s2.org];miembrosDe(o2,(s2.fecha||"").slice(0,10)).forEach(m=>{S.cel.asistencia[m.mid]="asiste"});render(true)}
   else if(a==="vot-cancelar"){S.nuevaVot=null;render(true)}
   else if(a==="vot-cerrar")cerrarVotacion(b.dataset.ses,b.dataset.id);
   else if(a==="cel-guardar")guardarCelebracion(b.dataset.id,false);
@@ -6772,7 +6989,8 @@ document.addEventListener("input",e=>{const t=e.target;
     if(S[obj]){if(t.type==="radio"&&!t.checked)return;setP(S[obj],k,t.type==="checkbox"?t.checked:t.value);
       const er={orgEdit:S.orgErr,sesEdit:S.sesErr,conv:S.convErr,actaF:S.actaErr,nuevaVot:S.votErr}[obj];if(er&&er[k]){delete er[k];t.removeAttribute("aria-invalid");const x=t.parentElement.querySelector(".err");x&&x.remove()}
       if(obj==="cel"&&k.startsWith("asistencia.")){const o=S.organos[S.orgSel],s2=S.sesiones[S.sesSel],q=$("#quorum-txt");if(o&&s2&&q)q.innerHTML=quorumTxt(quorum(o,{...s2,asistencia:S.cel.asistencia}),o)}
-      if(t.dataset.rr||(obj==="sesEdit"&&k==="modalidad"))render(true)}return}
+      if(t.dataset.rr||(obj==="sesEdit"&&k==="modalidad")){const txt=/^(INPUT|TEXTAREA)$/.test(t.tagName)&&!["checkbox","radio"].includes(t.type),sel=t.dataset.b,pos=txt&&t.type!=="number"?t.selectionStart:null;render(true);
+        if(txt){const n=document.querySelector(`[data-b="${sel}"]`);if(n){n.focus();if(pos!=null)try{n.setSelectionRange(pos,pos)}catch(_){}else if(n.type==="number"){const v=n.value;n.value="";n.value=v}}}}}return}
   if(t.dataset.dmot){S.delegMot={...S.delegMot,[t.dataset.dmot]:t.value};return}
   if(t.dataset.asnota){S.asNota={...S.asNota,[t.dataset.asnota]:t.value};return}
   if(t.dataset.mdeleg){const sid=t.dataset.mdeleg;S.mDeleg={...S.mDeleg,[sid]:{...((S.mDeleg||{})[sid]||{}),[t.dataset.k]:t.value}};if(t.tagName==="SELECT")render(true);return}
