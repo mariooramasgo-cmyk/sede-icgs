@@ -4019,7 +4019,7 @@ function detalle(r,rows){
     <div class="fld" style="margin-top:1rem"><label for="nota-txt">Nueva nota</label><textarea id="nota-txt" data-nota="1" style="min-height:5rem" placeholder="Por ejemplo: llamar para confirmar el número de cuenta">${esc(S.notaTxt||"")}</textarea></div>
     <div style="margin-top:.6rem"><button class="btn small primary" data-act="nota-guardar" data-n="${esc(r.num)}">Guardar nota</button></div>`;
   else cuerpo=`${tarjetaInteresado(r)}
-    ${historiaExp(r)}
+    ${historiaAdm(r)}
     <details class="blk plegable"><summary><span>${r.oficio?"Datos del expediente":"Datos presentados"}</span><span class="n-chip">${(r.respuestas||[]).filter(x=>x.tipo!=="seccion"&&x.tipo!=="aviso").length}</span></summary>
       <dl class="kv" style="margin-top:.6rem">${r.representacion?kvRep(r):""}<dt>${r.oficio?"Fecha de inicio":"Fecha de presentación"}</dt><dd class="num">${canaria(r.fecha)} · ${r.dh} días hábiles</dd>${r.oficio?`<dt>Iniciación</dt><dd>De oficio, por ${esc(r.oficio.organo)}</dd>`:""}${r.respuestas.map(x=>`<dt>${esc(x.etiqueta)}</dt><dd>${esc(fmtValor(x))}</dd>`).join("")}</dl></details>
     ${(r.aportaciones||[]).length?`<section class="blk"><h3 class="sh" style="font-size:1.02rem">Escritos de la persona interesada</h3><div class="tbl"><table><thead><tr><th>Registro</th><th>Fecha</th><th>Contenido</th></tr></thead><tbody>${r.aportaciones.slice().reverse().map(a=>`<tr><td class="num">${esc(a.num)}</td><td class="num" style="white-space:nowrap">${canaria(a.fecha,false)}</td><td class="wrap-txt">${esc(a.texto||"—")}${(a.adjuntos||[]).length?`<br><span class="help">${a.adjuntos.length} ${a.adjuntos.length===1?"documento adjunto":"documentos adjuntos"} (pestaña Expediente electrónico)</span>`:""}</td></tr>`).join("")}</tbody></table></div></section>`:""}
@@ -7326,7 +7326,7 @@ function fasesExp(r){
   if(!f.some(x=>x.k==="act")){const i=f.findIndex(x=>x.k!=="hecho"&&x.k!=="salto");if(i>=0)f[i].k="act"}
   return `<ol class="exp-fases" aria-label="Fases del expediente">${f.map((x,i)=>`<li class="${x.k}"><span class="ef-n">${x.k==="hecho"?"✓":x.k==="salto"?"–":i+1}</span><span class="ef-t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span></li>`).join("")}</ol>`;
 }
-function historiaExp(r){
+function historiaAdm(r){
   const ev=[],actos=actosDe(r.num);
   ev.push({f:r.fecha,k:"entrada",t:r.oficio?"Expediente iniciado de oficio":"Solicitud presentada",d:r.oficio?`Por ${r.oficio.organo}`:`Registro de entrada ${r.num}`});
   (r.aportaciones||[]).forEach(a=>ev.push({f:a.fecha,k:"entrada",t:"Escrito de la persona interesada",d:`${a.num}${a.texto?` · ${String(a.texto).slice(0,140)}${String(a.texto).length>140?"…":""}`:""}${(a.adjuntos||[]).length?` · ${a.adjuntos.length} ${a.adjuntos.length===1?"documento":"documentos"}`:""}`}));
