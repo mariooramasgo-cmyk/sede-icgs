@@ -4290,9 +4290,8 @@ async function aprobarActa(sid){
 const VIS_PUB=[["publica","Pública","Cualquier persona puede verla en el tablón."],["socios","Personas asociadas","Solo la ven las personas asociadas que hayan iniciado sesión."],["organo","Miembros del órgano","Aparece en el tablón para todos, pero el documento solo pueden abrirlo los miembros del órgano con su cuenta."]];
 function itemsPublicables(o,s){
   const l=[];
-  if(s.convocatoria)l.push({k:"conv",tipo:"convocatoria",t:`Convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} ${s.numero} del ${o.nombre}`,sub:`Convocatoria nº ${s.convocatoria.numero}`});
+  /* Las convocatorias y las actas no se publican en el tablón: solo las ven los miembros del órgano en su espacio */
   (s.acuerdos||[]).forEach((a,i)=>{if(a.texto)l.push({k:"acu-"+i,tipo:"acuerdo",t:`Acuerdo del ${o.nombre}: ${a.punto}`,sub:`Punto ${i+1} · se publica como certificación del acuerdo, firmada en la sede`,i})});
-  if(s.acta&&s.acta.firmado)l.push({k:"acta",tipo:"acta",t:`Acta de la sesión ${tipoSesT(s.tipo).toLowerCase()} ${s.numero} del ${o.nombre}`,sub:s.acta.aprobada?`Aprobada en la sesión ${s.acta.aprobada.numero}`:"Pendiente de aprobación"});
   return l;
 }
 function seccionPublicar(orgId,o,sid,s){
@@ -4300,7 +4299,7 @@ function seccionPublicar(orgId,o,sid,s){
   if(!items.length)return "";
   const f=S.pubOrg&&S.pubOrg.ses===sid?S.pubOrg:null;
   return `<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Publicar en el Tablón oficial</h3></div>
-    <p class="help" style="margin:-.3rem 0 .8rem">Elija para cada documento si es público, solo para personas asociadas o solo para los miembros del órgano.</p>
+    <p class="help" style="margin:-.3rem 0 .8rem">Los acuerdos se publican como certificación firmada. Elija si es pública, solo para personas asociadas o solo para los miembros del órgano. La convocatoria y el acta no se publican: solo las ven los miembros del órgano en su espacio de la sede.</p>
     <ul class="md-lista od-lista">${items.map(it=>{const ya=pubs.filter(p=>p.item===it.k);
       return `<li style="flex-wrap:wrap"><span class="md-ico">${ICO_MC.doc}</span><span class="md-t"><b>${esc(it.t)}</b><span class="help">${esc(it.sub)}</span>
         ${ya.map(p=>`<span class="help">Publicado el ${canaria(p.fecha,false)} · ${esc(lbl(VIS_PUB,p.vis))} · <a href="#pub-${esc(p.id)}">Ver en el tablón</a></span>`).join("")}</span>
