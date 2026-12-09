@@ -472,6 +472,7 @@ input[readonly]{background:var(--soft);color:var(--gray)}
 .doc-pub .doc-b{padding:1.8rem clamp(1.1rem,4vw,2.6rem)}
 .pub-tit{font-size:clamp(1.25rem,2.6vw,1.55rem);font-weight:500;color:var(--ink);margin:.35rem 0 1.4rem;line-height:1.3}
 .pub-texto{max-width:72ch;line-height:1.72;font-size:1rem}
+.hoja-previa{display:block;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.08);margin:0 auto 1rem;max-width:100%}
 .pub-texto p{margin:0 0 1rem;text-align:justify;hyphens:auto}
 .pub-texto ul{margin:0 0 1rem;padding-left:1.3rem}
 .firma{margin-top:2.2rem;text-align:center;max-width:72ch}
@@ -1527,11 +1528,11 @@ function docPub(p){
       <span class="pcode">${esc(refPub(p))}</span>
       <h2 class="pub-tit">${esc(p.titulo||"Sin título")}</h2>
       ${orig&&!orig.reservada?`<p class="desc">Corrige: <a href="#pub-${esc(orig.id)}">${esc(refPub(orig))} · ${esc(orig.titulo)}</a></p>`:""}
-      ${p.texto&&p.texto.trim()?`<div class="pub-texto">${cuerpo(p.texto)}</div>`:p.pdf||(!p.csv&&S.pdfOrig)?"":'<div class="pub-texto"><p class="help">Sin texto.</p></div>'}
+      ${p.pdf&&p.pdf.generado?"":p.html?`<div class="pub-texto">${limpiarHtml(p.html)}</div>`:p.texto&&p.texto.trim()?`<div class="pub-texto">${cuerpo(p.texto)}</div>`:p.pdf||(!p.csv&&S.pdfOrig)?"":'<div class="pub-texto"><p class="help">Sin texto.</p></div>'}
       ${p.visibilidad==="organo"&&p.csv&&!accesoPub(p)?`<div class="notice warn" style="margin-top:1rem">${ICO_RES}<b>El documento está reservado a los miembros del ${esc(p.orgNombre||p.organo)}.</b> ${S.uid&&!necesitaLogin()?"Su cuenta no figura entre los miembros de este órgano.":`Si forma parte de este órgano, <a href="#acceso">inicie sesión con su cuenta</a> para consultarlo.`}</div>`
       :p.pdf&&p.csv?`<div class="pdf-bloque"><div class="pdf-barra"><span><b>Documento PDF</b> · ${p.pdf.paginas} ${p.pdf.paginas===1?"página":"páginas"} · ${kb(p.pdf.tam)}</span><button type="button" class="btn small" data-act="pdf-descargar" data-id="${esc(p.id)}">Descargar PDF</button></div><div id="pdf-visor" data-id="${esc(p.id)}"><p class="help">Cargando el documento…</p></div></div>`
         :!p.csv&&S.pdfOrig?`<div class="notice" style="margin-top:1rem">Se publicará el documento <b>${esc(S.pdfOrig.nombre)}</b> (${S.pdfOrig.paginas} ${S.pdfOrig.paginas===1?"página":"páginas"}) con el sello de publicación en cada página.</div>`:""}
-      ${p.firmante||p.cargo?`<div class="firma">${p.lugar||p.fechaDoc?`<p>En ${esc(p.lugar||CFG.lugarFirma)}, a ${fechaLarga(p.fechaDoc)}.</p>`:""}<p class="cargo">${esc(p.cargo||"")}</p><p>${esc(p.firmante||"")}</p></div>`:""}
+      ${(p.firmante||p.cargo)&&!(p.pdf&&p.pdf.generado)?`<div class="firma">${p.lugar||p.fechaDoc?`<p>En ${esc(p.lugar||CFG.lugarFirma)}, a ${fechaLarga(p.fechaDoc)}.</p>`:""}<p class="cargo">${esc(p.cargo||"")}</p><p>${esc(p.firmante||"")}</p></div>`:""}
       ${p.enlace?`<p style="margin-top:1.4rem"><a class="btn" href="${esc(p.enlace)}" target="_blank" rel="noopener noreferrer">Ver el documento original</a></p>`:""}
     </div>
     <div class="dilig"><b>Diligencia de publicación.</b> ${p.publicada?`Publicado en el tablón oficial de la sede electrónica del Instituto Canario de Gobierno y Sociedad el ${canaria(p.publicada,false)} (hora de Canarias)${p.visibilidad==="socios"?", con acceso reservado a las personas asociadas":p.visibilidad==="organo"?`, con el documento reservado a los miembros del ${esc(p.orgNombre||p.organo)}`:""}.`:"Documento en borrador: no publicado."}
@@ -1578,7 +1579,7 @@ function vPubsAdmin(){
 }
 function nuevaPub(base={}){
   const anio=new Date().getFullYear();
-  return {id:"",tipo:"resolucion",numero:sigNumero("resolucion",anio),titulo:"",organo:"Secretaría General",fechaDoc:hoyCanarias(),resumen:"",texto:"",
+  return {id:"",tipo:"resolucion",numero:sigNumero("resolucion",anio),titulo:"",organo:"Secretaría General",fechaDoc:hoyCanarias(),resumen:"",texto:"",html:"",cargoId:"",
     firmante:"",cargo:"",lugar:CFG.lugarFirma,visibilidad:"publica",enlace:"",corrige:"",...base};
 }
 function editorPub(){
@@ -1599,10 +1600,10 @@ function editorPub(){
       <fieldset class="fs"><legend><span>2</span>Contenido</legend><div class="fs-grid">
         ${fld("titulo","Título",inp("titulo"),true)}
         ${fld("resumen","Extracto",`<textarea id="pb_resumen" data-pk="resumen" style="min-height:4rem">${esc(p.resumen)}</textarea>`,false,"Una o dos frases que aparecerán en el listado del tablón.")}
-        ${fld("texto","Texto del documento",`<textarea id="pb_texto" data-pk="texto" style="min-height:16rem">${esc(p.texto)}</textarea>`,true,"Separe los párrafos con una línea en blanco. Las líneas que empiezan por «- » se muestran como lista.")}
+        <div class="fld full"><span class="lbl">Texto del documento<span class="req">*</span></span>${editorRico("pub",p.html||textoAHtml(p.texto),{alto:"20rem",vars:false,label:"Texto del documento"})}${e.texto?`<span class="err">${esc(e.texto)}</span>`:""}</div>
       </div></fieldset>
       <fieldset class="fs"><legend><span>3</span>Firma</legend><div class="fs-grid">
-        ${fld("cargo","Cargo",inp("cargo",'placeholder="El Secretario General"'))}${fld("firmante","Nombre de quien firma",inp("firmante"))}${fld("lugar","Lugar",inp("lugar"))}
+        ${fld("cargoId","Quién firma",`<select id="pb_cargoId" data-pk="cargoId"><option value="">Sin firma</option>${cargosVigentes().map(c=>`<option value="${esc(c.id)}" ${p.cargoId===c.id?"selected":""}>${esc(c.cargo)} · ${esc(nombreCargo(c))}</option>`).join("")}${!p.cargoId&&(p.cargo||p.firmante)?`<option value="" selected>${esc([p.cargo,p.firmante].filter(Boolean).join(" · "))} (no figura en la lista)</option>`:""}</select>`,false,cargosVigentes().length?"":"No hay cargos. Añádalos en Cargos y firmantes.")}${fld("lugar","Lugar",inp("lugar"))}
       </div></fieldset>
       <fieldset class="fs"><legend><span>4</span>Publicación</legend><div class="fs-grid">
         <div class="fld full"><span class="lbl">Acceso</span>
@@ -1616,13 +1617,30 @@ function editorPub(){
     <div class="actions">${p.id?(S.pubDel?`<span class="help grow">¿Eliminar este borrador?</span><button type="button" class="btn small danger" data-act="pub-del-ok">Eliminar</button><button type="button" class="btn small quiet" data-act="pub-del-no">Cancelar</button>`:`<button type="button" class="btn danger grow" data-act="pub-del">Eliminar borrador</button>`):`<span class="grow"></span>`}
       <button type="submit" class="btn">Guardar borrador</button>
       ${S.publicando?`<span class="help">${esc(S.publicando)}</span><button type="button" class="btn primary" disabled>Publicando…</button>`:S.pubConf?`<span class="help">Una vez publicado no podrá modificarse.</span><button type="button" class="btn primary" data-act="pub-publicar-ok">Confirmar publicación</button><button type="button" class="btn quiet" data-act="pub-publicar-no">Cancelar</button>`:`<button type="button" class="btn primary" data-act="pub-publicar">Publicar</button>`}</div>
-  </form><div class="preview"><h2 class="sh">Vista previa</h2><div id="pub-prev"></div><div id="pdf-previa" style="margin-top:1.2rem"></div></div></div>`;
+  </form><div class="preview"><h2 class="sh">Vista previa</h2><div id="pub-prev" class="pub-prev-pdf"></div><div id="pdf-previa" style="margin-top:1.2rem"></div></div></div>`;
 }
-function pintaPrevPub(){const el=$("#pub-prev");if(el&&S.pubEdit)el.innerHTML=docPub({...S.pubEdit,publicada:null,csv:null})}
+function pintaPrevPub(){const el=$("#pub-prev");if(!el||!S.pubEdit)return;
+  if(S.pdfOrig){el.innerHTML=docPub({...S.pubEdit,publicada:null,csv:null});return}
+  if(!el.firstChild)el.innerHTML=`<p class="help">Preparando la vista previa…</p>`;clearTimeout(S._prevPubT);S._prevPubT=setTimeout(previaPub,600)}
+/* Documento del tablón con el mismo formato que las resoluciones */
+function pdfPub(p){const lugar=p.lugar||CFG.lugarFirma;
+  return pdfActo({tipoT:tipoPub(p.tipo),numero:String(p.numero||"").trim(),fechaDoc:p.fechaDoc,asunto:String(p.titulo||"").trim()||"Sin título",
+    html:limpiarHtml(p.html||textoAHtml(p.texto)),texto:p.texto||"",recursos:"",lugar,cargo:p.cargo||"",calidad:"",firmante:p.firmante||"",
+    lineaLugar:p.fechaDoc?`En ${lugar}, a ${fechaLarga(p.fechaDoc)}.`:`En ${lugar}.`,sinFirmaElec:true})}
+async function previaPub(){
+  const el=$("#pub-prev");if(!el||!S.pubEdit||S.pdfOrig)return;const marca=S._prevPubN=(S._prevPubN||0)+1;
+  try{const bytes=await pdfPub(S.pubEdit),j=await libVisor(),doc=await j.getDocument({data:bytes,isEvalSupported:false}).promise;
+    const ancho=Math.min(el.clientWidth||440,520),q=Math.min(window.devicePixelRatio||1,2),frag=document.createElement("div");
+    for(let k=1;k<=Math.min(doc.numPages,8);k++){const pg=await doc.getPage(k),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:ancho/v1.width*q});
+      const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;cv.style.width=ancho+"px";cv.className="hoja-previa";await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;frag.appendChild(cv)}
+    if(marca!==S._prevPubN||!document.body.contains(el))return;
+    el.innerHTML=`<p class="help" style="margin:0 0 .5rem">${doc.numPages} ${doc.numPages===1?"página":"páginas"}. Al publicar se añade a cada página el sello con la referencia, la fecha y hora de publicación, el CSV y un código QR.</p>`;el.appendChild(frag);
+  }catch(e){if(marca===S._prevPubN)el.innerHTML=`<p class="help">No se puede mostrar la vista previa en esta vista.</p>`}
+}
 function validarPub(p){const e={};if(!p.titulo.trim())e.titulo="Indique el título.";if(!p.organo.trim())e.organo="Indique el órgano.";if(!p.fechaDoc)e.fechaDoc="Indique la fecha.";if(!p.texto.trim()&&!S.pdfOrig)e.texto="Escriba el texto del documento o adjunte un PDF.";
   if(p.enlace&&!/^https:\/\//.test(p.enlace))e.enlace="El enlace debe empezar por https://";return e}
-const limpiarPub=p=>{const o={};["tipo","numero","titulo","organo","fechaDoc","resumen","texto","firmante","cargo","lugar","visibilidad","enlace","corrige"].forEach(k=>o[k]=String(p[k]||"").trim());return o};
-async function guardarBorrador(silencioso){
+const limpiarPub=p=>{const o={};["tipo","numero","titulo","organo","fechaDoc","resumen","texto","firmante","cargo","cargoId","lugar","visibilidad","enlace","corrige"].forEach(k=>o[k]=String(p[k]||"").trim());if(p.html)o.html=limpiarHtml(p.html);return o};
+async function guardarBorradorPub(silencioso){
   const p=S.pubEdit;if(!p.titulo.trim()){S.pubErr={titulo:"Indique al menos el título para guardar el borrador."};render(true);return null}
   const id=p.id||"pub-"+rid()+rid();
   try{
@@ -1639,12 +1657,15 @@ async function publicarPub(){
   const col=datos.visibilidad==="socios"?"pub_socios":"publicaciones";
   datos.csv=nuevoCsv();datos.publicada=new Date().toISOString();datos.estado="publicada";if(col==="pub_socios")datos.token=tokenOrg();
   try{
-    if(S.pdfOrig){
+    let gen=null;
+    if(!S.pdfOrig){S.publicando="Componiendo el documento…";render(true);const by=await pdfPub(datos),inf=await infoPdf(by);gen={bytes:by,nombre:`${refPub(datos).replace(/[\\/:*?"<>|]+/g,"-")}.pdf`,paginas:inf.paginas,tam:by.length}}
+    const orig=S.pdfOrig||gen;
+    if(orig){
       S.publicando="Sellando el documento…";render(true);
-      const sellado=await sellarPdf(S.pdfOrig.bytes,{ref:refPub(datos),titulo:datos.titulo,csv:datos.csv,fecha:canaria(datos.publicada,true).replace(" "," a las "),socios:col==="pub_socios",url:SEDE_ENLACE+"#pub-"+id});
+      const sellado=await sellarPdf(orig.bytes,{ref:refPub(datos),titulo:datos.titulo,csv:datos.csv,fecha:canaria(datos.publicada,true).replace(" "," a las "),socios:col==="pub_socios",url:SEDE_ENLACE+"#pub-"+id});
       S.publicando="Guardando el documento sellado…";render(true);
       const huella=await sha256Hex(sellado),partes=await subirPdf(COL_PDF[col],datos.token||id,sellado);
-      datos.pdf={nombre:S.pdfOrig.nombre,paginas:S.pdfOrig.paginas,tam:sellado.length,partes,huella};datos.pdfHuella=huella;
+      datos.pdf={nombre:orig.nombre,paginas:orig.paginas,tam:sellado.length,partes,huella,...(gen?{generado:true}:{})};datos.pdfHuella=huella;
       _pdfCache[col+"/"+id]=Promise.resolve(sellado);
     }
     datos.huella=await huellaDe(datos);
@@ -3062,9 +3083,10 @@ async function pdfActo(m,E){
   /* Datos a la derecha, alineados con el margen derecho */
   const dr=(t,font,size,yy,color=negro)=>{t=safe(t);page.drawText(t,{x:W-M-font.widthOfTextAtSize(t,size),y:yy,size,font,color})};
   const lbl=(t,yy)=>dr(mayus(t),fb,6.6,yy,gris);
-  let yr=top-6;lbl(m.tipoT+" nº",yr);yr-=11;dr(m.numero,fb,8.8,yr);yr-=18;
-  lbl("Expediente",yr);yr-=11;dr(m.expediente,f,8.8,yr);yr-=18;
-  lbl("Destinatario",yr);yr-=13;partir(m.destinatario,fb,10,wd).forEach(l=>{dr(l,fb,10,yr);yr-=12.5});
+  let yr=top-6;if(m.numero){lbl(m.tipoT+" nº",yr);yr-=11;dr(m.numero,fb,8.8,yr);yr-=18}else{lbl("Documento",yr);yr-=11;dr(m.tipoT,fb,8.8,yr);yr-=18}
+  if(m.expediente){lbl("Expediente",yr);yr-=11;dr(m.expediente,f,8.8,yr);yr-=18}
+  if(m.fechaDoc){lbl("Fecha",yr);yr-=11;dr(fechaLarga(m.fechaDoc),f,8.8,yr);yr-=18}
+  if(m.destinatario){lbl("Destinatario",yr);yr-=13;partir(m.destinatario,fb,10,wd).forEach(l=>{dr(l,fb,10,yr);yr-=12.5})}
   if(m.dni){dr("DNI / NIE "+m.dni,f,8.8,yr);yr-=11.5}
   if(m.representante)partir("Representante: "+m.representante,f,8,wd).forEach(l=>{dr(l,f,8,yr,gris);yr-=10.5});
   y=Math.min(yr,top-lh)-22;
@@ -3078,8 +3100,9 @@ async function pdfActo(m,E){
     pintarParrafo(L,[{t:m.recursos}],{size:+E.tam-1,lead:+E.interlineado,despues:6})}
   y-=18;if(y<M+96)nueva();
   const centro=(t,font,size,color=negro)=>{t=safe(t);const w=font.widthOfTextAtSize(t,size);page.drawText(t,{x:W/2-w/2,y,size,font,color});y-=size+5};
-  centro(`En ${m.lugar}, en la fecha de la firma electrónica.`,F.r,+E.tam);y-=14;
-  centro(m.cargo.toUpperCase()+m.calidad.toUpperCase(),F.b,+E.tam-1);centro("(firmado electrónicamente)",F.r,8.5,gris);centro(m.firmante,F.r,+E.tam);
+  if(m.cargo||m.firmante||!m.sinFirmaElec){
+    centro(m.lineaLugar||`En ${m.lugar}, en la fecha de la firma electrónica.`,F.r,+E.tam);y-=14;
+    centro(String(m.cargo||"").toUpperCase()+String(m.calidad||"").toUpperCase(),F.b,+E.tam-1);if(!m.sinFirmaElec)centro("(firmado electrónicamente)",F.r,8.5,gris);centro(m.firmante||"",F.r,+E.tam)}
   /* Numeración de páginas */
   {const ps=d.getPages(),N=ps.length;ps.forEach((pg,k)=>{const t=safe(`Página ${k+1} de ${N}`),w=f.widthOfTextAtSize(t,8);pg.drawText(t,{x:W-M-w,y:80,size:8,font:f,color:gris})})}
   return new Uint8Array(await d.save());
@@ -5486,6 +5509,7 @@ function claveRico(el){return el.closest("[data-rx-clave]").dataset.rxClave}
 function guardarRico(el){
   const k=el.dataset.rico,html=el.innerHTML;
   if(k==="acto"&&S.acto){S.acto.html=html;S.acto.texto=htmlATexto(html);S.acto._txtSync=S.acto.texto;S.acto.modeloSucio=true;clearTimeout(S._prevT);S._prevT=setTimeout(()=>{if(typeof previaActo==="function")previaActo()},900)}
+  else if(k==="pub"&&S.pubEdit){S.pubEdit.html=html;S.pubEdit.texto=htmlATexto(html);pintaPrevPub()}
   else if(k.startsWith("modelo:")&&S.cfgEdit){const m=S.cfgEdit.modelos[+k.slice(7)];if(m)m.html=html;marcarCambiosCfg()}
   else if(k.startsWith("parrafo:")&&S.cfgEdit){const p=S.cfgEdit.parrafos[+k.slice(8)];if(p)p.html=html;marcarCambiosCfg()}
 }
@@ -6450,7 +6474,7 @@ document.addEventListener("click",e=>{
   else if(a==="pub-ret-no"){S.pubRet=false;render(true)}
   else if(a==="pub-copiar"){copiar(SEDE_ENLACE+"#pub-"+S.pubSel,"Enlace a la publicación copiado.","")}
   else if(a==="pub-corregir"){const o=buscarPub(b.dataset.id);if(o){const y=new Date().getFullYear();S.pdfOrig=null;
-    S.pubEdit=nuevaPub({tipo:"correccion",numero:sigNumero("correccion",y),organo:o.organo,visibilidad:o.visibilidad,corrige:o.id,cargo:o.cargo,firmante:o.firmante,lugar:o.lugar,
+    S.pubEdit=nuevaPub({tipo:"correccion",numero:sigNumero("correccion",y),organo:o.organo,visibilidad:o.visibilidad,corrige:o.id,cargoId:o.cargoId&&S.cargos[o.cargoId]?o.cargoId:"",cargo:o.cargo,firmante:o.firmante,lugar:o.lugar,
       titulo:`Corrección de errores: ${refPub(o)}, ${o.titulo}`,
       texto:`Advertido error en ${refPub(o)}, publicada en el tablón oficial el ${canaria(o.publicada,false).slice(0,10)}, se procede a su corrección en los siguientes términos:\n\nDonde dice: «…»\n\nDebe decir: «…»`});
     S.pubErr={};S.pubConf=false;S.tab="publicaciones";location.hash="admin"}}
@@ -6490,7 +6514,7 @@ document.addEventListener("submit",e=>{e.preventDefault();
   else if(e.target.id==="f-restablecer")restablecerClave();
   else if(e.target.id==="f-login")iniciarSesion();
   else if(e.target.id==="f-clave")cambiarClave();
-  else if(e.target.id==="f-pub")guardarBorrador();
+  else if(e.target.id==="f-pub")guardarBorradorPub();
   else if(e.target.id==="f-verif")verificarCsv();
   else if(e.target.id==="f-res")enviarRes();
   else if(e.target.id==="f-cfg")guardarCfg();
@@ -6555,6 +6579,7 @@ document.addEventListener("input",e=>{const t=e.target;
   if(S.ofi&&t.dataset.ok){const o=S.ofi,k=t.dataset.ok;
     if(k==="objeto"||k==="plazo"){const auto=o.texto===plantillaOficio(o.plazo,o.objeto);o[k]=t.value;if(auto){o.texto=plantillaOficio(o.plazo,o.objeto);const ta=$("#of_texto");if(ta)ta.value=o.texto}}
     else o[k]=t.value;if(S.ofiErr)delete S.ofiErr[k];return}
+  if(S.pubEdit&&t.dataset.pk==="cargoId"){const c=S.cargos[t.value];Object.assign(S.pubEdit,{cargoId:t.value,cargo:c?c.cargo:"",firmante:c?nombreCargo(c):""});if(c&&c.organo&&organosLista().includes(c.organo))S.pubEdit.organo=c.organo;render(true);return}
   if(S.pubEdit&&t.dataset.pk&&t.type!=="radio"){S.pubEdit[t.dataset.pk]=t.value;pintaPrevPub();return}
   if(S.edit&&t.dataset.k){S.edit[t.dataset.k]=t.value;pintaPreview();return}
   if(t.dataset.adjDesc!==undefined){const a=S.adj.otros[+t.dataset.adjDesc];if(a)a.descripcion=t.value;return}
