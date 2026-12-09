@@ -274,6 +274,27 @@ footer a{color:inherit;text-decoration:none}footer a:hover{text-decoration:under
 .acuerdo{border:1px solid var(--line);padding:.9rem 1.1rem;margin-bottom:.8rem;background:var(--surface)}
 .acuerdo-h{font-weight:500;margin-bottom:.5rem}
 .acuerdo-v{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-top:.6rem;font-size:.9rem}.acuerdo-v input[type=number]{width:5rem;margin-left:.3rem}
+.pt-barra{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:0 0 .9rem}.pt-barra .help{margin-right:.2rem}
+.pt-lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.55rem}
+.pt{display:flex;gap:.8rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pt,var(--line));padding:.75rem .8rem .75rem .7rem;transition:box-shadow .15s}
+.pt:focus-within{box-shadow:0 0 0 3px var(--tint)}.pt.arrastrando{opacity:.45}.pt.sobre{box-shadow:0 -3px 0 0 var(--navy)}
+.pt-num{flex:none;width:2.1rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;cursor:grab;user-select:none;padding-top:.2rem}
+.pt-num span{width:1.9rem;height:1.9rem;border-radius:50%;background:var(--pt-bg,var(--soft));color:var(--pt,var(--ink));font-weight:600;display:flex;align-items:center;justify-content:center;font-size:.92rem}
+.pt-num i{font-style:normal;color:var(--muted);font-size:.7rem;letter-spacing:-.1em;line-height:1}
+.pt-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.45rem}
+.pt-top{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}.pt-top .help{font-size:.82rem}
+.pt-sel{width:auto;min-height:0;padding:.22rem 1.8rem .22rem .6rem;font-size:.82rem;font-weight:600;background-color:var(--pt-bg,var(--soft));color:var(--pt,var(--ink));border:1px solid transparent;border-radius:999px}
+.pt-txt{font-size:1rem;font-weight:500;min-height:2.4rem;resize:vertical;field-sizing:content}
+.pt-prop{font-size:.92rem;min-height:3rem;resize:vertical;field-sizing:content;background:var(--soft)}
+.pt-pon{font-size:.9rem;min-height:2.3rem;max-width:26rem;padding:.35rem .7rem}
+.pt-acc{flex:none;display:flex;flex-direction:column;gap:.2rem}.pt-acc .btn{min-width:2.1rem;padding:.2rem .45rem}
+.pt-tag{display:inline-block;font-size:.74rem;font-weight:600;padding:.12rem .6rem;border-radius:999px;background:var(--pt-bg,var(--soft));color:var(--pt,var(--ink));vertical-align:middle;letter-spacing:.01em;white-space:nowrap}
+.pt-add{border-color:var(--pt,var(--line));color:var(--pt,var(--ink))}
+.pt-vot{--pt:var(--navy);--pt-bg:var(--tint)}.pt-inf{--pt:#55606a;--pt-bg:#eef1f3}.pt-deb{--pt:var(--warn);--pt-bg:var(--warn-bg)}.pt-rat{--pt:var(--ok);--pt-bg:var(--ok-bg)}.pt-rue{--pt:#6b5a8e;--pt-bg:#efebf6}
+:root[data-theme="dark"] .pt-inf{--pt:#b9c4cc;--pt-bg:#1f2a2e}:root[data-theme="dark"] .pt-rue{--pt:#c9b8ea;--pt-bg:#271f35}
+.acuerdo{border-left:4px solid var(--pt,var(--line))}.acuerdo-h{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pt-propuesta{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border:1px dashed var(--line);padding:.5rem .7rem;margin:0 0 .6rem;font-size:.92rem}
+.odia .pt-tag{margin-left:.35rem}
 .conv-previa{margin-top:1rem}.conv-previa canvas{border:1px solid var(--line);max-width:100%}
 .sub-h{font-size:1rem;font-weight:500;color:var(--navy);margin:1.4rem 0 .7rem}
 .ses-lista{display:grid;gap:.7rem}
@@ -3832,12 +3853,12 @@ async function bajaMiembro(orgId,mid){
 }
 
 /* --- Sesiones --- */
-function nuevaSesion(orgId){return {org:orgId,tipo:"ordinaria",modalidad:"presencial",fecha:"",lugar:"",enlace:"",ordenTxt:"Lectura y aprobación, si procede, del acta de la sesión anterior.\nInforme de la Presidencia.\n\nRuegos y preguntas."}}
+function nuevaSesion(orgId){return {org:orgId,tipo:"ordinaria",modalidad:"presencial",fecha:"",lugar:"",enlace:"",puntos:PUNTOS_DEF()}}
 function formSesion(orgId,o){
   const s=S.sesEdit,e=S.sesErr||{};
   return `<div class="det-h"><button class="btn quiet small" data-act="ses-cancelar">← ${esc(o.nombre)}</button></div>
   <span class="pcode">${esc(o.siglas)}</span><h2 class="sh" style="margin-top:.2rem">${s.id?"Editar la sesión":"Nueva sesión"}</h2>
-  <form id="f-sesion" novalidate style="max-width:58rem"><div class="fs-stack">
+  <form id="f-sesion" novalidate style="max-width:62rem"><div class="fs-stack">
     <fieldset class="fs"><legend><span>1</span>Datos de la sesión</legend><div class="fs-grid">
       ${selB("sesEdit:tipo",{label:"Tipo",opts:TIPOS_SES})}${selB("sesEdit:modalidad",{label:"Modalidad",opts:MODALIDAD,rr:true})}
       ${inpB("sesEdit:fecha",{label:"Fecha y hora (hora de Canarias)",type:"datetime-local",req:true,err:e.fecha})}<div class="fld"><span class="lbl">Segunda convocatoria</span><p class="help" style="margin:.5rem 0 0">${(o.normas||{}).segunda?`${o.normas.segunda} minutos después, según las normas del órgano.`:"Sin segunda convocatoria."}</p></div>
@@ -3845,8 +3866,8 @@ function formSesion(orgId,o){
       ${s.modalidad!=="presencial"?inpB("sesEdit:enlace",{label:"Enlace de la reunión telemática",req:true,err:e.enlace,full:true,extra:'placeholder="https://…"'}):""}
     </div></fieldset>
     <fieldset class="fs"><legend><span>2</span>Orden del día</legend>
-      ${inpB("sesEdit:ordenTxt",{label:"Un punto por línea",type:"textarea",req:true,err:e.orden,full:true,extra:'style="min-height:11rem"'})}
-      <p class="help" style="margin:.5rem 0 0">Las líneas en blanco se ignoran. Los puntos se numeran solos.</p>${bloqueAdmSesion(o,s)}</fieldset>
+      <p class="help" style="margin:-.2rem 0 .8rem">Cada punto es un bloque. Elija si se vota o no; arrástrelo por el número o use las flechas para cambiar el orden.</p>
+      ${editorPuntos(s,e.orden)}${bloqueAdmSesion(o,s)}</fieldset>
   </div><div class="actions"><button type="button" class="btn quiet grow" data-act="ses-cancelar">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`;
 }
 async function guardarSesion(){
@@ -3855,16 +3876,17 @@ async function guardarSesion(){
   else if(canariaISO(s.fecha)<new Date().toISOString())e.fecha="La fecha ya ha pasado.";
   if(s.modalidad!=="telematica"&&!String(s.lugar||"").trim())e.lugar="Indique el lugar.";
   if(s.modalidad!=="presencial"&&!/^https?:\/\/\S+$/i.test(String(s.enlace||"").trim()))e.enlace="Indique un enlace que empiece por https://";
-  const orden=String(s.ordenTxt||"").split("\n").map(x=>x.trim().replace(/^\d+[.)]\s*/,"")).filter(Boolean);
-  if(!orden.length)e.orden="Indique al menos un punto.";
+  const puntos=(s.puntos||[]).map(p=>({texto:String(p.texto||"").trim().replace(/^\d+[.)]\s*/,""),tipo:TIPOS_PUNTO[p.tipo]?p.tipo:"votacion",propuesta:p.tipo==="votacion"?String(p.propuesta||"").trim():"",ponente:String(p.ponente||"").trim()})).filter(p=>p.texto);
+  const orden=puntos.map(p=>p.texto);
+  if(!orden.length)e.orden="Añada al menos un punto.";else if(new Set(orden).size!==orden.length)e.orden="Hay dos puntos con el mismo enunciado.";
   S.sesErr=e;if(Object.keys(e).length)return render(true);
   const fechaISO=canariaISO(s.fecha),anio=+s.fecha.slice(0,4);
   let id=s.id,doc;
   const admisiones=orden.some(x=>PUNTOS_ADM.includes(x))?(s.admisiones||[]):[];
-  if(id){doc={...S.sesiones[id],tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden,admisiones}}
+  if(id){doc={...S.sesiones[id],tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden,puntos,admisiones}}
   else{const ord=Object.values(S.sesiones).filter(x=>x.org===s.org&&x.anio===anio).reduce((m,x)=>Math.max(m,x.ordinal||0),0)+1;
     id="ses-"+anio+"-"+rid()+rid();
-    doc={org:s.org,anio,ordinal:ord,numero:`${o.siglas} ${ord}/${anio}`,tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden,admisiones,docs:[],estado:"borrador",creada:new Date().toISOString()}}
+    doc={org:s.org,anio,ordinal:ord,numero:`${o.siglas} ${ord}/${anio}`,tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO,lugar:s.modalidad==="telematica"?"":s.lugar.trim(),enlace:s.modalidad==="presencial"?"":s.enlace.trim(),orden,puntos,admisiones,docs:[],estado:"borrador",creada:new Date().toISOString()}}
   try{await db.doc("sesiones/"+id).set(doc);S.sesiones[id]=doc;S.sesEdit=null;S.sesSel=id;traza("ses.guardar",`${doc.numero} · ${fechaSesion(doc.fechaISO)}`);toast("Sesión guardada");render(true);top0()}catch(err){toast("No se ha podido guardar la sesión.")}
 }
 function estadoConv(s){
@@ -3879,7 +3901,7 @@ function vSesionAdmin(orgId,o,sid,s){
   const datos=`<section class="blk" style="margin-top:0"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Datos y orden del día</h3>${s.estado==="borrador"?`<button class="btn small" data-act="ses-editar">Editar</button>`:""}</div>
     <dl class="kv"><dt>Fecha</dt><dd>${fechaSesion(s.fechaISO)}${(o.normas||{}).segunda?`<br><span class="help">Segunda convocatoria a las ${horaC(new Date(Date.parse(s.fechaISO)+o.normas.segunda*6e4).toISOString())} horas</span>`:""}</dd>
       <dt>Modalidad</dt><dd>${esc(lbl(MODALIDAD,s.modalidad))}</dd>${s.lugar?`<dt>Lugar</dt><dd>${esc(s.lugar)}</dd>`:""}${s.enlace?`<dt>Enlace</dt><dd style="word-break:break-all">${esc(s.enlace)}</dd>`:""}</dl>
-    <ol class="odia">${(s.orden||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+    <ol class="odia">${puntosDe(s).map(p=>`<li>${esc(p.texto)} ${tagPunto(p.tipo)}${p.ponente?`<span class="help" style="display:block">Presenta: ${esc(p.ponente)}</span>`:""}${p.propuesta?`<span class="help" style="display:block">Propuesta: ${esc(p.propuesta)}</span>`:""}</li>`).join("")}</ol>
     ${s.estado!=="borrador"?`<p class="help">Tras la convocatoria no se pueden cambiar la fecha ni el orden del día. Si es necesario, prepare una nueva sesión y conv&oacute;quela.</p>`:""}</section>`;
   const docs=`<section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Documentación de la sesión</h3></div>
     <p class="help" style="margin:-.3rem 0 .8rem">${s.estado==="borrador"?"Los miembros la verán en su espacio del órgano desde que se envíe la convocatoria.":"Visible para los miembros en su espacio del órgano."}</p>
@@ -3981,7 +4003,7 @@ async function componerConvocatoria(o,s,c,numero,fechaISO,csv){
   const cg=firmanteOrg(o,c.cargoId);
   const base=await pdfOrgDoc({organo:o.nombre,cajaT:"CONVOCATORIA",cajaN:`Nº ${numero}`,cajaSub:`Sesión ${s.numero}`,destinatarios:`Miembros del ${o.nombre}`,fechaDoc:fechaISO,
     titulo:`Convocatoria de la sesión ${tipoSesT(s.tipo).toLowerCase()} del ${o.nombre}`,
-    secciones:[{texto:textoConvocatoria(o,s)},{h:"Orden del día",lista:s.orden||[]},...((s.admisiones||[]).length?[{h:o.ratificaAltas?"Altas acordadas por la Presidencia que se someten a ratificación":"Solicitudes de admisión y baja que se someten a acuerdo",lista:s.admisiones.map(x=>`${admTxt(x)}: ${x.nombre} · expediente ${x.num}`)}]:[]),...(ponderaOrg(o)?[{h:"Valor del voto",texto:valorVotoTxt(o,(s.fecha||"").slice(0,10))}]:[]),{texto:`La documentación relativa a los asuntos del orden del día está a su disposición en el espacio del órgano de la sede electrónica del Instituto.${c.texto&&c.texto.trim()?"\n\n"+c.texto.trim():""}`}],
+    secciones:[{texto:textoConvocatoria(o,s)},{h:"Orden del día",lista:puntosDe(s).map(p=>p.texto+(p.ponente?` (presenta: ${p.ponente})`:""))},...(puntosDe(s).some(p=>p.propuesta)?[{h:"Propuestas de acuerdo",lista:puntosDe(s).map((p,i)=>p.propuesta?`Punto ${i+1}. ${p.propuesta}`:"").filter(Boolean)}]:[]),...((s.admisiones||[]).length?[{h:o.ratificaAltas?"Altas acordadas por la Presidencia que se someten a ratificación":"Solicitudes de admisión y baja que se someten a acuerdo",lista:s.admisiones.map(x=>`${admTxt(x)}: ${x.nombre} · expediente ${x.num}`)}]:[]),...(ponderaOrg(o)?[{h:"Valor del voto",texto:valorVotoTxt(o,(s.fecha||"").slice(0,10))}]:[]),{texto:`La documentación relativa a los asuntos del orden del día está a su disposición en el espacio del órgano de la sede electrónica del Instituto.${c.texto&&c.texto.trim()?"\n\n"+c.texto.trim():""}`}],
     firma:{lugar:c.lugar||CFG.lugarFirma,cargo:cg.cargo,calidad:calidadTxt(c),nombre:nombreCargo(cg)}});
   return sellarPdf(base,{lineas:[`INSTITUTO CANARIO DE GOBIERNO Y SOCIEDAD · CONVOCATORIA Nº ${numero} · ${o.nombre.toUpperCase()}`,
     `Firmado electrónicamente en la sede por ${nombreCargo(cg)} (DNI ${dniParcial(cg.dni)}), ${cg.cargo}${calidadTxt(c)}, el ${canaria(fechaISO,true).replace(" "," a las ")} (hora de Canarias)`,
@@ -4042,7 +4064,8 @@ Instituto Canario de Gobierno y Sociedad`};
 async function guardarCelebracion(sid,cerrar){
   const s=S.sesiones[sid],o=S.organos[s.org];
   const pond=ponderaOrg(o),cl=(a,k)=>a.asent?"":String(a[k]??"");
-  const acuerdos=S.cel.acuerdos.map(a=>{const x={punto:a.punto,texto:String(a.texto||"").trim(),asent:!!a.asent,favor:cl(a,"favor"),contra:cl(a,"contra"),abst:cl(a,"abst")};
+  const acuerdos=S.cel.acuerdos.map((a,i)=>{const tp=tipoPunto(s,i);if(!votable(tp))return {punto:a.punto,tipo:tp,texto:String(a.texto||"").trim(),asent:false,favor:"",contra:"",abst:""};
+    const x={punto:a.punto,tipo:tp,texto:String(a.texto||"").trim(),asent:!!a.asent,favor:cl(a,"favor"),contra:cl(a,"contra"),abst:cl(a,"abst")};
     if(pond){Object.assign(x,{igual:!!a.igual,favorF:cl(a,"favorF"),favorN:cl(a,"favorN"),contraF:cl(a,"contraF"),contraN:cl(a,"contraN"),abstF:cl(a,"abstF"),abstN:cl(a,"abstN")});
       if(!a.asent&&hayVotosClase(x)){const r=resultadoPonderado(o,s,x);x.favor=String(r.favorP);x.contra=String(r.contraP);x.abst=String(r.abstP);x.ponderado=r.vv.aplica?{favor:+r.favor.toFixed(4),contra:+r.contra.toFixed(4),abst:+r.abst.toFixed(4)}:null}}
     return x});
@@ -4065,7 +4088,11 @@ ${exc.length?`\nExcusan su asistencia: ${exc.map(nombreM).join(", ")}.`:""}${aus
 Comprobada la existencia de quórum (${q.pres} de ${q.N} miembros con derecho a voto), la Presidencia abre la sesión y se pasa a tratar los asuntos del orden del día.
 
 ${(s.acuerdos&&s.acuerdos.length?s.acuerdos:(s.orden||[]).map(p=>({punto:p}))).map((a,i)=>{const vt=vots.filter(v=>String(v.punto)===String(i+1));
-  return `${i+1}. ${a.punto}\n${a.texto||"[resuma lo tratado y el acuerdo adoptado]"}${res(a)?"\n"+res(a):""}${vt.map(v=>`\nVotación en la sede sobre «${v.pregunta}»: ${resultadoTxt(v.resultado.conteo)} (votaron ${v.resultado.votantes.length} de ${v.resultado.censo}).`).join("")}`}).join("\n\n")}
+  const tp=tipoPunto(s,i),pp=puntosDe(s)[i]||{},pres=pp.ponente?`Presenta el punto: ${pp.ponente}.\n`:"";
+  if(tp==="informativo")return `${i+1}. ${a.punto}\n${pres}${a.texto?a.texto+"\n":""}${queda(o)}`;
+  if(tp==="debate")return `${i+1}. ${a.punto}\n${pres}${a.texto||"[resuma las intervenciones]"}`;
+  if(tp==="ruegos")return `${i+1}. ${a.punto}\n${a.texto||"No se formulan ruegos ni preguntas."}`;
+  return `${i+1}. ${a.punto}\n${pres}${a.texto||(pp.propuesta?pp.propuesta:"[indique el acuerdo adoptado]")}${res(a)?"\n"+res(a):""}${vt.map(v=>`\nVotación en la sede sobre «${v.pregunta}»: ${resultadoTxt(v.resultado.conteo)} (votaron ${v.resultado.votantes.length} de ${v.resultado.censo}).`).join("")}`}).join("\n\n")}
 
 Y no habiendo más asuntos que tratar, la Presidencia levanta la sesión a las [hora de finalización] horas, de lo que, como ${secr?secr.cargo.toLowerCase():"secretario/a"}, doy fe.`;
 }
@@ -4268,7 +4295,7 @@ function seccionCelebracion(orgId,o,sid,s){
     <p class="help" style="margin:-.3rem 0 .8rem">Los miembros con voto votan desde su espacio del órgano, también por quienes les hayan delegado su voto. En las votaciones nominales consta quién votó qué; en las secretas solo consta quién ha votado.</p>
     ${nv?`<form id="f-vot" class="fs" novalidate style="margin-bottom:1rem"><legend><span>+</span>Nueva votación</legend><div class="fs-grid" style="margin-top:.6rem">
       ${inpB("nuevaVot:pregunta",{label:"Propuesta que se vota",req:true,full:true,err:(S.votErr||{}).pregunta,extra:'placeholder="Aprobación de las cuentas del ejercicio 2026"'})}
-      ${selB("nuevaVot:punto",{label:"Punto del orden del día",opts:[["","Ninguno en concreto"],...(s.orden||[]).map((p,i)=>[String(i+1),`${i+1}. ${p.slice(0,60)}`])]})}
+      ${selB("nuevaVot:punto",{label:"Punto del orden del día",opts:[["","Ninguno en concreto"],...(s.orden||[]).map((p,i)=>[String(i+1),`${i+1}. ${p.slice(0,60)}`]).filter((x,i)=>votable(tipoPunto(s,i)))]})}
       ${inpB("nuevaVot:hasta",{label:"Abierta hasta (hora de Canarias)",type:"datetime-local",req:true,err:(S.votErr||{}).hasta})}
       ${inpB("nuevaVot:opcionesTxt",{label:"Opciones, una por línea",type:"textarea",full:true,extra:'style="min-height:5rem"'})}
       <label class="chk full"><input type="checkbox" data-b="nuevaVot:secreta" data-rr="1" ${nv.secreta?"checked":""}><span><b>Votación secreta.</b> El voto se guarda sin el nombre de quien vota; en la sede solo consta quién ha votado y el resultado. Úsela, por ejemplo, para elegir o cesar a personas.</span></label></div>
@@ -4283,13 +4310,13 @@ function seccionCelebracion(orgId,o,sid,s){
   </section>
   ${seccionAdmCelebracion(o,sid,s)}
   <section class="blk"><div class="sh-row"><h3 class="sh" style="font-size:1.02rem">Acuerdos por punto del orden del día</h3></div>
-    ${S.cel.acuerdos.map((a,i)=>`<div class="acuerdo"><div class="acuerdo-h">${i+1}. ${esc(a.punto)}</div>
-      ${inpB(`cel:acuerdos.${i}.texto`,{label:"Acuerdo adoptado o resumen",type:"textarea",value:a.texto,full:true,extra:`style="min-height:4rem" ${editable?"":"disabled"} placeholder="Se aprueba… / Se informa…"`})}
-      <div class="acuerdo-v"><label class="chk"><input type="checkbox" data-b="cel:acuerdos.${i}.asent" ${a.asent?"checked":""} ${editable?"":"disabled"}><span>Por asentimiento</span></label>
+    ${S.cel.acuerdos.map((a,i)=>`<div class="acuerdo ${TIPOS_PUNTO[tipoPunto(s,i)].c}">${cabPunto(s,i,a,editable,sid)}
+      ${inpB(`cel:acuerdos.${i}.texto`,{label:etqPunto(tipoPunto(s,i)),type:"textarea",value:a.texto,full:true,extra:`style="min-height:4rem" ${editable?"":"disabled"} placeholder="${phPunto(tipoPunto(s,i))}"`})}
+      ${!votable(tipoPunto(s,i))?`</div>`:`<div class="acuerdo-v"><label class="chk"><input type="checkbox" data-b="cel:acuerdos.${i}.asent" ${a.asent?"checked":""} ${editable?"":"disabled"}><span>Por asentimiento</span></label>
         ${ponderaOrg(o)?`<label class="chk"><input type="checkbox" data-b="cel:acuerdos.${i}.igual" data-rr="1" ${a.igual?"checked":""} ${editable?"":"disabled"}><span>Voto igual (art. 10.2.d)</span></label></div>
           <div class="acuerdo-v">${[["F","Fundadoras"],["N","De número"]].map(([c,t])=>`<span class="help" style="min-width:6.5rem">${t}</span>${["favor","contra","abst"].map(k=>`<label>${{favor:"A favor",contra:"En contra",abst:"Abst."}[k]} <input type="number" min="0" data-b="cel:acuerdos.${i}.${k}${c}" data-rr="1" value="${esc(a[k+c]??"")}" ${editable?"":"disabled"}></label>`).join("")}`).join('</div><div class="acuerdo-v">')}</div>
           ${hayVotosClase(a)&&!a.asent?`<p class="help" style="margin:.4rem 0 0">${esc(txtVotacion(o,s,a,false))}</p>`:""}</div>`
-        :`${["favor","contra","abst"].map(k=>`<label>${{favor:"A favor",contra:"En contra",abst:"Abstenciones"}[k]} <input type="number" min="0" data-b="cel:acuerdos.${i}.${k}" value="${esc(a[k])}" ${editable?"":"disabled"}></label>`).join("")}</div></div>`}`).join("")}
+        :`${["favor","contra","abst"].map(k=>`<label>${{favor:"A favor",contra:"En contra",abst:"Abstenciones"}[k]} <input type="number" min="0" data-b="cel:acuerdos.${i}.${k}" value="${esc(a[k])}" ${editable?"":"disabled"}></label>`).join("")}</div></div>`}`}`).join("")}
     ${editable?`<div class="actions"><span class="help grow">${s.estado==="convocada"?(s.fechaISO>ahora?"Podrá dar la sesión por celebrada a partir de su fecha.":"Guarde la asistencia y los acuerdos, y dé la sesión por celebrada para redactar el acta."):"Puede seguir corrigiendo estos datos hasta firmar el acta."}</span>
       <button class="btn" data-act="cel-guardar" data-id="${esc(sid)}">Guardar</button>${s.estado==="convocada"?`<button class="btn primary" data-act="cel-cerrar" data-id="${esc(sid)}" ${s.fechaISO>ahora?"disabled":""}>Dar por celebrada</button>`:""}</div>`:""}
   </section>`;
@@ -4314,7 +4341,7 @@ const VIS_PUB=[["publica","Pública","Cualquier persona puede verla en el tabló
 function itemsPublicables(o,s){
   const l=[];
   /* Las convocatorias y las actas no se publican en el tablón: solo las ven los miembros del órgano en su espacio */
-  (s.acuerdos||[]).forEach((a,i)=>{if(a.texto)l.push({k:"acu-"+i,tipo:"acuerdo",t:`Acuerdo del ${o.nombre}: ${a.punto}`,sub:`Punto ${i+1} · se publica como certificación del acuerdo, firmada en la sede`,i})});
+  (s.acuerdos||[]).forEach((a,i)=>{if(a.texto&&votable(tipoPunto(s,i)))l.push({k:"acu-"+i,tipo:"acuerdo",t:`Acuerdo del ${o.nombre}: ${a.punto}`,sub:`Punto ${i+1} · se publica como certificación del acuerdo, firmada en la sede`,i})});
   return l;
 }
 function seccionPublicar(orgId,o,sid,s){
@@ -4405,7 +4432,7 @@ function proyeccion(orgId,o,m){
   const ses={},pubs={};
   sesionesDe(orgId).forEach(s=>Object.entries(s.publicadas||{}).forEach(([k,p])=>{if(p.token)pubs[k]={token:p.token,partes:p.partes}}));
   sesionesDe(orgId).filter(s=>s.estado!=="borrador").forEach(s=>{
-    ses[s.id]={numero:s.numero,tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO:s.fechaISO,segunda:(o.normas||{}).segunda||0,lugar:s.lugar||"",enlace:s.enlace||"",orden:s.orden||[],docs:s.docs||[],estado:s.estado,
+    ses[s.id]={numero:s.numero,tipo:s.tipo,modalidad:s.modalidad,fecha:s.fecha,fechaISO:s.fechaISO,segunda:(o.normas||{}).segunda||0,lugar:s.lugar||"",enlace:s.enlace||"",orden:s.orden||[],puntos:puntosDe(s),docs:s.docs||[],estado:s.estado,
       conv:s.convocatoria?{notif:(s.convocatoria.notifs||{})[m.mid]||"",fecha:s.convocatoria.fecha,firmante:s.convocatoria.firmante,numero:s.convocatoria.numero,token:s.convocatoria.token,partes:s.convocatoria.partes}:null,
       votaciones:Object.fromEntries(Object.entries(s.votaciones||{}).map(([k,v])=>[k,{pregunta:v.pregunta,punto:v.punto,opciones:v.opciones,hasta:v.hasta,estado:v.estado,secreta:!!v.secreta,cerrada:v.cerrada||"",
         resultado:v.estado==="cerrada"?{conteo:v.resultado.conteo,censo:v.resultado.censo,votaron:v.resultado.votantes.length,votantes:v.secreta?[]:v.resultado.votantes}:null}])),
@@ -4501,7 +4528,7 @@ function vSesMiembro(o,sid,s){
     ${en&&en.k==="pendiente"?`<section class="accion warn" style="margin-bottom:1.4rem"><div class="accion-ico">${ICO_MC.campana}</div><div><h2>Tiene la convocatoria sin abrir</h2><p>Puede abrirla hasta el ${canaria(en.f,false)}. Quedará constancia de la fecha y hora de acceso. La convocatoria se considera realizada aunque no la abra.</p><div class="accion-btns"><button class="btn primary" data-act="notif-ver" data-id="${esc(s.conv.notif)}">Abrir la convocatoria</button></div></div></section>`:""}
     ${pendVot?`<div class="notice warn" style="margin-bottom:1.2rem"><b>Hay votaciones abiertas en las que todavía no ha votado.</b></div>`:""}
     ${bloqueAsistenciaMiembro(o,sid,s,ahora)}
-    <section class="blk"${s.estado==="convocada"&&s.fechaISO>ahora?"":' style="margin-top:0"'}><h2 class="sh">Orden del día</h2><ol class="odia">${(s.orden||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ol></section>
+    <section class="blk"${s.estado==="convocada"&&s.fechaISO>ahora?"":' style="margin-top:0"'}><h2 class="sh">Orden del día</h2><ol class="odia">${puntosDe(s).map(p=>`<li>${esc(p.texto)} ${tagPunto(p.tipo)}${p.ponente?`<span class="help" style="display:block">Presenta: ${esc(p.ponente)}</span>`:""}${p.propuesta?`<div class="pt-propuesta" style="margin-top:.35rem"><span><b>Propuesta de acuerdo:</b> ${esc(p.propuesta)}</span></div>`:""}</li>`).join("")}</ol></section>
     <section class="blk"><h2 class="sh">Documentación</h2>${listaDocsOrg(s.docs||[],{admin:false})}</section>
     ${bloqueDelegacionMiembro(o,sid,s,ahora)}
     ${vots.length?`<section class="blk"><h2 class="sh">Votaciones</h2>${vots.map(v=>votMiembro(o,sid,s,v,ahora)).join("")}</section>`:""}
@@ -6259,7 +6286,7 @@ function txtVotacion(o,s,a,cert){
   if(ponderaOrg(o)&&hayVotosClase(a)){const r=resultadoPonderado(o,s,a),pers=`${r.favorP} ${r.favorP===1?"voto":"votos"} a favor, ${r.contraP} en contra y ${r.abstP} ${r.abstP===1?"abstención":"abstenciones"}`;
     const pond=r.vv.aplica?`, que en voto ponderado (art. 10.2 de los Estatutos) suponen el ${pct(r.favor)} a favor, el ${pct(r.contra)} en contra y el ${pct(r.abst)} de abstenciones`:` (${r.vv.motivo})`;
     return (cert?"El acuerdo se adoptó con ":"Votación: ")+pers+pond+(r.aprobado?"":". No alcanza la mayoría necesaria")+"."}
-  if(a.favor!==""&&a.favor!=null||a.contra!==""&&a.contra!=null||a.abst!==""&&a.abst!=null)return cert?`El acuerdo se adoptó con ${a.favor||0} votos a favor, ${a.contra||0} en contra y ${a.abst||0} abstenciones.`:`Votación: ${a.favor||0} votos a favor, ${a.contra||0} en contra y ${a.abst||0} abstenciones.`;
+  if(a.favor!==""&&a.favor!=null||a.contra!==""&&a.contra!=null||a.abst!==""&&a.abst!=null){const f=+a.favor||0,c=+a.contra||0,b=+a.abst||0,t=`${f} ${f===1?"voto":"votos"} a favor, ${c} en contra y ${b} ${b===1?"abstención":"abstenciones"}`;return cert?`El acuerdo se adoptó con ${t}.`:`Votación: ${t}.`}
   return "";
 }
 /* La Asamblea General la integran todas las personas asociadas (art. 9.1): su composición sigue al libro registro */
@@ -6336,7 +6363,7 @@ function bloqueAdmSesion(o,s){
   const pend=solicitudesOrgano(o),ya=new Map((s.admisiones||[]).map(x=>[x.num,x]));
   const todasL=[...pend,...[...ya.values()].filter(x=>!pend.some(p=>p.num===x.num))];
   if(!todasL.length)return "";
-  const sel=s.admSel||new Set(todasL.map(x=>x.num)),hayPunto=PUNTOS_ADM.some(t=>String(s.ordenTxt||"").includes(t));
+  const sel=s.admSel||new Set(todasL.map(x=>x.num)),hayPunto=(s.puntos||[]).some(p=>p.tipo==="ratificacion"||PUNTOS_ADM.includes(p.texto));
   return `<div class="notice" style="margin-top:1rem"><b>${o.ratificaAltas?"Altas acordadas por la Presidencia pendientes de ratificación":`Solicitudes de alta y baja que resuelve el ${esc(o.nombre)}`}</b> (${todasL.length}). Marque las que se someterán a acuerdo en esta sesión:
     <ul style="list-style:none;padding:0;margin:.6rem 0">${todasL.map(x=>`<li><label class="chk"><input type="checkbox" data-adm-sel="${esc(x.num)}" ${sel.has(x.num)?"checked":""}><span><b>${admTxt(x)}</b> · ${esc(x.nombre)} · ${esc(x.dni)} · <span class="num">${esc(x.num)}</span>${x.actoPres?` · <span class="help">${esc(x.actoPres)}</span>`:""}</span></label></li>`).join("")}</ul>
     <button type="button" class="btn small primary" data-act="ses-adm-punto">${hayPunto?"Actualizar las solicitudes del punto":"Añadir el punto al orden del día"}</button>
@@ -6346,10 +6373,10 @@ function admPuntoAlOrden(){
   const s=S.sesEdit,o=S.organos[s.org],pend=solicitudesOrgano(o),prev=s.admisiones||[];
   const todasL=[...pend,...prev.filter(x=>!pend.some(p=>p.num===x.num))],sel=s.admSel||new Set(todasL.map(x=>x.num));
   s.admisiones=todasL.filter(x=>sel.has(x.num));const P=admPunto(o);
-  let l=String(s.ordenTxt||"").split("\n").filter(x=>!PUNTOS_ADM.includes(x.trim())||x.trim()===P);
-  if(s.admisiones.length&&!l.some(x=>x.trim()===P)){const i=l.findIndex(x=>/ruegos y preguntas/i.test(x));if(i>=0)l.splice(i,0,P);else l.push(P)}
-  if(!s.admisiones.length)l=l.filter(x=>x.trim()!==P);
-  s.ordenTxt=l.join("\n");render(true);
+  let l=(s.puntos||[]).filter(x=>!PUNTOS_ADM.includes(x.texto)||x.texto===P);
+  if(s.admisiones.length&&!l.some(x=>x.texto===P)){const pt={texto:P,tipo:"ratificacion",propuesta:"",ponente:""},i=l.findIndex(x=>x.tipo==="ruegos"||/ruegos y preguntas/i.test(x.texto));if(i>=0)l.splice(i,0,pt);else l.push(pt)}
+  if(!s.admisiones.length)l=l.filter(x=>x.texto!==P);
+  s.puntos=l;render(true);
 }
 function seccionAdmCelebracion(o,sid,s){
   if(!(s.admisiones||[]).length)return "";
@@ -6418,6 +6445,53 @@ async function ejecutarAdmisiones(sid){
   traza("ses.guardar",`Sesión ${s.numero}: ${hechos} resoluciones de admisión o baja firmadas y notificadas`);censoTodos();
   toast(fallos?`Se han firmado ${hechos}. Una no se ha podido firmar: revise los datos.`:`Se han firmado y notificado ${hechos} ${hechos===1?"resolución":"resoluciones"}.`);render(true);top0();
 }
+
+/* ===== Orden del día por bloques: cada punto tiene un tipo (se vota o no) ===== */
+const TIPOS_PUNTO={
+  votacion:{t:"Votación",c:"pt-vot",h:"Se vota y da lugar a un acuerdo."},
+  informativo:{t:"Informativo",c:"pt-inf",h:"Sin votación: el órgano queda informado."},
+  debate:{t:"Debate",c:"pt-deb",h:"Sin votación: se recogen las intervenciones."},
+  ratificacion:{t:"Ratificación de altas",c:"pt-rat",h:"Se decide sobre cada alta acordada por la Presidencia."},
+  ruegos:{t:"Ruegos y preguntas",c:"pt-rue",h:"Sin votación."}};
+const TIPOS_ELEGIBLES=["votacion","informativo","debate","ruegos"];
+const votable=t=>t==="votacion"||t==="ratificacion";
+function inferirTipo(x){x=String(x||"").trim();if(PUNTOS_ADM.includes(x))return "ratificacion";if(/ruegos y preguntas/i.test(x))return "ruegos";if(/^(informe|informaci[oó]n|dar cuenta|dación de cuenta)/i.test(x))return "informativo";return "votacion"}
+function puntosDe(s){const p=s.puntos||[];return (s.orden||[]).map((t,i)=>{const q=(p[i]&&p[i].texto===t?p[i]:p.find(z=>z&&z.texto===t))||{};return {texto:t,tipo:TIPOS_PUNTO[q.tipo]?q.tipo:inferirTipo(t),propuesta:q.propuesta||"",ponente:q.ponente||""}})}
+const tipoPunto=(s,i)=>(puntosDe(s)[i]||{}).tipo||"votacion";
+const PUNTOS_DEF=()=>[{texto:"Lectura y aprobación, si procede, del acta de la sesión anterior.",tipo:"votacion",propuesta:"Aprobar el acta de la sesión anterior.",ponente:""},{texto:"Informe de la Presidencia.",tipo:"informativo",propuesta:"",ponente:"Presidencia"},{texto:"Ruegos y preguntas.",tipo:"ruegos",propuesta:"",ponente:""}];
+const tagPunto=t=>`<span class="pt-tag ${TIPOS_PUNTO[t].c}">${TIPOS_PUNTO[t].t}</span>`;
+function editorPuntos(s,err){
+  const P=s.puntos||[];
+  return `<div class="pt-barra"><span class="help">Añadir punto</span>${TIPOS_ELEGIBLES.map(t=>`<button type="button" class="btn small pt-add ${TIPOS_PUNTO[t].c}" data-act="pt-add" data-t="${t}">+ ${TIPOS_PUNTO[t].t}</button>`).join("")}</div>
+  <ol class="pt-lista">${P.map((p,i)=>`<li class="pt ${TIPOS_PUNTO[p.tipo].c}" data-pt-i="${i}">
+    <div class="pt-num" draggable="true" title="Arrastre para cambiar el orden" aria-hidden="true"><span>${i+1}</span><i>⋮⋮</i></div>
+    <div class="pt-body">
+      <div class="pt-top">${p.tipo==="ratificacion"?tagPunto("ratificacion"):`<select class="pt-sel" data-pt="${i}.tipo" aria-label="Tipo del punto ${i+1}">${TIPOS_ELEGIBLES.map(t=>`<option value="${t}" ${p.tipo===t?"selected":""}>${TIPOS_PUNTO[t].t}</option>`).join("")}</select>`}<span class="help">${TIPOS_PUNTO[p.tipo].h}</span></div>
+      <textarea class="pt-txt" rows="1" data-pt="${i}.texto" aria-label="Enunciado del punto ${i+1}" placeholder="Enunciado del punto" ${p.tipo==="ratificacion"?"readonly":""}>${esc(p.texto)}</textarea>
+      ${p.tipo==="votacion"?`<textarea class="pt-prop" rows="2" data-pt="${i}.propuesta" aria-label="Propuesta de acuerdo del punto ${i+1}" placeholder="Propuesta de acuerdo (opcional). Se envía con la convocatoria y sirve de base al acuerdo.">${esc(p.propuesta||"")}</textarea>`:""}
+      ${p.tipo==="votacion"||p.tipo==="informativo"||p.tipo==="debate"?`<input class="pt-pon" data-pt="${i}.ponente" value="${esc(p.ponente||"")}" aria-label="Quién presenta el punto ${i+1}" placeholder="Presenta (opcional): Presidencia, Tesorería…">`:""}
+    </div>
+    <div class="pt-acc"><button type="button" class="btn quiet small" data-act="pt-mover" data-i="${i}" data-d="-1" aria-label="Subir el punto ${i+1}" ${i===0?"disabled":""}>↑</button><button type="button" class="btn quiet small" data-act="pt-mover" data-i="${i}" data-d="1" aria-label="Bajar el punto ${i+1}" ${i===P.length-1?"disabled":""}>↓</button><button type="button" class="btn quiet small" data-act="pt-quitar" data-i="${i}" aria-label="Quitar el punto ${i+1}">✕</button></div>
+  </li>`).join("")}</ol>
+  ${P.length?"":`<p class="help" style="margin:.4rem 0 0">Añada los puntos con los botones de arriba.</p>`}${err?`<span class="err">${esc(err)}</span>`:""}`;
+}
+function moverPunto(i,j){const P=S.sesEdit.puntos;if(j<0||j>=P.length||i===j)return;const [x]=P.splice(i,1);P.splice(j,0,x);render(true)}
+function anadirPunto(t){const P=S.sesEdit.puntos=S.sesEdit.puntos||[];const p={texto:t==="ruegos"?"Ruegos y preguntas.":t==="informativo"?"Informe de ":"",tipo:t,propuesta:"",ponente:""};
+  const k=t==="ruegos"?P.length:(P.length&&P[P.length-1].tipo==="ruegos"?P.length-1:P.length);P.splice(k,0,p);render(true);
+  setTimeout(()=>{const el=document.querySelector(`[data-pt="${k}.texto"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);el.scrollIntoView({block:"center",behavior:"smooth"})}},30)}
+function quitarPunto(i){const P=S.sesEdit.puntos;const [x]=P.splice(i,1);if(x&&x.tipo==="ratificacion"){S.sesEdit.admisiones=[];S.sesEdit.admSel=new Set()}render(true)}
+const etqPunto=t=>({votacion:"Acuerdo adoptado",informativo:"Resumen del informe",debate:"Resumen de las intervenciones",ratificacion:"Acuerdo adoptado",ruegos:"Ruegos y preguntas formulados"})[t];
+const phPunto=t=>({votacion:"Se aprueba…",informativo:"La Presidencia informa sobre…",debate:"Intervienen…",ratificacion:"Se ratifica…",ruegos:"No se formulan ruegos ni preguntas. / Se formulan los siguientes…"})[t];
+function cabPunto(s,i,a,editable,sid){const pp=puntosDe(s)[i]||{},t=pp.tipo||"votacion";
+  return `<div class="acuerdo-h"><span>${i+1}. ${esc(a.punto)}</span>${tagPunto(t)}</div>${pp.ponente?`<p class="help" style="margin:-.2rem 0 .5rem">Presenta: ${esc(pp.ponente)}</p>`:""}
+    ${t==="votacion"&&pp.propuesta?`<div class="pt-propuesta"><span><b>Propuesta de acuerdo:</b> ${esc(pp.propuesta)}</span>${editable&&String(a.texto||"").trim()!==pp.propuesta.trim()?`<button type="button" class="btn quiet small" data-act="cel-usar-prop" data-id="${esc(sid)}" data-i="${i}">Usar como acuerdo</button>`:""}</div>`:""}`}
+const queda=o=>{const n=conArticulo(o.nombre);return n.charAt(0).toUpperCase()+n.slice(1)+(/^la /i.test(n)?" queda informada.":" queda informado.")};
+/* Arrastrar los bloques para ordenarlos */
+document.addEventListener("dragstart",e=>{const h=e.target.closest&&e.target.closest(".pt-num");if(!h||!S.sesEdit)return;S.ptDrag=+h.closest("[data-pt-i]").dataset.ptI;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",String(S.ptDrag))}catch(_){}h.closest(".pt").classList.add("arrastrando")});
+document.addEventListener("dragover",e=>{if(S.ptDrag==null)return;const li=e.target.closest&&e.target.closest("[data-pt-i]");if(!li)return;e.preventDefault();document.querySelectorAll(".pt.sobre").forEach(x=>x!==li&&x.classList.remove("sobre"));li.classList.add("sobre")});
+document.addEventListener("drop",e=>{if(S.ptDrag==null)return;const li=e.target.closest&&e.target.closest("[data-pt-i]");e.preventDefault();const i=S.ptDrag;S.ptDrag=null;if(li)moverPunto(i,+li.dataset.ptI);else render(true)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.pt&&S.sesEdit&&!t.dataset.pt.endsWith(".tipo")){const [i,k]=t.dataset.pt.split(".");const P=S.sesEdit.puntos||[];if(P[+i])P[+i][k]=t.value}});
+document.addEventListener("dragend",()=>{if(S.ptDrag!=null){S.ptDrag=null;render(true)}});
 
 /* ===== Eventos ===== */
 document.addEventListener("click",e=>{
@@ -6518,6 +6592,10 @@ document.addEventListener("click",e=>{
   else if(a==="cfg-tab"){S.cfgTab=b.dataset.t;S.cfgMod=null;render(true)}
   else if(a==="socios-numerar")numerarSocios();
   else if(a==="ses-adm-punto")admPuntoAlOrden();
+  else if(a==="pt-add")anadirPunto(b.dataset.t);
+  else if(a==="pt-mover")moverPunto(+b.dataset.i,+b.dataset.i+(+b.dataset.d));
+  else if(a==="pt-quitar")quitarPunto(+b.dataset.i);
+  else if(a==="cel-usar-prop"){const s2=S.sesiones[b.dataset.id],i=+b.dataset.i,pp=puntosDe(s2)[i];if(pp&&S.cel.acuerdos[i]){S.cel.acuerdos[i].texto=pp.propuesta;render(true)}}
   else if(a==="cel-adm-texto"){const s2=S.sesiones[b.dataset.id],o2=S.organos[s2.org],i=idxAdm(s2);if(i>=0&&S.cel.acuerdos[i]){S.cel.acuerdos[i].texto=textoAcuerdoAdm(o2,s2);render(true)}}
   else if(a==="adm-ejecutar")ejecutarAdmisiones(b.dataset.id);
   else if(a==="aval-si"||a==="aval-no")responderAval(b.dataset.k,a==="aval-si");
@@ -6560,7 +6638,7 @@ document.addEventListener("click",e=>{
   else if(a==="mbr-baja-no"){S.mbrBaja=null;render(true)}
   else if(a==="mbr-baja-ok")bajaMiembro(S.orgSel,b.dataset.m);
   else if(a==="ses-nueva"){S.sesEdit=nuevaSesion(S.orgSel);S.sesErr={};render(true);top0()}
-  else if(a==="ses-editar"){const x=S.sesiones[S.sesSel];S.sesEdit={id:S.sesSel,org:x.org,tipo:x.tipo,modalidad:x.modalidad,fecha:x.fecha,lugar:x.lugar,enlace:x.enlace,ordenTxt:(x.orden||[]).join("\n"),admisiones:x.admisiones||[]};S.sesErr={};render(true)}
+  else if(a==="ses-editar"){const x=S.sesiones[S.sesSel];S.sesEdit={id:S.sesSel,org:x.org,tipo:x.tipo,modalidad:x.modalidad,fecha:x.fecha,lugar:x.lugar,enlace:x.enlace,puntos:puntosDe(x),admisiones:x.admisiones||[]};S.sesErr={};render(true)}
   else if(a==="ses-cancelar"){S.sesEdit=null;render(true)}
   else if(a==="ses-abrir"){S.sesSel=b.dataset.id;S.celFor=null;S.conv=null;S.actaF=null;S.convConf=false;S.actaConf=false;S.nuevaVot=null;render(true);top0()}
   else if(a==="ses-volver"){S.sesSel=null;S.avisoConv=null;render(true);top0()}
@@ -6752,6 +6830,7 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="acta-pdf"&&t.files&&t.files[0]){const f=t.files[0];if(f.size>PDF_MAX){toast("El PDF supera el tamaño máximo.");return}
     f.arrayBuffer().then(async ab=>{const bytes=new Uint8Array(ab),inf=await infoPdf(bytes);S.actaPdf={bytes,nombre:f.name,paginas:inf.paginas,tam:bytes.length};delete S.actaErr.pdf;render(true)}).catch(()=>toast("No se ha podido leer el PDF."));return}
   if(t.id==="libro-ver"){S.libroTodas=t.value==="todas";render(true);return}
+  if(t.dataset&&t.dataset.pt&&S.sesEdit){const [i,k]=t.dataset.pt.split(".");const P=S.sesEdit.puntos||[];if(P[+i]){P[+i][k]=t.value;if(k==="tipo")render(true)}return}
   if(t.dataset&&t.dataset.admSel!==undefined&&S.sesEdit){const o2=S.organos[S.sesEdit.org],all=[...solicitudesOrgano(o2),...(S.sesEdit.admisiones||[])].map(x=>x.num);S.sesEdit.admSel=S.sesEdit.admSel||new Set(all);t.checked?S.sesEdit.admSel.add(t.dataset.admSel):S.sesEdit.admSel.delete(t.dataset.admSel);return}
   if(S.acto&&t.id==="ac_modelo"){const a=S.acto;if(!t.value){a.modelo="";render(true);return}const m=(CFG.modelos||[]).find(x=>x.id===t.value);if(!m)return;
     if(a.modeloSucio&&String(a.texto||"").trim()){a.confModelo=m.id;render(true);return}aplicarModelo(a,m);sincronizarPlazoTexto(a);render(true);return}
