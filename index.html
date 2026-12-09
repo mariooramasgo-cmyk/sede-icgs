@@ -2085,7 +2085,7 @@ function botonesJust(reg){
 }
 
 /* ===== Tablón oficial ===== */
-const TIPOS_PUB=[["decreto","Decreto de la Presidencia"],["resolucion","Resolución"],["acuerdo","Acuerdo"],["convocatoria","Convocatoria"],["acta","Acta"],["anuncio","Anuncio"],["normativa","Normativa interna"],["correccion","Corrección de errores"],["otro","Otro documento"]];
+const TIPOS_PUB=[["decreto","Decreto de la Presidencia"],["resolucion","Resolución"],["acuerdo","Acuerdo"],["convocatoria","Convocatoria"],["acta","Acta"],["anuncio","Anuncio"],["acuerdo-normativo","Acuerdo normativo del Consejo de Gobierno"],["instruccion","Instrucción de Consejería"],["normativa","Normativa interna"],["correccion","Corrección de errores"],["otro","Otro documento"]];
 let ORGANOS=["Presidencia","Asamblea General","Consejo General","Consejo de Gobierno","Consejo Consultivo","Junta Electoral","Secretaría del Consejo General"];
 const tipoPub=k=>(TIPOS_PUB.find(t=>t[0]===k)||[k,"Documento"])[1];
 const ICO_RES='<svg viewBox="0 0 16 16" aria-hidden="true" width="12" height="12" style="vertical-align:-1px;margin-right:.3rem;fill:none;stroke:currentColor;stroke-width:1.6"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
@@ -4313,7 +4313,7 @@ function avisoBorrador(p){
 }
 
 /* ===== Órganos colegiados: composición, normas, sesiones, convocatoria notificada, votaciones y acta ===== */
-let CARGOS_ORG=["Presidente/a","Vicepresidente/a","Coordinador/a","Secretario/a","Tesorero/a","Vocal","Miembro"];
+let CARGOS_ORG=["Presidente/a","Vicepresidente/a","Coordinador/a","Secretario/a","Tesorero/a","Consejero/a","Vocal","Miembro"];
 const QUORUM=[["mayoria","Mayoría absoluta de sus miembros"],["mitad","La mitad de sus miembros"],["tercio","Un tercio de sus miembros"],["cualquiera","Cualquier número de miembros"]];
 const MAYORIA=[["simple","Mayoría simple de los asistentes"],["absoluta","Mayoría absoluta de los miembros"],["dos_tercios","Dos tercios de los asistentes"]];
 const TIPOS_SES=[["ordinaria","Ordinaria"],["extraordinaria","Extraordinaria"]];
