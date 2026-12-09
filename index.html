@@ -803,9 +803,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     clearTimeout(l.t);
     l.t = setTimeout(async function(){
       try {
-        if (l.tipo === "doc") { var row = await leerDoc(l.ruta); if (!l.cerrada) l.fn(snapDoc(l.ruta, row)); }
-        else { var rows = await leerCol(l.ruta); if (!l.cerrada) l.fn(snapCol(rows)); }
-      } catch(e) { if (l.fallo && !l.cerrada) { try { l.fallo(e); } catch(x){} } }
+        if (l.tipo === "doc") { var row = await leerDoc(l.ruta); if (!l.cerrada) { l.ok = true; l.errores = 0; l.fn(snapDoc(l.ruta, row)); } }
+        else { var rows = await leerCol(l.ruta); if (!l.cerrada) { l.ok = true; l.errores = 0; l.fn(snapCol(rows)); } }
+      } catch(e) {
+        if (l.cerrada) return;
+        /* Un fallo pasajero (red al despertar el equipo, renovación de la sesión) no debe vaciar lo que ya se ve:
+           solo se avisa a la sede si nunca se llegó a leer, y se reintenta con espera creciente */
+        l.errores = (l.errores || 0) + 1;
+        if (!l.ok && l.fallo) { try { l.fallo(e); } catch(x){} }
+        if (l.errores <= 6 && e.code !== "permission_denied") setTimeout(function(){ refrescar(l); }, Math.min(30000, 1500 * Math.pow(2, l.errores - 1)));
+      }
     }, 40);
   }
   function avisar(p){
